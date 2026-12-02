@@ -1,0 +1,75 @@
+id,text,gold,predicted,asked,outcome,all_correct
+E001,"In 2021, how many times did Lando Norris stand on the podium?",driver=norris;season=2021,"{'season': 2021, 'driver': 'norris'}",[],"{'driver:norris': 'correct', 'season': 'correct'}",True
+E002,checo's wins in 2023,driver=perez;season=2023,"{'season': 2023, 'driver': 'perez'}",[],"{'driver:perez': 'correct', 'season': 'correct'}",True
+E003,Over his whole career how many races did Nigel Mansell win?,driver=mansell,{'driver': 'mansell'},[],{'driver:mansell': 'correct'},True
+E004,how does alonso usually finish in hungary,driver=alonso;circuit=hungaroring,"{'circuit_id': 11, 'country': 'Hungary', 'driver': 'alonso'}",[],"{'driver:alonso': 'correct', 'circuit': 'correct'}",True
+E005,Did Button ever win in Montreal?,driver=button;circuit=villeneuve,"{'circuit_id': 7, 'driver': 'button'}",[],"{'driver:button': 'correct', 'circuit': 'correct'}",True
+E006,Total points Carlos Sainz collected as a Ferrari driver,driver=sainz;constructor=ferrari,"{'driver': 'sainz', 'constructor': ['ferrari']}",[],"{'driver:sainz': 'correct', 'constructor': 'correct'}",True
+E007,What place did Ocon come in at Hungary in 2021?,driver=ocon;race=Hungarian Grand Prix;season=2021,"{'season': 2021, 'race_id': 1062, 'race_name': 'Hungarian Grand Prix', 'country': 'Hungary', 'driver': 'ocon'}",[],"{'driver:ocon': 'correct', 'race': 'correct', 'season': 'correct'}",True
+E008,How many wins did Piastri have in 2025?,driver=piastri;season=2025,"{'season': 2025, 'driver': 'piastri'}",[],"{'driver:piastri': 'correct', 'season': 'correct'}",True
+E009,How many wins did Schumacher get in 2002?,driver=?schumacher;season=2002,{'season': 2002},['driver'],"{'driver:?schumacher': 'correct', 'season': 'correct'}",True
+E010,Did Norris get a podium at Miami 2024?,driver=norris;race=Miami Grand Prix;season=2024,"{'season': 2024, 'race_id': 1126, 'race_name': 'Miami Grand Prix', 'circuit_id': 79, 'driver': 'norris'}",[],"{'driver:norris': 'correct', 'race': 'correct', 'season': 'correct'}",True
+E011,Red Bull's total points in the 2011 season,constructor=red_bull;season=2011,"{'season': 2011, 'constructor': ['red_bull']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+E012,mercedes amg wins in 2019,constructor=mercedes;season=2019,"{'season': 2019, 'constructor': ['mercedes']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+E013,how many times did the alpines break down in 2022,constructor=alpine;season_from=2022;season_to=2022,"{'season': 2022, 'constructor': ['alpine']}",[],"{'constructor': 'correct', 'season_range': 'correct'}",True
+E014,DNF count for Sauber from 2010 to 2015,constructor=sauber;season_from=2010;season_to=2015,"{'season_from': 2010, 'season_to': 2015, 'constructor': ['sauber']}",[],"{'constructor': 'correct', 'season_range': 'correct'}",True
+E015,Name the 2012 Lotus drivers,constructor=lotus_f1;season=2012,"{'season': 2012, 'constructor': ['lotus_f1']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+E016,Has Mercedes ever won in Singapore?,constructor=mercedes;circuit=marina_bay,"{'circuit_id': 15, 'country': 'Singapore', 'constructor': ['mercedes']}",[],"{'constructor': 'correct', 'circuit': 'correct'}",True
+E017,Ferrari all time victories,constructor=ferrari,{'constructor': ['ferrari']},[],{'constructor': 'correct'},True
+E018,Who were the drivers at Haas?,constructor=haas,{'constructor': ['haas']},[],{'constructor': 'correct'},True
+E019,"Between Leclerc and Sainz, who came out on top in races they both finished?",driver=leclerc;driver2=sainz,"{'driver': 'leclerc', 'driver2': 'sainz'}",[],"{'driver:leclerc': 'correct', 'driver:sainz': 'correct'}",True
+E020,rosberg or hamilton more points in 2014,driver=rosberg;driver2=hamilton;season=2014,{'season': 2014},"['driver', 'driver2']","{'driver:rosberg': 'asked', 'driver:hamilton': 'asked', 'season': 'correct'}",False
+E021,Raikkonen against Massa - who won more Grands Prix overall?,driver=raikkonen;driver2=massa,"{'driver': 'raikkonen', 'driver2': 'massa'}",[],"{'driver:raikkonen': 'correct', 'driver:massa': 'correct'}",True
+E022,"In qualifying, who was faster across 2019: Bottas or Hamilton?",driver=bottas;driver2=hamilton;season=2019,"{'season': 2019, 'driver': 'bottas'}",['driver2'],"{'driver:bottas': 'correct', 'driver:hamilton': 'asked', 'season': 'correct'}",False
+E023,"Which scored more in 2017, Ferrari or Red Bull?",constructor=ferrari;constructor2=red_bull;season=2017,"{'season': 2017, 'constructor': ['ferrari'], 'constructor2': ['red_bull']}",[],"{'constructor': 'correct', 'constructor2': 'correct', 'season': 'correct'}",True
+E024,How did Gasly do against Tsunoda at AlphaTauri?,driver=gasly;driver2=tsunoda;constructor=alphatauri,"{'driver': 'gasly', 'driver2': 'tsunoda', 'constructor': ['alphatauri']}",[],"{'driver:gasly': 'correct', 'driver:tsunoda': 'correct', 'constructor': 'correct'}",True
+E025,Senna vs Prost at McLaren in 1989,driver=senna;driver2=prost;constructor=mclaren;season=1989,"{'season': 1989, 'driver2': 'prost', 'constructor': ['mclaren']}",['driver'],"{'driver:senna': 'asked', 'driver:prost': 'correct', 'constructor': 'correct', 'season': 'correct'}",False
+E026,Who took the chequered flag first in Baku in 2018?,race=Azerbaijan Grand Prix;season=2018,"{'season': 2018, 'race_id': 992, 'race_name': 'Azerbaijan Grand Prix', 'circuit_id': 73}",[],"{'race': 'correct', 'season': 'correct'}",True
+E027,Who finished second and third at the 2012 European Grand Prix?,race=European Grand Prix;season=2012,"{'season': 2012, 'race_name': 'European Grand Prix', 'race_id': 867}",[],"{'race': 'correct', 'season': 'correct'}",True
+E028,How many Grands Prix have taken place at the Red Bull Ring?,circuit=red_bull_ring,{'circuit_id': 70},[],{'circuit': 'correct'},True
+E029,which country hosts the Marina Bay track,circuit=marina_bay,{'circuit_id': 15},[],{'circuit': 'correct'},True
+E030,Most wins at Spa by any driver?,circuit=spa,{'circuit_id': 13},[],{'circuit': 'correct'},True
+E031,fastest lap of the 2010 Korean GP,race=Korean Grand Prix;season=2010,"{'season': 2010, 'race_name': 'Korean Grand Prix', 'race_id': 353}",[],"{'race': 'correct', 'season': 'correct'}",True
+E032,Who had the fastest lap at the 1998 Monaco Grand Prix?,race=Monaco Grand Prix;season=1998,"{'season': 1998, 'race_name': 'Monaco Grand Prix', 'race_id': 196}",[],"{'race': 'correct', 'season': 'correct'}",True
+E033,Who started at the front at Imola in 2005?,race=San Marino Grand Prix;season=2005,"{'season': 2005, 'race_id': 74, 'race_name': 'San Marino Grand Prix', 'circuit_id': 21}",[],"{'race': 'correct', 'season': 'correct'}",True
+E034,How many times did Sebastian Vettel qualify first in 2011?,driver=vettel;season=2011,"{'season': 2011, 'grid': 1, 'driver': 'vettel'}",[],"{'driver:vettel': 'correct', 'season': 'correct'}",True
+E035,Who made up the most places at Interlagos in 2019?,race=Brazilian Grand Prix;season=2019,"{'season': 2019, 'race_id': 1029, 'race_name': 'Brazilian Grand Prix', 'circuit_id': 18}",[],"{'race': 'correct', 'season': 'correct'}",True
+E036,Q3 count for Hulkenberg in 2024,driver=hulkenberg;season=2024,"{'season': 2024, 'driver': 'hulkenberg'}",[],"{'driver:hulkenberg': 'correct', 'season': 'correct'}",True
+E037,What share of Hamilton's pole positions ended in victory?,driver=hamilton,{},['driver'],{'driver:hamilton': 'asked'},False
+E038,Was Hamilton in the final qualifying session often during 2005?,driver=hamilton;season=2005,{'season': 2005},['driver'],"{'driver:hamilton': 'asked', 'season': 'correct'}",False
+E039,Which crew turned their car around fastest in Jeddah in 2023?,race=Saudi Arabian Grand Prix;season=2023,"{'season': 2023, 'race_id': 1099, 'race_name': 'Saudi Arabian Grand Prix', 'circuit_id': 77}",[],"{'race': 'correct', 'season': 'correct'}",True
+E040,How many pit visits per GP did Max make in 2021 on average?,driver=max_verstappen;season=2021,"{'season': 2021, 'driver': 'max_verstappen'}",[],"{'driver:max_verstappen': 'correct', 'season': 'correct'}",True
+E041,Was McLaren's pit crew faster than Ferrari's in 2023?,constructor=mclaren;constructor2=ferrari;season=2023,"{'season': 2023, 'constructor': ['ferrari'], 'constructor2': ['mclaren']}",[],"{'constructor': 'correct', 'constructor2': 'correct', 'season': 'correct'}",True
+E042,Did anyone do a one-stop at Monaco 2022?,race=Monaco Grand Prix;season=2022,"{'season': 2022, 'race_id': 1080, 'race_name': 'Monaco Grand Prix', 'circuit_id': 6}",[],"{'race': 'correct', 'season': 'correct'}",True
+E043,Average pit duration Williams 2015,constructor=williams;season=2015,"{'season': 2015, 'constructor': ['williams']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+E044,Fastest pit stop at the 2005 French GP,race=French Grand Prix;season=2005,"{'season': 2005, 'race_name': 'French Grand Prix', 'race_id': 80}",[],"{'race': 'correct', 'season': 'correct'}",True
+E045,who had the most points at the end of 2003,season=2003,{'season': 2003},[],{'season': 'correct'},True
+E046,Which constructor led the points in 1998?,season=1998,{'season': 1998},[],{'season': 'correct'},True
+E047,How big was the field in 1953 in terms of drivers?,season=1953,{'season': 1953},[],{'season': 'correct'},True
+E048,Who moved to a new team for the 2017 season?,season_from=2016;season_to=2017,{'season': 2017},[],{'season_range': 'wrong'},False
+E049,Nico Hulkenberg's teams over the years,driver=hulkenberg,{'driver': 'hulkenberg'},[],{'driver:hulkenberg': 'correct'},True
+E050,Who won the 2021 championship?,season=2021,{'season': 2021},[],{'season': 'correct'},True
+E051,Which drivers left Red Bull after 2018?,constructor=red_bull;season_from=2018;season_to=2019,"{'season_from': 2019, 'season_to': 2024, 'constructor': ['red_bull']}",[],"{'constructor': 'correct', 'season_range': 'wrong'}",False
+E052,How old is Oscar Piastri?,driver=piastri,{'driver': 'piastri'},[],{'driver:piastri': 'correct'},True
+E053,Where does Valtteri Bottas come from?,driver=bottas,{'driver': 'bottas'},[],{'driver:bottas': 'correct'},True
+E054,What number is on Pierre Gasly's car?,driver=gasly,{'driver': 'gasly'},[],{'driver:gasly': 'correct'},True
+E055,Kevin Magnussen's permanent race number,driver=kevin_magnussen,{'driver': 'kevin_magnussen'},[],{'driver:kevin_magnussen': 'correct'},True
+E056,How young was Jenson Button when he made his F1 debut?,driver=button,{'driver': 'button'},[],{'driver:button': 'correct'},True
+E057,Name the oldest driver who competed in 1951,season=1951,{'season': 1951},[],{'season': 'correct'},True
+E058,Any F1 drivers from Thailand?,nationality=Thai,"{'country': 'Thailand', 'country_demonym': 'Thai'}",[],{'nationality': 'correct'},True
+E059,What nationality is Sebastian Vettel?,driver=vettel,{'driver': 'vettel'},[],{'driver:vettel': 'correct'},True
+E060,Has racing at home helped Fernando Alonso's results?,driver=alonso,{'driver': 'alonso'},[],{'driver:alonso': 'correct'},True
+E061,How did Sainz do in Spain compared to the rest of the calendar?,driver=sainz,"{'country': 'Spain', 'country_demonym': 'Spanish', 'driver': 'sainz'}",[],{'driver:sainz': 'correct'},True
+E062,Winners of the Singapore Grand Prix grouped by country of origin,race=Singapore Grand Prix,"{'race_name': 'Singapore Grand Prix', 'circuit_id': 15}",[],{'race': 'correct'},True
+E063,Who has triumphed in front of his own crowd the most times?,,{},[],{},True
+E064,When was the last time a Frenchman won the French Grand Prix?,nationality=French;race=French Grand Prix,"{'race_name': 'French Grand Prix', 'nationality': 'French'}",[],"{'race': 'correct', 'nationality': 'correct'}",True
+E065,Have American drivers ever won the United States Grand Prix?,nationality=American;race=United States Grand Prix,"{'race_name': 'United States Grand Prix', 'nationality': 'American'}",[],"{'race': 'correct', 'nationality': 'correct'}",True
+E066,Brazilian drivers' podium record at Interlagos between 1990 and 2010,nationality=Brazilian;circuit=interlagos;season_from=1990;season_to=2010,"{'season_from': 1990, 'season_to': 2010, 'circuit_id': 18, 'nationality': 'Brazilian'}",[],"{'circuit': 'correct', 'season_range': 'correct', 'nationality': 'correct'}",True
+E067,Which German drivers won at home?,nationality=German,{'nationality': 'German'},[],{'nationality': 'correct'},True
+E068,Do you think Russell can finish top 3 at Las Vegas 2024?,driver=russell;race=Las Vegas Grand Prix;season=2024,"{'season': 2024, 'race_id': 1142, 'race_name': 'Las Vegas Grand Prix', 'driver': 'russell'}",['circuit'],"{'driver:russell': 'correct', 'race': 'correct', 'season': 'correct'}",True
+E069,Leclerc lines up 2nd in Monaco 2024 - what does the model say?,driver=leclerc;race=Monaco Grand Prix;season=2024;grid=2,"{'season': 2024, 'grid': 2, 'race_id': 1128, 'race_name': 'Monaco Grand Prix', 'circuit_id': 6, 'driver': 'leclerc'}",[],"{'driver:leclerc': 'correct', 'race': 'correct', 'season': 'correct', 'grid': 'correct'}",True
+E070,Odds of Stroll reaching the podium from P18 in Canada 2024,driver=stroll;race=Canadian Grand Prix;season=2024;grid=18,"{'season': 2024, 'grid': 18, 'race_id': 1129, 'race_name': 'Canadian Grand Prix', 'country': 'Canada', 'country_demonym': 'Canadian', 'driver': 'stroll'}",[],"{'driver:stroll': 'correct', 'race': 'correct', 'season': 'correct', 'grid': 'correct'}",True
+E071,Sainz has to start from the pit lane in Abu Dhabi 2024 - any podium hope?,driver=sainz;race=Abu Dhabi Grand Prix;season=2024;pit_lane=true,"{'season': 2024, 'pit_lane': True, 'race_id': 1144, 'race_name': 'Abu Dhabi Grand Prix', 'circuit_id': 24, 'driver': 'sainz'}",[],"{'driver:sainz': 'correct', 'race': 'correct', 'season': 'correct', 'pit_lane': 'correct'}",True
+E072,A first-time driver lines up third - is a podium likely?,grid=3,{'grid': 3},[],{'grid': 'correct'},True
+E073,gimme the podium probability for Norris at Silverstone 2024,driver=norris;race=British Grand Prix;season=2024,"{'season': 2024, 'race_id': 1132, 'race_name': 'British Grand Prix', 'circuit_id': 9, 'driver': 'norris'}",[],"{'driver:norris': 'correct', 'race': 'correct', 'season': 'correct'}",True
+E074,Will Hamilton win at Monaco?,driver=hamilton;race=Monaco Grand Prix,{'circuit_id': 6},['driver'],"{'driver:hamilton': 'asked', 'race': 'missed'}",False

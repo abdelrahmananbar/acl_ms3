@@ -1,0 +1,85 @@
+id,text,intent,tag,pred,detail,correct
+E001,"In 2021, how many times did Lando Norris stand on the podium?",driver_performance,reworded,(rephrase),low confidence: driver_performance=0.668 vs qualifying_grid=0.667,False
+E002,checo's wins in 2023,driver_performance,alias,(rephrase),low confidence: out_of_scope=0.683 vs qualifying_grid=0.678,False
+E003,Over his whole career how many races did Nigel Mansell win?,driver_performance,reworded,(rephrase),low confidence: constructor_performance=0.757 vs driver_performance=0.755,False
+E004,how does alonso usually finish in hungary,driver_performance,alias,(rephrase),low confidence: home_advantage=0.756 vs driver_performance=0.752,False
+E005,Did Button ever win in Montreal?,driver_performance,alias,(rephrase),low confidence: home_advantage=0.639 vs driver_performance=0.635,False
+E006,Total points Carlos Sainz collected as a Ferrari driver,driver_performance,reworded,(rephrase),low confidence: driver_performance=0.772 vs constructor_performance=0.764,False
+E007,What place did Ocon come in at Hungary in 2021?,driver_performance,reworded,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.609 vs race_circuit_facts=0.589,False
+E008,How many wins did Piastri have in 2025?,driver_performance,no_data,qualifying_grid,qualifying_grid=0.730 vs constructor_performance=0.703,False
+E009,How many wins did Schumacher get in 2002?,driver_performance,ambiguous,driver_performance,driver_performance=0.751 vs constructor_performance=0.723,True
+E010,Did Norris get a podium at Miami 2024?,driver_performance,near_miss,podium_prediction,podium_prediction=0.760 vs driver_performance=0.689,False
+E011,Red Bull's total points in the 2011 season,constructor_performance,reworded,(rephrase),low confidence: season_history=0.767 vs driver_performance=0.763,False
+E012,mercedes amg wins in 2019,constructor_performance,alias,constructor_performance,constructor_performance=0.739 vs race_circuit_facts=0.726,True
+E013,how many times did the alpines break down in 2022,constructor_performance,alias,(rephrase),low confidence: out_of_scope=0.649 vs pit_stops=0.648,False
+E014,DNF count for Sauber from 2010 to 2015,constructor_performance,reworded,constructor_performance,constructor_performance=0.783 vs driver_performance=0.757,True
+E015,Name the 2012 Lotus drivers,constructor_performance,alias,season_history,season_history=0.754 vs driver_profile=0.743,False
+E016,Has Mercedes ever won in Singapore?,constructor_performance,alias,constructor_performance,constructor_performance=0.684 vs race_circuit_facts=0.673,True
+E017,Ferrari all time victories,constructor_performance,reworded,constructor_performance,constructor_performance=0.776 vs driver_performance=0.764,True
+E018,Who were the drivers at Haas?,constructor_performance,missing_entity,season_history,season_history=0.754 vs constructor_performance=0.738,False
+E019,"Between Leclerc and Sainz, who came out on top in races they both finished?",head_to_head,reworded,head_to_head,head_to_head=0.750 vs driver_performance=0.712,True
+E020,rosberg or hamilton more points in 2014,head_to_head,casual,head_to_head,head_to_head=0.838 vs constructor_performance=0.755,True
+E021,Raikkonen against Massa - who won more Grands Prix overall?,head_to_head,reworded,head_to_head,head_to_head=0.817 vs driver_performance=0.777,True
+E022,"In qualifying, who was faster across 2019: Bottas or Hamilton?",head_to_head,near_miss,head_to_head,head_to_head=0.812 vs driver_performance=0.725,True
+E023,"Which scored more in 2017, Ferrari or Red Bull?",head_to_head,reworded,head_to_head,head_to_head=0.704 vs constructor_performance=0.686,True
+E024,How did Gasly do against Tsunoda at AlphaTauri?,head_to_head,reworded,(rephrase),low confidence: qualifying_grid=0.604 vs out_of_scope=0.595,False
+E025,Senna vs Prost at McLaren in 1989,head_to_head,casual,(rephrase),low confidence: head_to_head=0.707 vs constructor_performance=0.704,False
+E026,Who took the chequered flag first in Baku in 2018?,race_circuit_facts,alias,(rephrase),low confidence: qualifying_grid=0.638 vs out_of_scope=0.630,False
+E027,Who finished second and third at the 2012 European Grand Prix?,race_circuit_facts,reworded,race_circuit_facts,race_circuit_facts=0.757 vs driver_profile=0.741,True
+E028,How many Grands Prix have taken place at the Red Bull Ring?,race_circuit_facts,near_miss,(rephrase),low confidence: race_circuit_facts=0.744 vs driver_performance=0.737,False
+E029,which country hosts the Marina Bay track,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.666 vs out_of_scope=0.644,True
+E030,Most wins at Spa by any driver?,race_circuit_facts,reworded,(rephrase),low confidence: home_advantage=0.775 vs race_circuit_facts=0.772,False
+E031,fastest lap of the 2010 Korean GP,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.763 vs pit_stops=0.712,True
+E032,Who had the fastest lap at the 1998 Monaco Grand Prix?,race_circuit_facts,no_data,race_circuit_facts,race_circuit_facts=0.792 vs driver_profile=0.735,True
+E033,Who started at the front at Imola in 2005?,qualifying_grid,alias,race_circuit_facts,race_circuit_facts=0.680 vs season_history=0.666,False
+E034,How many times did Sebastian Vettel qualify first in 2011?,qualifying_grid,reworded,driver_performance,driver_performance=0.752 vs qualifying_grid=0.740,False
+E035,Who made up the most places at Interlagos in 2019?,qualifying_grid,alias,(rephrase),low confidence: qualifying_grid=0.652 vs season_history=0.648,False
+E036,Q3 count for Hulkenberg in 2024,qualifying_grid,casual,constructor_performance,constructor_performance=0.797 vs driver_performance=0.781,False
+E037,What share of Hamilton's pole positions ended in victory?,qualifying_grid,reworded,(rephrase),low confidence: driver_performance=0.750 vs qualifying_grid=0.746,False
+E038,Was Hamilton in the final qualifying session often during 2005?,qualifying_grid,no_data,(rephrase),low confidence: head_to_head=0.708 vs driver_performance=0.704,False
+E039,Which crew turned their car around fastest in Jeddah in 2023?,pit_stops,reworded,(rephrase),low confidence: out_of_scope=0.676 vs race_circuit_facts=0.669,False
+E040,How many pit visits per GP did Max make in 2021 on average?,pit_stops,alias,pit_stops,pit_stops=0.778 vs qualifying_grid=0.708,True
+E041,Was McLaren's pit crew faster than Ferrari's in 2023?,pit_stops,near_miss,(rephrase),low confidence: pit_stops=0.752 vs head_to_head=0.743,False
+E042,Did anyone do a one-stop at Monaco 2022?,pit_stops,casual,pit_stops,pit_stops=0.686 vs qualifying_grid=0.674,True
+E043,Average pit duration Williams 2015,pit_stops,casual,pit_stops,pit_stops=0.738 vs constructor_performance=0.671,True
+E044,Fastest pit stop at the 2005 French GP,pit_stops,no_data,pit_stops,pit_stops=0.816 vs race_circuit_facts=0.749,True
+E045,who had the most points at the end of 2003,season_history,casual,season_history,season_history=0.780 vs qualifying_grid=0.717,True
+E046,Which constructor led the points in 1998?,season_history,reworded,season_history,season_history=0.704 vs race_circuit_facts=0.654,True
+E047,How big was the field in 1953 in terms of drivers?,season_history,reworded,(rephrase),low confidence: race_circuit_facts=0.624 vs driver_profile=0.624,False
+E048,Who moved to a new team for the 2017 season?,season_history,reworded,season_history,season_history=0.727 vs out_of_scope=0.671,True
+E049,Nico Hulkenberg's teams over the years,season_history,reworded,(rephrase),low confidence: season_history=0.794 vs constructor_performance=0.787,False
+E050,Who won the 2021 championship?,season_history,near_miss,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.802 vs season_history=0.747,False
+E051,Which drivers left Red Bull after 2018?,season_history,near_miss,season_history,season_history=0.765 vs constructor_performance=0.737,True
+E052,How old is Oscar Piastri?,driver_profile,reworded,driver_profile,driver_profile=0.594 vs qualifying_grid=0.540,True
+E053,Where does Valtteri Bottas come from?,driver_profile,near_miss,driver_profile,driver_profile=0.760 vs race_circuit_facts=0.726,True
+E054,What number is on Pierre Gasly's car?,driver_profile,reworded,driver_profile,driver_profile=0.678 vs qualifying_grid=0.657,True
+E055,Kevin Magnussen's permanent race number,driver_profile,reworded,driver_profile,driver_profile=0.746 vs constructor_performance=0.735,True
+E056,How young was Jenson Button when he made his F1 debut?,driver_profile,reworded,driver_profile,driver_profile=0.776 vs driver_performance=0.698,True
+E057,Name the oldest driver who competed in 1951,driver_profile,reworded,driver_profile,driver_profile=0.749 vs season_history=0.688,True
+E058,Any F1 drivers from Thailand?,driver_profile,alias,driver_profile,driver_profile=0.716 vs race_circuit_facts=0.705,True
+E059,What nationality is Sebastian Vettel?,driver_profile,near_miss,driver_profile,driver_profile=0.732 vs race_circuit_facts=0.687,True
+E060,Has racing at home helped Fernando Alonso's results?,home_advantage,reworded,home_advantage,home_advantage=0.796 vs driver_performance=0.684,True
+E061,How did Sainz do in Spain compared to the rest of the calendar?,home_advantage,near_miss,head_to_head,head_to_head=0.738 vs driver_performance=0.725,False
+E062,Winners of the Singapore Grand Prix grouped by country of origin,home_advantage,reworded,(rephrase),low confidence: driver_profile=0.824 vs race_circuit_facts=0.823,False
+E063,Who has triumphed in front of his own crowd the most times?,home_advantage,reworded,home_advantage,home_advantage=0.676 vs qualifying_grid=0.658,True
+E064,When was the last time a Frenchman won the French Grand Prix?,home_advantage,alias,(rephrase),low confidence: driver_performance=0.751 vs constructor_performance=0.750,False
+E065,Have American drivers ever won the United States Grand Prix?,home_advantage,reworded,home_advantage,home_advantage=0.710 vs race_circuit_facts=0.689,True
+E066,Brazilian drivers' podium record at Interlagos between 1990 and 2010,home_advantage,reworded,(rephrase),low confidence: driver_performance=0.739 vs constructor_performance=0.739,False
+E067,Which German drivers won at home?,home_advantage,near_miss,home_advantage,home_advantage=0.848 vs race_circuit_facts=0.710,True
+E068,Do you think Russell can finish top 3 at Las Vegas 2024?,podium_prediction,reworded,podium_prediction,podium_prediction=0.740 vs qualifying_grid=0.660,True
+E069,Leclerc lines up 2nd in Monaco 2024 - what does the model say?,podium_prediction,reworded,podium_prediction,podium_prediction=0.736 vs out_of_scope=0.711,True
+E070,Odds of Stroll reaching the podium from P18 in Canada 2024,podium_prediction,reworded,podium_prediction,podium_prediction=0.792 vs qualifying_grid=0.693,True
+E071,Sainz has to start from the pit lane in Abu Dhabi 2024 - any podium hope?,podium_prediction,reworded,podium_prediction,podium_prediction=0.842 vs pit_stops=0.751,True
+E072,A first-time driver lines up third - is a podium likely?,podium_prediction,reworded,podium_prediction,podium_prediction=0.804 vs qualifying_grid=0.714,True
+E073,gimme the podium probability for Norris at Silverstone 2024,podium_prediction,casual,podium_prediction,podium_prediction=0.851 vs driver_performance=0.785,True
+E074,Will Hamilton win at Monaco?,podium_prediction,missing_entity,(rephrase),low confidence: podium_prediction=0.755 vs driver_performance=0.746,False
+E075,How many laps did Verstappen lead in Bahrain 2023?,out_of_scope,near_miss,out_of_scope,"guard: asks for lap-by-lap, which the knowledge graph does not contain",True
+E076,Which compound did Hamilton start the 2021 British GP on?,out_of_scope,reworded,out_of_scope,"guard: asks for tyres, which the knowledge graph does not contain",True
+E077,Who leads the 2023 sprint standings?,out_of_scope,near_miss,out_of_scope,"guard: asks for sprints, which the knowledge graph does not contain",True
+E078,How many overtakes happened at the 2022 Bahrain Grand Prix?,out_of_scope,near_miss,out_of_scope,"guard: asks for overtakes / race control, which the knowledge graph does not contain",True
+E079,What is Lando Norris's contract length with McLaren?,out_of_scope,near_miss,out_of_scope,"guard: asks for off-track, which the knowledge graph does not contain",True
+E080,Who designed the 2009 Brawn car?,out_of_scope,reworded,out_of_scope,"guard: asks for car technology, which the knowledge graph does not contain",True
+E081,Who won the Indy 500 in 2016?,out_of_scope,near_miss,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
+E082,Which NBA team has the most titles?,out_of_scope,reworded,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
+E083,translate good morning into French,out_of_scope,casual,out_of_scope,"guard: no Formula 1 driver, team, circuit, race or term found",True
+E084,what's the weather in Cairo today,out_of_scope,casual,out_of_scope,"guard: asks for weather, which the knowledge graph does not contain",True

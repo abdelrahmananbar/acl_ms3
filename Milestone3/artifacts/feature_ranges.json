@@ -1,0 +1,27 @@
+{
+  "grid_eff": {
+    "min": 1.0,
+    "max": 34.0,
+    "max_field": 34
+  },
+  "pit_lane": {
+    "min": 0.0,
+    "max": 1.0
+  },
+  "drv_pod_20": {
+    "min": 0.0,
+    "max": 1.0
+  },
+  "team_pod_3": {
+    "min": 0.0,
+    "max": 1.0
+  },
+  "log_prior_starts": {
+    "min": 0.0,
+    "max": 5.860786223465865
+  },
+  "prev_races": {
+    "min": 0,
+    "max": 350
+  }
+}

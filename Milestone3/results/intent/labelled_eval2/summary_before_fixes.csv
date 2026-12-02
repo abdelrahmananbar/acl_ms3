@@ -1,0 +1,12 @@
+method,accuracy,wrong,rephrase,acc_when_answered,near_miss_acc,raw_top1_acc,ms_per_question,min_score,margin,loo_acc
+emb_all-mpnet-base-v2_max_masked,0.844,6,11,0.939,,0.89,17.8,0.606,0.015,0.673
+emb_all-mpnet-base-v2_centroid_masked,0.807,15,6,0.854,,0.853,19.5,0.129,0.015,0.724
+emb_bge-small-en-v1.5_max_masked,0.798,7,15,0.926,,0.844,6.9,0.785,0.01,0.705
+emb_all-MiniLM-L6-v2_max_masked,0.789,8,15,0.915,,0.872,3.7,0.674,0.0,0.654
+emb_e5-base-v2_centroid_masked,0.78,8,16,0.914,,0.817,19.0,0.764,0.005,0.686
+rules,0.752,18,9,0.82,,,0.8,,,
+emb_bge-base-en-v1.5_max_masked,0.734,12,17,0.87,,0.817,16.0,0.781,0.005,0.692
+emb_bge-base-en-v1.5_centroid_masked,0.706,19,13,0.802,,0.734,14.9,0.467,0.005,0.737
+emb_all-MiniLM-L6-v2_centroid_masked,0.688,23,11,0.765,,0.734,3.6,0.513,0.01,0.686
+emb_e5-base-v2_max_masked,0.679,2,33,0.974,,0.853,18.2,0.894,0.015,0.641
+emb_bge-small-en-v1.5_centroid_masked,0.651,8,30,0.899,,0.771,4.9,0.543,0.02,0.635

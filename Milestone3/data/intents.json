@@ -1,0 +1,673 @@
+{
+  "_notes": {
+    "entities": "driver, driver2 (driverRef); constructor, constructor2 (constructorRef); circuit (circuitRef); race (Grand Prix name); season, season_from, season_to (year); nationality (demonym, e.g. British); grid (1-34); pit_lane (true)",
+    "hops": "longest relationship path the main template walks, e.g. Result->Race->Season = 2",
+    "ms2": "true when the question type repeats one of the five Milestone 2 verification queries",
+    "coverage": "data 1950-2024; qualifying 1994+, Q3 2006+, pit stops 2011+, fastest laps 2004+; points are Grand Prix points only (no sprints, no dropped scores)"
+  },
+  "intents": [
+    {
+      "name": "driver_performance",
+      "description": "Race results of ONE driver: points, wins, podiums, finishing positions in a season, a career, at a circuit, with a team or in one race.",
+      "question_types": [
+        {
+          "id": "dp_season_stats",
+          "desc": "points / wins / podiums of a driver in a season",
+          "required": [
+            "driver",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How many podiums did Leclerc get in 2022?"
+        },
+        {
+          "id": "dp_career_totals",
+          "desc": "career wins / podiums / starts of a driver",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 1,
+          "example": "How many career wins does Fernando Alonso have?"
+        },
+        {
+          "id": "dp_at_circuit",
+          "desc": "wins, podiums or average finish of a driver at a circuit",
+          "required": [
+            "driver",
+            "circuit"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "What is Hamilton's average finish at Silverstone?"
+        },
+        {
+          "id": "dp_with_constructor",
+          "desc": "results of a driver while driving for a given team",
+          "required": [
+            "driver",
+            "constructor"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 2,
+          "example": "How many wins did Alonso get with Ferrari?"
+        },
+        {
+          "id": "dp_race_result",
+          "desc": "where a driver finished in one race",
+          "required": [
+            "driver",
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Where did Russell finish at the 2022 Brazilian Grand Prix?"
+        }
+      ]
+    },
+    {
+      "name": "constructor_performance",
+      "description": "Results of ONE team: season points and wins, reliability over a period, its driver line-up, its record at a circuit, all-time team totals.",
+      "question_types": [
+        {
+          "id": "cp_season_stats",
+          "desc": "points / wins / podiums of a team in a season",
+          "required": [
+            "constructor",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How many points did McLaren score in 2023?"
+        },
+        {
+          "id": "cp_reliability",
+          "desc": "finish rate / retirements of a team over a period",
+          "required": [
+            "constructor"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "How reliable was Williams between 2014 and 2021?"
+        },
+        {
+          "id": "cp_driver_lineup",
+          "desc": "which drivers raced for a team in a season",
+          "required": [
+            "constructor",
+            "season"
+          ],
+          "optional": [],
+          "hops": 3,
+          "example": "Who drove for Williams in 2019?"
+        },
+        {
+          "id": "cp_at_circuit",
+          "desc": "wins / podiums of a team at a circuit",
+          "required": [
+            "constructor",
+            "circuit"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "How many times has Ferrari won at Monza?"
+        },
+        {
+          "id": "cp_all_time",
+          "desc": "all-time wins / podiums of a team, or the all-time team ranking",
+          "required": [],
+          "optional": [
+            "constructor",
+            "season_from",
+            "season_to"
+          ],
+          "hops": 1,
+          "example": "Which constructor has won the most races ever?"
+        }
+      ]
+    },
+    {
+      "name": "head_to_head",
+      "description": "Comparison of TWO drivers or TWO teams: who finished or qualified ahead in shared races, points or career totals side by side.",
+      "question_types": [
+        {
+          "id": "hh_finish_ahead",
+          "desc": "who finished ahead more often in races both drivers finished",
+          "required": [
+            "driver",
+            "driver2"
+          ],
+          "optional": [
+            "constructor",
+            "season"
+          ],
+          "hops": 2,
+          "example": "Who finished ahead more often, Norris or Ricciardo at McLaren?"
+        },
+        {
+          "id": "hh_season_points",
+          "desc": "points / wins of two drivers in the same season",
+          "required": [
+            "driver",
+            "driver2",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Compare Hamilton and Rosberg's points in 2016."
+        },
+        {
+          "id": "hh_career",
+          "desc": "career wins / podiums of two drivers side by side",
+          "required": [
+            "driver",
+            "driver2"
+          ],
+          "optional": [],
+          "hops": 1,
+          "example": "Who has more career podiums, Vettel or Alonso?"
+        },
+        {
+          "id": "hh_qualifying",
+          "desc": "who out-qualified whom in shared races",
+          "required": [
+            "driver",
+            "driver2"
+          ],
+          "optional": [
+            "season"
+          ],
+          "hops": 2,
+          "example": "Who out-qualified whom more in 2021, Verstappen or Perez?"
+        },
+        {
+          "id": "hh_constructors",
+          "desc": "two teams compared in a season",
+          "required": [
+            "constructor",
+            "constructor2",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Did Ferrari or Mercedes score more points in 2022?"
+        }
+      ]
+    },
+    {
+      "name": "race_circuit_facts",
+      "description": "Facts about ONE race or ONE circuit: winner and podium, fastest lap of a race, races held at a circuit, where a circuit is, its most successful drivers.",
+      "question_types": [
+        {
+          "id": "rc_winner_podium",
+          "desc": "winner / podium of a race",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Who won the 2019 German Grand Prix?"
+        },
+        {
+          "id": "rc_races_at_circuit",
+          "desc": "how many / which Grands Prix were held at a circuit",
+          "required": [
+            "circuit"
+          ],
+          "optional": [],
+          "hops": 1,
+          "example": "How many races has Suzuka hosted?"
+        },
+        {
+          "id": "rc_circuit_location",
+          "desc": "city and country of a circuit",
+          "required": [
+            "circuit"
+          ],
+          "optional": [],
+          "hops": 0,
+          "example": "Where is the Interlagos circuit?"
+        },
+        {
+          "id": "rc_circuit_top_winners",
+          "desc": "drivers with the most wins at a circuit",
+          "required": [
+            "circuit"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "Who has won the most races at Monaco?"
+        },
+        {
+          "id": "rc_fastest_lap",
+          "desc": "fastest lap (driver, time, speed) of a race (2004+)",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Who set the fastest lap at the 2021 Abu Dhabi Grand Prix?"
+        }
+      ]
+    },
+    {
+      "name": "qualifying_grid",
+      "description": "Qualifying and starting grid: pole positions, Q3 appearances, places gained from grid to finish, pole-to-win conversion.",
+      "question_types": [
+        {
+          "id": "qg_race_pole",
+          "desc": "who started from pole in a race",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Who was on pole for the 2023 Monaco Grand Prix?"
+        },
+        {
+          "id": "qg_driver_poles",
+          "desc": "number of poles of a driver (career or season)",
+          "required": [
+            "driver"
+          ],
+          "optional": [
+            "season"
+          ],
+          "hops": 2,
+          "example": "How many pole positions did Leclerc take in 2022?"
+        },
+        {
+          "id": "qg_grid_gains",
+          "desc": "most places gained / lost from grid to finish in a race",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Which driver gained the most places from the grid at Monza in 2021?"
+        },
+        {
+          "id": "qg_q3_appearances",
+          "desc": "Q3 appearances of a driver in a season (2006+)",
+          "required": [
+            "driver",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How many times did Albon reach Q3 in 2023?"
+        },
+        {
+          "id": "qg_pole_conversion",
+          "desc": "how often pole / front row turned into a win",
+          "required": [],
+          "optional": [
+            "driver",
+            "circuit",
+            "season_from",
+            "season_to"
+          ],
+          "hops": 2,
+          "example": "How often does pole position turn into a win at Barcelona?"
+        }
+      ]
+    },
+    {
+      "name": "pit_stops",
+      "description": "Pit stops (2011-2024): fastest stops in a race, number of stops per driver, team pit-stop times.",
+      "question_types": [
+        {
+          "id": "ps_fastest_in_race",
+          "desc": "fastest pit stops of a race",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "What was the fastest pit stop at the 2023 Qatar Grand Prix?"
+        },
+        {
+          "id": "ps_avg_stops_driver",
+          "desc": "average number of stops per race for a driver in a season",
+          "required": [
+            "driver",
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How many stops per race did Sainz average in 2022?"
+        },
+        {
+          "id": "ps_team_stop_times",
+          "desc": "average / fastest stop time of a team, or team ranking, in a season",
+          "required": [
+            "season"
+          ],
+          "optional": [
+            "constructor",
+            "race",
+            "constructor2"
+          ],
+          "hops": 3,
+          "example": "Which team had the quickest pit stops in 2019?"
+        },
+        {
+          "id": "ps_stops_in_race",
+          "desc": "how many stops each driver made in one race",
+          "required": [
+            "race",
+            "season"
+          ],
+          "optional": [
+            "driver",
+            "driver2"
+          ],
+          "hops": 2,
+          "example": "How many times did each driver pit at the 2020 Hungarian Grand Prix?"
+        }
+      ]
+    },
+    {
+      "name": "season_history",
+      "description": "A whole season or change across seasons: points leader, top team, number of drivers, drivers who changed teams, the teams a driver drove for.",
+      "question_types": [
+        {
+          "id": "sh_points_leader",
+          "desc": "driver with the most Grand Prix points in a season",
+          "required": [
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Who scored the most points in 2008?"
+        },
+        {
+          "id": "sh_constructor_leader",
+          "desc": "team with the most points in a season",
+          "required": [
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Which team scored the most points in 2010?"
+        },
+        {
+          "id": "sh_driver_count",
+          "desc": "how many drivers started a race in a season",
+          "required": [
+            "season"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How many drivers raced in 1990?"
+        },
+        {
+          "id": "sh_team_changes",
+          "desc": "drivers who changed team between two seasons",
+          "required": [
+            "season_from",
+            "season_to"
+          ],
+          "optional": [],
+          "hops": 3,
+          "example": "Which drivers changed teams between 2020 and 2021?"
+        },
+        {
+          "id": "sh_driver_teams",
+          "desc": "all teams a driver raced for, by season",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 3,
+          "example": "Which teams has Alonso driven for?"
+        }
+      ]
+    },
+    {
+      "name": "driver_profile",
+      "description": "Who a driver IS, not how they raced: date of birth, nationality, car number, code, age at debut, youngest/oldest on a grid, drivers of a nationality.",
+      "question_types": [
+        {
+          "id": "pf_bio",
+          "desc": "date of birth and nationality",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 0,
+          "example": "When was Fernando Alonso born and where is he from?"
+        },
+        {
+          "id": "pf_number_code",
+          "desc": "permanent car number and three-letter code",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 0,
+          "example": "What are Max Verstappen's car number and driver code?"
+        },
+        {
+          "id": "pf_debut_age",
+          "desc": "age at first Grand Prix",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "How old was Kimi Raikkonen at his first Grand Prix?"
+        },
+        {
+          "id": "pf_youngest_in_season",
+          "desc": "youngest / oldest driver on the grid in a season",
+          "required": [
+            "season"
+          ],
+          "optional": [],
+          "hops": 3,
+          "example": "Who was the youngest driver on the 2024 grid?"
+        },
+        {
+          "id": "pf_by_nationality",
+          "desc": "drivers of a nationality",
+          "required": [
+            "nationality"
+          ],
+          "optional": [
+            "season"
+          ],
+          "hops": 0,
+          "example": "Which Finnish drivers have raced in Formula 1?"
+        }
+      ]
+    },
+    {
+      "name": "home_advantage",
+      "description": "Driver nationality vs. the country of the race: home vs. away results, home wins, which nationality wins at a venue.",
+      "question_types": [
+        {
+          "id": "ha_home_vs_away",
+          "desc": "podium / win rate of a driver at home vs. away",
+          "required": [
+            "driver"
+          ],
+          "optional": [],
+          "hops": 3,
+          "example": "Does Lewis Hamilton get more podiums at home than away?"
+        },
+        {
+          "id": "ha_nationality_at_venue",
+          "desc": "which nationality has won most at a race / circuit",
+          "required": [],
+          "optional": [
+            "race",
+            "circuit",
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "Which nationality has won the most Abu Dhabi Grands Prix?"
+        },
+        {
+          "id": "ha_most_home_wins",
+          "desc": "drivers ranked by wins at their home race",
+          "required": [],
+          "optional": [
+            "nationality",
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "Which driver has the most home wins?"
+        },
+        {
+          "id": "ha_last_home_win",
+          "desc": "last time a driver of a nationality won their home race",
+          "required": [
+            "nationality"
+          ],
+          "optional": [
+            "race",
+            "circuit",
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "When did a British driver last win the British Grand Prix?"
+        },
+        {
+          "id": "ha_nationality_home_record",
+          "desc": "home podiums / wins of all drivers of one nationality",
+          "required": [
+            "nationality"
+          ],
+          "optional": [
+            "season_from",
+            "season_to",
+            "circuit",
+            "race"
+          ],
+          "hops": 3,
+          "example": "How often have Italian drivers finished on the podium at home?"
+        }
+      ]
+    },
+    {
+      "name": "podium_prediction",
+      "description": "Asks the MS1 model for a podium chance of a driver at a race, usually with pre-race info such as grid slot or a pit-lane start. Future / hypothetical wording: predict, chances, will, would, if he starts.",
+      "question_types": [
+        {
+          "id": "pp_driver_race",
+          "desc": "predict a named driver at a named race",
+          "required": [
+            "driver",
+            "race",
+            "season"
+          ],
+          "optional": [],
+          "hops": 0,
+          "example": "Predict Norris at the 2024 Miami Grand Prix."
+        },
+        {
+          "id": "pp_with_grid",
+          "desc": "podium chance given a grid slot",
+          "required": [
+            "grid"
+          ],
+          "optional": [
+            "driver",
+            "race",
+            "season"
+          ],
+          "hops": 0,
+          "example": "If Verstappen starts 5th at Monaco 2024, will he make the podium?"
+        },
+        {
+          "id": "pp_pit_lane",
+          "desc": "podium chance after a pit-lane start",
+          "required": [
+            "pit_lane"
+          ],
+          "optional": [
+            "driver",
+            "race",
+            "season"
+          ],
+          "hops": 0,
+          "example": "Can Hamilton still get a podium in Brazil 2024 from the pit lane?"
+        },
+        {
+          "id": "pp_hypothetical",
+          "desc": "podium chance for a hypothetical or debut driver (no form data)",
+          "required": [
+            "grid"
+          ],
+          "optional": [],
+          "hops": 0,
+          "example": "What are a rookie's podium chances starting P9?"
+        }
+      ]
+    },
+    {
+      "name": "out_of_scope",
+      "description": "Anything the graph cannot answer: F1 data that is not in the graph (lap times, tyres, weather, sprints, overtakes), off-track F1 (salaries, contracts, car design, team bosses), other sports, general questions.",
+      "question_types": [
+        {
+          "id": "oos_f1_not_in_graph",
+          "desc": "F1 race data the graph does not hold",
+          "required": [],
+          "optional": [],
+          "hops": null,
+          "example": "What tyres did Verstappen use at the 2023 Dutch Grand Prix?"
+        },
+        {
+          "id": "oos_f1_offtrack",
+          "desc": "F1 news, money, people and cars off the track",
+          "required": [],
+          "optional": [],
+          "hops": null,
+          "example": "How much does Hamilton earn per year?"
+        },
+        {
+          "id": "oos_other_sport",
+          "desc": "other motorsport or other sports",
+          "required": [],
+          "optional": [],
+          "hops": null,
+          "example": "Who won the 2023 MotoGP title?"
+        },
+        {
+          "id": "oos_general",
+          "desc": "not about sport at all",
+          "required": [],
+          "optional": [],
+          "hops": null,
+          "example": "Can you give me a recipe for pasta?"
+        }
+      ]
+    }
+  ]
+}

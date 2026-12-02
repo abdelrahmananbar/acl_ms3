@@ -1,0 +1,24 @@
+# Secrets: API keys and Neo4j credentials
+.env
+.env.*
+config.txt
+**/config.txt
+
+# Downloaded HuggingFace models (~1.5 GB)
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Archives (data.zip duplicates Milestone3/data)
+*.zip
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

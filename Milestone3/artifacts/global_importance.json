@@ -1,0 +1,20 @@
+{
+  "source": "MS1 final model, test seasons 2022-2024 (400 sampled cars for SHAP)",
+  "mean_abs_shap": {
+    "grid_eff": 0.1036,
+    "drv_pod_20": 0.0372,
+    "team_pod_3": 0.0244,
+    "log_prior_starts": 0.0017,
+    "pit_lane": 0.0004,
+    "drv_pod_20 (filled)": 0.0001,
+    "team_pod_3 (filled)": 0.0001
+  },
+  "permutation_pr_auc_drop": {
+    "grid_eff": 0.3961,
+    "drv_pod_20": 0.063,
+    "team_pod_3": 0.0182,
+    "pit_lane": 0.001,
+    "log_prior_starts": -0.0005
+  },
+  "base_value": 0.12501898649256563
+}

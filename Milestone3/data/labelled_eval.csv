@@ -1,0 +1,85 @@
+id,text,intent,qtype,entities,tag,note
+E001,"In 2021, how many times did Lando Norris stand on the podium?",driver_performance,dp_season_stats,driver=norris;season=2021,reworded,
+E002,"checo's wins in 2023",driver_performance,dp_season_stats,driver=perez;season=2023,alias,nickname + lower case
+E003,"Over his whole career how many races did Nigel Mansell win?",driver_performance,dp_career_totals,driver=mansell,reworded,
+E004,"how does alonso usually finish in hungary",driver_performance,dp_at_circuit,driver=alonso;circuit=hungaroring,alias,circuit given by country
+E005,"Did Button ever win in Montreal?",driver_performance,dp_at_circuit,driver=button;circuit=villeneuve,alias,circuit given by city
+E006,"Total points Carlos Sainz collected as a Ferrari driver",driver_performance,dp_with_constructor,driver=sainz;constructor=ferrari,reworded,
+E007,"What place did Ocon come in at Hungary in 2021?",driver_performance,dp_race_result,driver=ocon;race=Hungarian Grand Prix;season=2021,reworded,
+E008,"How many wins did Piastri have in 2025?",driver_performance,dp_season_stats,driver=piastri;season=2025,no_data,data ends in 2024: answer 'no data' not out-of-scope
+E009,"How many wins did Schumacher get in 2002?",driver_performance,dp_season_stats,driver=?schumacher;season=2002,ambiguous,Michael and Ralf both raced in 2002: ask
+E010,"Did Norris get a podium at Miami 2024?",driver_performance,dp_race_result,driver=norris;race=Miami Grand Prix;season=2024,near_miss,past tense: a result not a prediction (pair with E068)
+E011,"Red Bull's total points in the 2011 season",constructor_performance,cp_season_stats,constructor=red_bull;season=2011,reworded,
+E012,"mercedes amg wins in 2019",constructor_performance,cp_season_stats,constructor=mercedes;season=2019,alias,compact alias
+E013,"how many times did the alpines break down in 2022",constructor_performance,cp_reliability,constructor=alpine;season_from=2022;season_to=2022,alias,reliability without the word
+E014,"DNF count for Sauber from 2010 to 2015",constructor_performance,cp_reliability,constructor=sauber;season_from=2010;season_to=2015,reworded,
+E015,"Name the 2012 Lotus drivers",constructor_performance,cp_driver_lineup,constructor=lotus_f1;season=2012,alias,Lotus name used by several constructors: the year picks one
+E016,"Has Mercedes ever won in Singapore?",constructor_performance,cp_at_circuit,constructor=mercedes;circuit=marina_bay,alias,circuit given by country
+E017,"Ferrari all time victories",constructor_performance,cp_all_time,constructor=ferrari,reworded,
+E018,"Who were the drivers at Haas?",constructor_performance,cp_driver_lineup,constructor=haas,missing_entity,season missing: ask which year
+E019,"Between Leclerc and Sainz, who came out on top in races they both finished?",head_to_head,hh_finish_ahead,driver=leclerc;driver2=sainz,reworded,
+E020,"rosberg or hamilton more points in 2014",head_to_head,hh_season_points,driver=rosberg;driver2=hamilton;season=2014,casual,
+E021,"Raikkonen against Massa - who won more Grands Prix overall?",head_to_head,hh_career,driver=raikkonen;driver2=massa,reworded,
+E022,"In qualifying, who was faster across 2019: Bottas or Hamilton?",head_to_head,hh_qualifying,driver=bottas;driver2=hamilton;season=2019,near_miss,qualifying word but two drivers: head-to-head
+E023,"Which scored more in 2017, Ferrari or Red Bull?",head_to_head,hh_constructors,constructor=ferrari;constructor2=red_bull;season=2017,reworded,
+E024,"How did Gasly do against Tsunoda at AlphaTauri?",head_to_head,hh_finish_ahead,driver=gasly;driver2=tsunoda;constructor=alphatauri,reworded,three entities
+E025,"Senna vs Prost at McLaren in 1989",head_to_head,hh_finish_ahead,driver=senna;driver2=prost;constructor=mclaren;season=1989,casual,four entities
+E026,"Who took the chequered flag first in Baku in 2018?",race_circuit_facts,rc_winner_podium,race=Azerbaijan Grand Prix;season=2018,alias,race given by city
+E027,"Who finished second and third at the 2012 European Grand Prix?",race_circuit_facts,rc_winner_podium,race=European Grand Prix;season=2012,reworded,
+E028,"How many Grands Prix have taken place at the Red Bull Ring?",race_circuit_facts,rc_races_at_circuit,circuit=red_bull_ring,near_miss,circuit name contains a team name
+E029,"which country hosts the Marina Bay track",race_circuit_facts,rc_circuit_location,circuit=marina_bay,casual,
+E030,"Most wins at Spa by any driver?",race_circuit_facts,rc_circuit_top_winners,circuit=spa,reworded,
+E031,"fastest lap of the 2010 Korean GP",race_circuit_facts,rc_fastest_lap,race=Korean Grand Prix;season=2010,casual,GP abbreviation
+E032,"Who had the fastest lap at the 1998 Monaco Grand Prix?",race_circuit_facts,rc_fastest_lap,race=Monaco Grand Prix;season=1998,no_data,fastest laps recorded from 2004
+E033,"Who started at the front at Imola in 2005?",qualifying_grid,qg_race_pole,race=San Marino Grand Prix;season=2005,alias,race given by circuit; no 'pole' word
+E034,"How many times did Sebastian Vettel qualify first in 2011?",qualifying_grid,qg_driver_poles,driver=vettel;season=2011,reworded,
+E035,"Who made up the most places at Interlagos in 2019?",qualifying_grid,qg_grid_gains,race=Brazilian Grand Prix;season=2019,alias,
+E036,"Q3 count for Hulkenberg in 2024",qualifying_grid,qg_q3_appearances,driver=hulkenberg;season=2024,casual,
+E037,"What share of Hamilton's pole positions ended in victory?",qualifying_grid,qg_pole_conversion,driver=hamilton,reworded,
+E038,"Was Hamilton in the final qualifying session often during 2005?",qualifying_grid,qg_q3_appearances,driver=hamilton;season=2005,no_data,Q3 exists from 2006 (and Hamilton debuted in 2007)
+E039,"Which crew turned their car around fastest in Jeddah in 2023?",pit_stops,ps_fastest_in_race,race=Saudi Arabian Grand Prix;season=2023,reworded,no 'pit' word
+E040,"How many pit visits per GP did Max make in 2021 on average?",pit_stops,ps_avg_stops_driver,driver=max_verstappen;season=2021,alias,first name only
+E041,"Was McLaren's pit crew faster than Ferrari's in 2023?",pit_stops,ps_team_stop_times,constructor=mclaren;constructor2=ferrari;season=2023,near_miss,two teams but pit-stop information: pit_stops not head_to_head
+E042,"Did anyone do a one-stop at Monaco 2022?",pit_stops,ps_stops_in_race,race=Monaco Grand Prix;season=2022,casual,
+E043,"Average pit duration Williams 2015",pit_stops,ps_team_stop_times,constructor=williams;season=2015,casual,
+E044,"Fastest pit stop at the 2005 French GP",pit_stops,ps_fastest_in_race,race=French Grand Prix;season=2005,no_data,pit stops recorded from 2011
+E045,"who had the most points at the end of 2003",season_history,sh_points_leader,season=2003,casual,
+E046,"Which constructor led the points in 1998?",season_history,sh_constructor_leader,season=1998,reworded,
+E047,"How big was the field in 1953 in terms of drivers?",season_history,sh_driver_count,season=1953,reworded,
+E048,"Who moved to a new team for the 2017 season?",season_history,sh_team_changes,season_from=2016;season_to=2017,reworded,one year given: the previous year is implied
+E049,"Nico Hulkenberg's teams over the years",season_history,sh_driver_teams,driver=hulkenberg,reworded,
+E050,"Who won the 2021 championship?",season_history,sh_points_leader,season=2021,near_miss,answer must say: Grand Prix points only (no sprints)
+E051,"Which drivers left Red Bull after 2018?",season_history,sh_team_changes,constructor=red_bull;season_from=2018;season_to=2019,near_miss,team named but asks about moves between seasons
+E052,"How old is Oscar Piastri?",driver_profile,pf_bio,driver=piastri,reworded,
+E053,"Where does Valtteri Bottas come from?",driver_profile,pf_bio,driver=bottas,near_miss,'where' is about nationality not a location
+E054,"What number is on Pierre Gasly's car?",driver_profile,pf_number_code,driver=gasly,reworded,
+E055,"Kevin Magnussen's permanent race number",driver_profile,pf_number_code,driver=kevin_magnussen,reworded,
+E056,"How young was Jenson Button when he made his F1 debut?",driver_profile,pf_debut_age,driver=button,reworded,
+E057,"Name the oldest driver who competed in 1951",driver_profile,pf_youngest_in_season,season=1951,reworded,
+E058,"Any F1 drivers from Thailand?",driver_profile,pf_by_nationality,nationality=Thai,alias,country name -> demonym
+E059,"What nationality is Sebastian Vettel?",driver_profile,pf_bio,driver=vettel,near_miss,nationality but no results: profile (pair with E067)
+E060,"Has racing at home helped Fernando Alonso's results?",home_advantage,ha_home_vs_away,driver=alonso,reworded,
+E061,"How did Sainz do in Spain compared to the rest of the calendar?",home_advantage,ha_home_vs_away,driver=sainz,near_miss,no 'home' word: Spain = his country
+E062,"Winners of the Singapore Grand Prix grouped by country of origin",home_advantage,ha_nationality_at_venue,race=Singapore Grand Prix,reworded,
+E063,"Who has triumphed in front of his own crowd the most times?",home_advantage,ha_most_home_wins,,reworded,no keywords at all
+E064,"When was the last time a Frenchman won the French Grand Prix?",home_advantage,ha_last_home_win,nationality=French;race=French Grand Prix,alias,
+E065,"Have American drivers ever won the United States Grand Prix?",home_advantage,ha_last_home_win,nationality=American;race=United States Grand Prix,reworded,Indy 500 excluded
+E066,"Brazilian drivers' podium record at Interlagos between 1990 and 2010",home_advantage,ha_nationality_home_record,nationality=Brazilian;circuit=interlagos;season_from=1990;season_to=2010,reworded,four entities
+E067,"Which German drivers won at home?",home_advantage,ha_nationality_home_record,nationality=German,near_miss,nationality + results: home (pair with E059)
+E068,"Do you think Russell can finish top 3 at Las Vegas 2024?",podium_prediction,pp_driver_race,driver=russell;race=Las Vegas Grand Prix;season=2024,reworded,
+E069,"Leclerc lines up 2nd in Monaco 2024 - what does the model say?",podium_prediction,pp_with_grid,driver=leclerc;race=Monaco Grand Prix;season=2024;grid=2,reworded,
+E070,"Odds of Stroll reaching the podium from P18 in Canada 2024",podium_prediction,pp_with_grid,driver=stroll;race=Canadian Grand Prix;season=2024;grid=18,reworded,
+E071,"Sainz has to start from the pit lane in Abu Dhabi 2024 - any podium hope?",podium_prediction,pp_pit_lane,driver=sainz;race=Abu Dhabi Grand Prix;season=2024;pit_lane=true,reworded,
+E072,"A first-time driver lines up third - is a podium likely?",podium_prediction,pp_hypothetical,grid=3,reworded,
+E073,"gimme the podium probability for Norris at Silverstone 2024",podium_prediction,pp_driver_race,driver=norris;race=British Grand Prix;season=2024,casual,race given by circuit
+E074,"Will Hamilton win at Monaco?",podium_prediction,pp_driver_race,driver=hamilton;race=Monaco Grand Prix,missing_entity,future tense; year missing: ask or use default
+E075,"How many laps did Verstappen lead in Bahrain 2023?",out_of_scope,oos_f1_not_in_graph,,near_miss,lap-by-lap data is not in the graph
+E076,"Which compound did Hamilton start the 2021 British GP on?",out_of_scope,oos_f1_not_in_graph,,reworded,
+E077,"Who leads the 2023 sprint standings?",out_of_scope,oos_f1_not_in_graph,,near_miss,sprints are not in the graph
+E078,"How many overtakes happened at the 2022 Bahrain Grand Prix?",out_of_scope,oos_f1_not_in_graph,,near_miss,
+E079,"What is Lando Norris's contract length with McLaren?",out_of_scope,oos_f1_offtrack,,near_miss,driver + team named but off-track
+E080,"Who designed the 2009 Brawn car?",out_of_scope,oos_f1_offtrack,,reworded,
+E081,"Who won the Indy 500 in 2016?",out_of_scope,oos_other_sport,,near_miss,IndyCar (only 1950-60 Indy 500s are in the data)
+E082,"Which NBA team has the most titles?",out_of_scope,oos_other_sport,,reworded,
+E083,"translate good morning into French",out_of_scope,oos_general,,casual,
+E084,"what's the weather in Cairo today",out_of_scope,oos_general,,casual,

@@ -1,0 +1,4 @@
+*.pdf binary
+*.joblib binary
+*.npz binary
+*.png binary

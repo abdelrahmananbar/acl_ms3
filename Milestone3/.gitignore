@@ -1,0 +1,10 @@
+# secrets: API keys and the Neo4j password never go into the repo
+.env
+config.txt
+**/config.txt
+
+# downloaded models (live in D:\acl ms3\models)
+models/
+
+__pycache__/
+*.pyc

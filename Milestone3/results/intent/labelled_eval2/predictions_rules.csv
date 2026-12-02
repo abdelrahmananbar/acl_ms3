@@ -1,0 +1,110 @@
+id,text,intent,tag,pred,detail,correct
+B001,points for hamilton in 2021?,driver_performance,casual,driver_performance,one driver: ['hamilton'],True
+B002,Show me Michael Schumacher's career total wins and podiums.,driver_performance,command,driver_performance,one driver: ['michael schumacher'],True
+B003,how many podiums did alonso have at spain?,driver_performance,typo,driver_performance,one driver: ['alonso'],True
+B004,checo's results with red bull in 2020?,driver_performance,nickname,driver_performance,one driver: ['checo'],True
+B005,where did Nigel Mansell finish at the 1992 British GP?,driver_performance,formal,driver_performance,one driver: ['nigel mansell'],True
+B006,tell me max verstappen's points in 2019 season,driver_performance,casual,driver_performance,one driver: ['max verstappen'],True
+B007,Provide the average finishing position of Ayrton Senna at the Monaco circuit throughout his career.,driver_performance,formal,driver_performance,one driver: ['ayrton senna'],True
+B008,list rubens win count with ferrari in 2006,driver_performance,typo,driver_performance,one driver: ['rubens'],True
+B009,show me the finishing position of Jenson Button at the 2009 Brazilian Grand Prix.,driver_performance,command,driver_performance,one driver: ['jenson button'],True
+B010,Did the 1976 Dutch GP give Niki Lauda a podium?,driver_performance,tricky,driver_performance,one driver: ['niki lauda'],True
+B011,How many points did Ferrari score in the 2004 season and how many races did they win?,constructor_performance,formal,constructor_performance,one team: ['ferrari'],True
+B012,show me the finish rate for Red Bull from 2010 to 2023,constructor_performance,command,constructor_performance,one team: ['red bull'],True
+B013,who was driving for McLaren in '92?,constructor_performance,casual,constructor_performance,one team: ['mclaren'],True
+B014,Mercedes' podiums at Silverstone – give the count,constructor_performance,tricky,constructor_performance,one team: ['mercedes'],True
+B015,What’s the all‑time win total for Williams?,constructor_performance,casual,constructor_performance,one team: ['williams'],True
+B016,Tell me the 1985 points haul and win tally for Lotus.,constructor_performance,command,constructor_performance,one team: ['lotus'],True
+B017,"yo, what's the retirement count for the team they call 'the Bulls' in the 70s?",constructor_performance,no_data,constructor_performance,one team: ['the bulls'],True
+B018,"list the drivers that raced for Renault in the 2006 season, pls",constructor_performance,typo,constructor_performance,one team: ['renault'],True
+B019,Give me the number of wins Alfa Romeo has secured at Monza over the years,constructor_performance,formal,constructor_performance,one team: ['alfa romeo'],True
+B020,Give me the ranking of constructors by total podiums ever,constructor_performance,tricky,constructor_performance,team all-time words,True
+B021,who beat senna more often when they both finished the race,head_to_head,casual,head_to_head,comparison words (second entity missing: ask),True
+B022,Compare the points and wins of Vettel and Alonso during the 2012 championship.,head_to_head,formal,head_to_head,"two entities: ['alonso', 'vettel']",True
+B023,Show career totals of wins and podiums for Jim Clark versus Jackie Stewart.,head_to_head,formal,head_to_head,"two entities: ['jackie stewart', 'jim clark']",True
+B024,list who out‑qualified who in all shared Grands Prix,head_to_head,casual,head_to_head,comparison words (second entity missing: ask),True
+B025,"Tell me which team had more points and wins in the 1998 season, Ferrari or McLaren.",head_to_head,formal,head_to_head,"two entities: ['ferrari', 'mclaren']",True
+B026,give me stats on who finsihed ahead more often when both ended the race (prost vs lauda),head_to_head,typo,head_to_head,"two entities: ['lauda', 'prost']",True
+B027,which of the Bulls (Mansell) or the Brazilian (Piquet) racked up more points in ’87?,head_to_head,nickname,head_to_head,"two entities: ['mansell', 'piquet']",True
+B028,can you display career win and podium counts side‑by‑side for Kimi and Jenson?,head_to_head,command,head_to_head,"two entities: ['jenson', 'kimi']",True
+B029,please indicate in which shared Grands Prix Senna out‑qualified Prost and vice‑versa.,head_to_head,tricky,head_to_head,"two entities: ['prost', 'senna']",True
+B030,find the comparative points tally and win count for Red Bull versus Mercedes in the 2021 season.,head_to_head,formal,head_to_head,"two entities: ['mercedes', 'red bull']",True
+B031,Who won the 1976 Japanese Grand Prix and who were the other podium finishers?,race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
+B032,fastest lap at Spa 2008?,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
+B033,list all Grands Prix that have taken place at the historic Monza circuit,race_circuit_facts,command,race_circuit_facts,race / circuit words,True
+B034,where is the Albert Park circut located?,race_circuit_facts,typo,race_circuit_facts,race / circuit words,True
+B035,Which drivers have the most wins at Silverstone?,race_circuit_facts,nickname,race_circuit_facts,race / circuit words,True
+B036,Tell me the podium for the 1992 Monaco GP,race_circuit_facts,command,race_circuit_facts,race / circuit words,True
+B037,"Provide the driver, time and speed of the quickest lap in the 2014 Canadian Grand Prix",race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
+B038,how many different Grands Prix have been run at the Adelaide street circuit?,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
+B039,city and country of the Circuit of the Americas?,race_circuit_facts,tricky,race_circuit_facts,race / circuit words,True
+B040,Name the top three winners at the old Nürburgring layout,race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
+B041,who took pole at the 1998 Monaco GP?,qualifying_grid,casual,qualifying_grid,qualifying words,True
+B042,list all poles Sebastian Vettel earned in 2013,qualifying_grid,formal,qualifying_grid,qualifying words,True
+B043,show the biggest grid jump in the 2005 United States Grand Prix,qualifying_grid,command,qualifying_grid,qualifying words,True
+B044,how many Q3s did Checo get in 2022?,qualifying_grid,nickname,qualifying_grid,qualifying words,True
+B045,tell me the overall pole‑to‑win conversion rate in F1 history,qualifying_grid,formal,qualifying_grid,qualifying words,True
+B046,what’s Max Verstappen’s total career pole count?,qualifying_grid,casual,qualifying_grid,qualifying words,True
+B047,find the driver who lost the most positions from grid to finish at Silverstone 2008,qualifying_grid,tricky,qualifying_grid,qualifying words,True
+B048,give me the Q3 appearance numbers for Ayrton Senna in 1991,qualifying_grid,no_data,qualifying_grid,qualifying words,True
+B049,pls show who started P1 at the 1967 Italian GP in Monza,qualifying_grid,typo,qualifying_grid,qualifying words,True
+B050,percentage of front‑row starts that turned into wins in the last decade,qualifying_grid,casual,qualifying_grid,qualifying words,True
+B051,"hey, who had the quickest pit stop at the 2023 Monaco GP?",pit_stops,casual,pit_stops,pit-stop words,True
+B052,Please provide the average number of pit stops per race for Fernando Alonso during the 2015 season.,pit_stops,formal,pit_stops,pit-stop words,True
+B053,show me the fastest team pit‑stop times for Red Bull in the 2022 championship,pit_stops,command,pit_stops,pit-stop words,True
+B054,whats the total pit stops each driver did in the 2021 Britsh GP?,pit_stops,typo,pit_stops,pit-stop words,True
+B055,"checo's pit stop count on average in 2020, how many stops did he usually make?",pit_stops,nickname,pit_stops,pit-stop words,True
+B056,Give the ranking of teams by their fastest pit stop in the 2019 season.,pit_stops,formal,pit_stops,pit-stop words,True
+B057,anyone know who did the most pit stops at the 1976 Japanese GP?,pit_stops,no_data,pit_stops,pit-stop words,True
+B058,list the average pit‑stop duration for Ferrari across the 2024 season,pit_stops,command,pit_stops,pit-stop words,True
+B059,tell me the fastest pitstop at the 2005 Spa race?,pit_stops,no_data,pit_stops,pit-stop words,True
+B060,"the Bulls pit stop stats for each driver in the 1999 season, give me the numbers.",pit_stops,no_data,pit_stops,pit-stop words,True
+B061,who topped the points ladder in 2004?,season_history,casual,season_history,whole-season words,True
+B062,Which constructor accumulated the highest championship points during the 1976 season?,season_history,formal,season_history,whole-season words,True
+B063,how many driverz started a GP in 1955?,season_history,typo,season_history,whole-season words,True
+B064,anyone know which drivers jumped from McLaren to Ferrari between 1999 and 2000?,season_history,nickname,season_history,team-change words,True
+B065,"list all teams that Ayrton Senna raced for, season by season.",season_history,command,season_history,team-change words,True
+B066,name the points leader in the 2012 championship?,season_history,casual,season_history,whole-season words,True
+B067,Provide the constructor that led the 1985 season in points.,season_history,formal,season_history,whole-season words,True
+B068,count the drivers that participated in the 1967 season races?,season_history,typo,season_history,whole-season words,True
+B069,"tell me the teams that 'Checo' drove for across his career, broken down by year.",season_history,nickname,season_history,team-change words,True
+B070,show the roster shifts for drivers moving teams from 2015 to 2016 season.,season_history,tricky,season_history,team-change words,True
+B071,dob and nat of alonso?,driver_profile,casual,driver_profile,profile words,True
+B072,Show the permanent car number and three-letter code for Lewis Hamilton.,driver_profile,command,driver_profile,profile words,True
+B073,whats the age at first gp for nico rosberg?,driver_profile,typo,driver_profile,profile words,True
+B074,"Checo's car # and code, pls",driver_profile,nickname,driver_profile,profile words,True
+B075,Identify the oldest driver on the starting grid during the 1976 championship.,driver_profile,formal,driver_profile,profile words,True
+B076,list all british drivers,driver_profile,casual,driver_profile,"nationality + drivers, no venue",True
+B077,give me all italin drivers,driver_profile,typo,driver_profile,"nationality + drivers, no venue",True
+B078,Tell me the age at debut for Juan Manuel Fangio.,driver_profile,command,driver_profile,profile words,True
+B079,Provide the date of birth and nationality of the 2020 champion.,driver_profile,formal,driver_profile,profile words,True
+B080,"hey, what's Hamilton's podium rate at his home GP compared to away races?",home_advantage,casual,home_advantage,home words,True
+B081,Please provide the nationality that has secured the most victories at the Monaco circuit throughout history.,home_advantage,formal,home_advantage,home words,True
+B082,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,home_advantage,command,home_advantage,home words,True
+B083,when did a Britsh driver last clinch a win at his home race?,home_advantage,typo,home_advantage,home words,True
+B084,list all Italian home podiums and wins across all circuits.,home_advantage,nickname,home_advantage,home words,True
+B085,Could you tell me Ascari's win percentage at his native Italian circuits versus other tracks?,home_advantage,formal,home_advantage,home words,True
+B086,"yo fangio home vs away stats, any P1s at his local tracks?",home_advantage,casual,home_advantage,home words,True
+B087,who's the most successful nationality at Silverstone over the years?,home_advantage,nickname,home_advantage,home words,True
+B088,"any Spanish driver ever win his own home GP, and when was the last time?",home_advantage,tricky,home_advantage,home words,True
+B089,Identify the top three drivers with the highest count of home Grand Prix victories.,home_advantage,formal,home_advantage,home words,True
+B090,hey can you tell me the podium chance for Jim Clark at the 1965 Monaco GP?,podium_prediction,casual,podium_prediction,prediction words,True
+B091,Could you estimate the probability that Lando Norris will finish on the podium if he starts from P4 at the 2023 Singapore Grand Prix?,podium_prediction,formal,podium_prediction,prediction words,True
+B092,what's the podiumm chance for George Russel if he has to start from the pit lane at the 2024 Las Vegas GP?,podium_prediction,typo,podium_prediction,prediction words,True
+B093,show me the podium odds for Checo if he were to line up in P2 at the 2022 Austin race.,podium_prediction,nickname,podium_prediction,prediction words,True
+B094,Predict the podium likelihood for Alberto Ascari at the 1952 British Grand Prix.,podium_prediction,command,podium_prediction,prediction words,True
+B095,i wanna know if the new rookie Oscar Piastri can hit the podium starting from P10 in the 2023 Australian GP.,podium_prediction,casual,podium_prediction,prediction words,True
+B096,Anyone able to provide the podium probability for Fernando Alonso when starting from the pit lane at the 2021 Saudi Arabian Grand Prix?,podium_prediction,formal,podium_prediction,prediction words,True
+B097,"Please calculate the chance of a debutant driver, the 'Bulls' rookie, finishing on the podium if he qualifies P3 at the 2024 Hungarian Grand Prix.",podium_prediction,tricky,podium_prediction,prediction words,True
+B098,do you think Ayrton Senna could get a podiuim at the 1991 Japanese GP?,podium_prediction,typo,podium_prediction,prediction words,True
+B099,Is there a realistic podium chance for Max Verstappen if he starts from P5 at the 2016 Austrian Grand Prix?,podium_prediction,command,podium_prediction,prediction words,True
+B100,what tyre compound did Verstappen use on the last lap at Silverstone 2021?,out_of_scope,casual,out_of_scope,"guard: asks for tyres, which the knowledge graph does not contain",True
+B101,Give me the salary details for Lewis Hamilton for the 2023 season.,out_of_scope,command,out_of_scope,"guard: asks for off-track, which the knowledge graph does not contain",True
+B102,Did any MotoGP riders cras at the 2020 Qatar Grand Prix?,out_of_scope,typo,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
+B103,who won the 1995 world series of baseball?,out_of_scope,formal,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
+B104,How many languages does the F1 official website support?,out_of_scope,formal,out_of_scope,"guard: asks for off-track, which the knowledge graph does not contain",True
+B105,Checo's car setup secrets for the 2022 Mexican GP?,out_of_scope,nickname,out_of_scope,"guard: asks for car technology, which the knowledge graph does not contain",True
+B106,show me the number of overtakes Lewis made in the 2020 Abu Dhabi race.,out_of_scope,tricky,out_of_scope,"guard: asks for overtakes / race control, which the knowledge graph does not contain",True
+B107,tell me the safety car deployment count at the 2016 Brazilian Grand Prix.,out_of_scope,command,out_of_scope,"guard: asks for overtakes / race control, which the knowledge graph does not contain",True
+B108,Explain the current budget cap for Mercedes.,out_of_scope,formal,out_of_scope,"guard: asks for off-track, which the knowledge graph does not contain",True
+B109,Will the 2025 season have a new sprint race?,out_of_scope,casual,out_of_scope,"guard: asks for sprints, which the knowledge graph does not contain",True
