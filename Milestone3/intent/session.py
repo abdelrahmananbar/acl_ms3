@@ -13,7 +13,11 @@ Turn logic
      "there" -> the cached circuit / race, "that season" -> the cached season), so
      "How many points did he score in 2019?" is a new question about the cached driver.
      A new question that names no entity at all reuses the last query's slots (it continues the topic).
+     A name that is not in the data ("Messi", "the Cairo GP", a country with no circuit) -> "not in my data"
+     + the closest real names to pick from (action no_data / clarify). Not out of scope; the cache is NOT touched.
   4. Entities -> slots (graph IDs). Ambiguous name -> ask (options narrowed by the season / race).
+     A name that is both a driver and a team ("Williams") is decided by context / intent / season, else asked
+     ("Do you mean the team Williams or the driver Jonathan Williams?"); the answer is remembered for the session.
   5. The filled slots pick the question type inside the intent (driver+season -> season stats,
      driver+circuit -> record at the circuit, ...). A missing required slot -> ask for it.
   6. Answerable -> the cache is updated; the result carries intent, question type and Cypher parameters.
@@ -22,10 +26,12 @@ import json
 import re
 from pathlib import Path
 
+import rule_classifier
 import scope_guard
-from entity_extractor import extract, label, mentions, resolve, to_params
+from entity_extractor import extract, label, mentions, not_in_data, resolve, to_params
 from kgdata import kg
-from text_norm import normalize
+from lexicon import fold
+from text_norm import corrections, normalize
 
 INTENTS = {i["name"]: i for i in json.loads((Path(__file__).resolve().parent.parent / "data" / "intents.json")
                                             .read_text(encoding="utf-8"))["intents"]}
@@ -82,6 +88,12 @@ QTYPE_HINTS = {k: re.compile(v) for k, v in {
     "ha_nationality_home_record": r"\b(home (podiums?|wins?|record)|at home|(podium|win)s? record)\b",
     "pp_hypothetical": r"\b(rookie|debutant|new driver|first-time)\b",
 }.items()}
+
+# words that are never an unknown name: filler + every keyword of the question-type hints and the intent rules
+NAME_SKIP = FILLER | {w for rx in [*QTYPE_HINTS.values(), *rule_classifier.RX.values()]
+                      for w in re.findall(r"[a-z]{3,}", rx.pattern)}
+NOT_FOUND = {"driver": "I couldn't find a driver called {}.", "constructor": "I couldn't find a team called {}.",
+             "circuit": "I couldn't find a circuit called {}.", "race": "There is no {} Grand Prix in my data."}
 
 # required / optional names in intents.json -> slot keys present in the session
 def _has(slots, need):
@@ -142,11 +154,15 @@ class Session:
         self.query_slots = {}        # slots of the last answered question (what follow-ups modify)
         self.entities = {}           # last identified value of every slot type (the visible entity cache)
         self.pending = None          # an open clarifying question
+        self.shared_choices = {}     # driver-or-team name -> ("team" | "driver", driver ref) the user picked
         self.turns = 0
 
     # ------------------------------------------------------------------ public
     def handle(self, message):
         self.turns += 1
+        return self._handle(message)
+
+    def _handle(self, message):
         t = normalize(message)
         if self.pending:
             out = self._answer_pending(message, t)
@@ -159,17 +175,30 @@ class Session:
         followup = bool(self.intent) and self._is_followup(raw, t, refs)
         # a gap word is always refused; "no F1 signal" only when there is no conversation to continue
         refers_back = any(self._from_cache(r) for r in refs)          # "and his poles?" with a cached driver
+        gaps = not_in_data(message, raw, skip=NAME_SKIP) if kind != "gap" else []
+        # level 1: words the typo fixer corrected are used as fixed, and said ("Britsh" -> "British")
+        fixed = [{"type": "assumed", "slot": "text", "note": f'Assuming "{a}" means "{b}".'}
+                 for a, b in corrections(message)]
+        notes = [f["note"] for f in fixed]
         if kind == "gap" or (kind == "no_signal" and not followup and not refers_back):
-            return self._result("refuse", message=REFUSAL, trace=[f"guard: {why}", "cache kept"])
-        trace = []
+            close = [g for g in gaps if g["type"] == "did_you_mean"] if kind == "no_signal" else []
+            if not close:
+                return self._result("refuse", message=REFUSAL, notes=notes, trace=[f"guard: {why}", "cache kept"])
+            # no F1 word, but a word is very close to a real name ("how did Monako go"): ask before refusing
+            return self._not_in_data(message, close[0], [f"guard: {why}", "a word is close to a real name"], notes)
+        if gaps:                                         # names something the data does not hold: say so
+            return self._not_in_data(message, gaps[0], [f"guard: {why}"] + notes, notes)
+        trace = list(notes)
         if followup:
             intent, why = self.intent, "follow-up: keeps cached intent"
         else:
             intent, why = self.classify(self._substitute_pronouns(message, refs))
             if intent is None:
-                return self._result("rephrase", message=REPHRASE, trace=[f"classifier: {why}", "cache kept"])
+                return self._result("rephrase", message=REPHRASE, notes=notes,
+                                    trace=trace + [f"classifier: {why}", "cache kept"])
             if intent == "out_of_scope":
-                return self._result("refuse", message=REFUSAL, trace=[f"classifier: {why}", "cache kept"])
+                return self._result("refuse", message=REFUSAL, notes=notes,
+                                    trace=trace + [f"classifier: {why}", "cache kept"])
         trace.append(f"intent {intent} ({why})")
 
         carried = {}
@@ -183,9 +212,13 @@ class Session:
                 trace.append("no entity named: continues the last topic")
         if carried:
             trace.append("carried from cache: " + ", ".join(sorted(carried)))
-        new, issues = resolve(raw, carried=carried)
+        new, issues = resolve(raw, carried=carried, intent=intent, chosen=self.shared_choices)
         slots = merge(carried, new, intent)
-        return self._finish(intent, slots, issues, t, followup, trace)
+        for i in issues:
+            if i["type"] == "shared":                    # a driver-or-team name decided without asking
+                trace.append(i["note"])
+                intent = _fit_intent(intent, i["side"], slots, issues)
+        return self._finish(intent, slots, fixed + issues, t, followup, trace)
 
     def snapshot(self):
         """The entity cache as shown in the interface."""
@@ -196,8 +229,22 @@ class Session:
     # ------------------------------------------------------------------ steps
     def _finish(self, intent, slots, issues, t, followup, trace):
         qt = pick_qtype(intent, slots, t, prefer=self.qtype if followup and intent == self.intent else None)
-        blocking = [i for i in issues if i["type"] in ("ambiguous", "confirm")]
+        blocking = [i for i in issues if i["type"] in ("team_or_driver", "ambiguous", "confirm")]
         notes = [i["note"] for i in issues if i["type"] == "assumed"]
+        kept = [i for i in issues if i["type"] == "assumed"]           # still said after the clarification
+        if blocking and blocking[0]["type"] == "team_or_driver":
+            # "Williams" with no season: the team or a driver of that name? (team + up to 5 drivers, most recent first)
+            issue = blocking[0]
+            names = [o[1] for o in issue["options"][1:]]
+            listed = ", ".join(names[:-1]) + f" or {names[-1]}" if len(names) > 1 else names[0]
+            q = f"I understood: {describe(qt, slots)}. Do you mean the team {issue['options'][0][1]} or the driver " \
+                f"{listed}? (If that's not what you meant, please rephrase the whole question.)"
+            self.pending = {"kind": "team_or_driver", "slot": "shared", "term": issue["term"], "name": issue["name"],
+                            "team": issue["team"], "options": issue["options"], "intent": intent, "slots": slots,
+                            "issues": blocking[1:] + kept, "text": t, "followup": followup, "question": q}
+            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
+                                trace=trace + [f"shared name '{issue['name']}': asked team or driver "
+                                               f"({issue['note']})"], followup=followup)
         if blocking and all(i["type"] == "confirm" for i in blocking):
             # several names each narrowed to one driver: ONE yes/no question for all of them
             for i in blocking:
@@ -205,18 +252,18 @@ class Session:
             names = [i["options"][0][1] for i in blocking]
             q = f"Do you mean {' and '.join(names)}?"
             self.pending = {"kind": "confirm_all", "picks": {i["slot"]: i["options"][0][0] for i in blocking},
-                            "intent": intent, "slots": slots, "issues": [], "text": t, "followup": followup,
+                            "intent": intent, "slots": slots, "issues": kept, "text": t, "followup": followup,
                             "question": q, "slot": blocking[0]["slot"]}
-            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots,
+            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
                                 trace=trace + ["names narrowed to one driver each: confirm"], followup=followup)
         if blocking:
             issue = blocking[0]
             slots.pop(issue["slot"], None)
             q = _ask_options(issue)
             self.pending = {"kind": "choice", "slot": issue["slot"], "options": issue["options"], "confirm":
-                            issue["type"] == "confirm", "intent": intent, "slots": slots, "issues": blocking[1:],
-                            "text": t, "followup": followup, "question": q}
-            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots,
+                            issue["type"] == "confirm", "intent": intent, "slots": slots,
+                            "issues": blocking[1:] + kept, "text": t, "followup": followup, "question": q}
+            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
                                 trace=trace + [f"ambiguous {issue['slot']}: '{issue['term']}'"], followup=followup)
         missing = [r for r in qt["required"] if not _has(slots, r)]
         if missing and intent != "podium_prediction":     # prediction: the form fills defaults instead
@@ -226,9 +273,9 @@ class Session:
             else:
                 ask = CLARIFY.get(need, f"Which {need}?")
             q = f"I understood: {describe(qt, slots)}. {ask} (If that's not what you meant, please rephrase the whole question.)"
-            self.pending = {"kind": "missing", "slot": need, "intent": intent, "slots": slots, "issues": [],
+            self.pending = {"kind": "missing", "slot": need, "intent": intent, "slots": slots, "issues": kept,
                             "text": t, "followup": followup, "question": q}
-            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots,
+            return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
                                 trace=trace + [f"missing required {missing} for {qt['id']}"], followup=followup)
 
         # answerable: update the cache
@@ -241,12 +288,16 @@ class Session:
 
     def _answer_pending(self, message, t):
         p = self.pending
+        if p["kind"] in ("did_you_mean", "not_found"):
+            return self._answer_suggestion(p, t)
         slots = dict(p["slots"])
+        if p["kind"] == "team_or_driver":
+            return self._answer_team_or_driver(p, t, slots)
         if p["kind"] == "confirm_all":
             words = set(re.findall(r"[a-z]+", t))
             if words & {"yes", "yeah", "yep", "y", "correct", "right", "sure", "exactly"}:
                 self.pending = None
-                return self._finish(p["intent"], {**slots, **p["picks"]}, [], p["text"], p["followup"],
+                return self._finish(p["intent"], {**slots, **p["picks"]}, p["issues"], p["text"], p["followup"],
                                     ["confirmed " + ", ".join(p["picks"].values())])
             if words & {"no", "nope", "not"}:
                 self.pending = None
@@ -267,14 +318,106 @@ class Session:
                                 [f"clarified {p['slot']} = {label(p['slot'], pick)}"])
         # missing slot: read just that slot from the reply
         raw = extract(message)
-        new, issues = resolve(raw, carried=slots)
+        # "Which team do you mean?" -> "Williams" is the team (and "Which driver?" -> "Hill" a driver)
+        side = "team" if p["slot"].startswith("constructor") else "driver" if p["slot"].startswith("driver") else None
+        hint = {d["term"]: (side, None) for d in raw["drivers"] if "team_refs" in d} if side else {}
+        new, issues = resolve(raw, carried=slots, intent=p["intent"], chosen={**self.shared_choices, **hint})
         filled = {k: v for k, v in new.items() if _fills(p["slot"], k)}
         if not filled and not [i for i in issues if _fills(p["slot"], i["slot"])]:
             return None
         self.pending = None
         slots = merge(slots, new, p["intent"])
-        return self._finish(p["intent"], slots, [i for i in issues if _fills(p["slot"], i["slot"])], p["text"],
-                            p["followup"], [f"filled missing {p['slot']}"])
+        kept = [i for i in p["issues"] if i["type"] == "assumed"]       # notes (typo fixes) of the question
+        return self._finish(p["intent"], slots, kept + [i for i in issues if _fills(p["slot"], i["slot"])],
+                            p["text"], p["followup"], [f"filled missing {p['slot']}"])
+
+    def _answer_team_or_driver(self, p, t, slots):
+        """Reply to "Do you mean the team Williams or the driver Jonathan Williams?": "the team", "team",
+        "the driver", a driver's full name or first name, or an option number. Anything else -> None (new message)."""
+        words = set(re.findall(r"[a-z]+", t))
+        short = len(t.split()) <= 4
+        drivers = p["options"][1:]
+        name = p["name"]
+        if short and words & {"team", "constructor"}:
+            pick = "team"
+        elif short and "driver" in words and len(drivers) > 1:
+            # several drivers of that name: the usual "Which Hill?" question
+            slot = "driver" if "driver" not in slots else "driver2"
+            intent = _fit_intent(p["intent"], "driver", slots)
+            q = _ask_options({"type": "ambiguous", "term": p["term"], "options": drivers})
+            self.shared_choices[p["term"]] = ("driver", None)
+            self.pending = {"kind": "choice", "slot": slot, "options": drivers, "confirm": False, "intent": intent,
+                            "slots": slots, "issues": p["issues"], "text": p["text"], "followup": p["followup"],
+                            "question": q}
+            return self._result("clarify", message=q, intent=intent, slots=slots, followup=p["followup"],
+                                trace=[f"shared name '{name}': user chose a driver"])
+        elif short and "driver" in words:
+            pick = drivers[0][0]
+        else:                                           # a name ("Jonathan", "Graham Hill") or an option number
+            pick = _pick_option(re.sub(rf"\b{re.escape(p['term'])}\b", " ", t), p["options"], False)
+        if pick is None:
+            return None
+        side = "team" if pick == "team" else "driver"
+        if side == "team":
+            slot = "constructor" if "constructor" not in slots else "constructor2"
+            slots[slot] = p["team"]
+        else:
+            slot = "driver" if "driver" not in slots else "driver2"
+            slots[slot] = pick
+        self.shared_choices[p["term"]] = (side, None if side == "team" else pick)
+        self.pending = None
+        return self._finish(_fit_intent(p["intent"], side, slots), slots, p["issues"], p["text"], p["followup"],
+                            [f"shared name '{name}': user chose the {side} {label(slot, slots[slot])}"])
+
+    def _not_in_data(self, message, issue, trace, notes=()):
+        """'There are no Formula 1 circuits in Egypt in my data.' / 'Did you mean Charles Leclerc?' /
+        'I couldn't find a driver called Messi.' + the closest real names to pick from. Not out of scope, and the
+        cache is not touched."""
+        term = issue["term"].title()
+        if issue["type"] == "no_data":
+            self.pending = None
+            return self._result("no_data", message=f"There are no Formula 1 circuits in {term} in my data. Countries "
+                                                   f"with a circuit: {', '.join(issue['options'])}.", notes=notes,
+                                trace=trace + [f"no data: no circuit in {term}", "cache kept"])
+        names = [o[1] for o in issue["options"]]
+        listed = ", ".join(names[:-1]) + f" or {names[-1]}" if len(names) > 1 else names[0] if names else ""
+        if issue["type"] == "did_you_mean":
+            q = f"Did you mean {listed}?"
+        else:
+            q = NOT_FOUND[issue["slot"]].format(term)
+            if not names:
+                self.pending = None
+                return self._result("no_data", message=q, notes=notes,
+                                    trace=trace + [f"not found: {issue['slot']} '{term}'", "cache kept"])
+            q += f" The closest names in my data: {listed}. Did you mean one of them?"
+        self.pending = {"kind": issue["type"], "slot": issue["slot"], "term": issue["term"],
+                        "options": issue["options"], "fallback": issue.get("fallback", []), "message": message,
+                        "question": q}
+        return self._result("clarify", message=q, notes=notes, trace=trace + [f"{issue['type'].replace('_', ' ')}: "
+                                                                              f"{issue['slot']} '{term}'", "cache kept"])
+
+    def _answer_suggestion(self, p, t):
+        """Reply to "Did you mean Monaco?" / "... Did you mean one of them?": yes / a name / a number -> the original
+        question is read again with that name; no -> the other closest names (after a "Did you mean"), else stop;
+        anything else -> None (new message)."""
+        words = set(re.findall(r"[a-z]+", t))
+        pick = _pick_option(t, p["options"], p["kind"] == "did_you_mean")
+        if pick == "no" or (pick is None and len(t.split()) <= 3 and words & {"no", "none", "neither", "nope"}):
+            if p["kind"] == "did_you_mean" and p["fallback"]:
+                out = self._not_in_data(p["message"], {"type": "not_found", "slot": p["slot"], "term": p["term"],
+                                                       "options": p["fallback"]}, ["suggestion declined"])
+                out["message"] = "Okay. " + out["message"]
+                return out
+            self.pending = None
+            return self._result("no_data", message=f"Okay. '{p['term'].title()}' is not in my data, so I can't "
+                                                   f"answer that.", trace=["suggestion declined", "cache kept"])
+        if pick is None:
+            return None
+        self.pending = None
+        new = _replace_name(p["message"], p["term"], pick)
+        out = self._handle(new)
+        out["trace"] = [f"{p['kind'].replace('_', ' ')}: '{p['term']}' -> {pick}; read as: {new}"] + out["trace"]
+        return out
 
     def _is_followup(self, raw, t, refs):
         """Only entities / years / connectors / pronouns left -> follow-up."""
@@ -345,6 +488,24 @@ def merge(base, new, intent):
         if found:
             out["race_id"] = found[0]["id"]
     return out
+
+
+def _fit_intent(intent, side, slots, issues=()):
+    """A driver-or-team name that turned out to be the other side takes the one-entity performance intent with it
+    ("How did Williams do?" -> the team -> constructor_performance)."""
+    open_driver = any(i.get("slot") in ("driver", "driver2") for i in issues)
+    if side == "team" and intent == "driver_performance" and "driver" not in slots and not open_driver:
+        return "constructor_performance"
+    if side == "driver" and intent == "constructor_performance" and "constructor" not in slots:
+        return "driver_performance"
+    return intent
+
+
+def _replace_name(message, term, name):
+    """'How many wins does Messi have?' + 'Felipe Massa' -> 'How many wins does Felipe Massa have?'"""
+    rx = r"\b" + r"\s+".join(map(re.escape, term.split())) + r"\b"
+    out = re.sub(rx, name, message, count=1, flags=re.I)
+    return out if out != message else re.sub(rx, name, fold(message), count=1)
 
 
 def _fills(pending_slot, slot):

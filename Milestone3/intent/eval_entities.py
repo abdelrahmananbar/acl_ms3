@@ -35,9 +35,13 @@ def toks(s):
     return {w for w in re.findall(r"[a-z0-9]+", fold(s)) if len(w) >= 3 and w not in GENERIC}
 
 
-def predicted(text):
-    slots, issues = resolve(extract(text))
+def predicted(text, intent=None):
+    """The question's intent is passed as in the session: it decides a driver-or-team name ("Prost" in a
+    head-to-head is the driver). A driver-or-team name that would be asked counts as asked for both."""
+    slots, issues = resolve(extract(text), intent=intent)
     asked = {i["slot"] for i in issues if i["type"] in ("ambiguous", "confirm")}
+    if any(i["type"] == "team_or_driver" for i in issues):
+        asked |= {"driver", "constructor"}
     return slots, asked
 
 
@@ -136,7 +140,7 @@ def evaluate(file, strict):
     rows, tally, extra = [], defaultdict(Counter), 0
     for r in d.itertuples():
         gold = parse_gold(r.entities)
-        slots, asked = predicted(r.text)
+        slots, asked = predicted(r.text, r.intent)
         res = score_question(gold, slots, asked, strict)
         for key, outcome in res.items():
             tally[key.split(":")[0]][outcome] += 1

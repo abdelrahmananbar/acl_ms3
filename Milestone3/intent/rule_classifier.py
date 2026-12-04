@@ -58,10 +58,11 @@ add_vocab(words_in_patterns(*RX.values()))
 def entities(t):
     """Distinct driver and constructor terms, decided exactly as the entity extractor does (a name that is both a
     driver and a team, first names, team families), so the classifier and the extractor never disagree."""
-    from entity_extractor import extract        # late import: entity_extractor -> text_norm -> rule_classifier
+    from entity_extractor import extract, routing_side  # late import: entity_extractor -> text_norm -> rule_classifier
     raw = extract(t)
-    drv = {d["term"] for d in raw["drivers"]}
-    con = {c["term"] for c in raw["constructors"]}
+    side = {d["term"]: routing_side(d, raw) for d in raw["drivers"]}     # a driver-or-team name: team / driver
+    drv = {term for term, s in side.items() if s == "driver"}
+    con = {c["term"] for c in raw["constructors"]} | {term for term, s in side.items() if s == "team"}
     return drv, con, mention_types(t)
 
 
