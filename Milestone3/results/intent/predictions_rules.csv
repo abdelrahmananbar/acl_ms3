@@ -70,7 +70,7 @@ E068,Do you think Russell can finish top 3 at Las Vegas 2024?,podium_prediction,
 E069,Leclerc lines up 2nd in Monaco 2024 - what does the model say?,podium_prediction,reworded,podium_prediction,prediction words,True
 E070,Odds of Stroll reaching the podium from P18 in Canada 2024,podium_prediction,reworded,podium_prediction,prediction words,True
 E071,Sainz has to start from the pit lane in Abu Dhabi 2024 - any podium hope?,podium_prediction,reworded,podium_prediction,prediction words,True
-E072,A first-time driver lines up third - is a podium likely?,podium_prediction,reworded,podium_prediction,prediction words,True
+E072,A first-time driver lines up third - is a podium likely?,podium_prediction,reworded,(rephrase),F1 question but no rule matched: ask to rephrase,False
 E073,gimme the podium probability for Norris at Silverstone 2024,podium_prediction,casual,podium_prediction,prediction words,True
 E074,Will Hamilton win at Monaco?,podium_prediction,missing_entity,podium_prediction,prediction words,True
 E075,How many laps did Verstappen lead in Bahrain 2023?,out_of_scope,near_miss,out_of_scope,"guard: asks for lap-by-lap, which the knowledge graph does not contain",True

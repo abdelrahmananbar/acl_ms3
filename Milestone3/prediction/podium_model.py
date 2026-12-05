@@ -31,7 +31,12 @@ def feature_names():
 
 
 def load_artifacts(path=MODEL_FILE):
-    return joblib.load(path)
+    art = joblib.load(path)
+    # saved with scikit-learn 1.6.1; from 1.7 SimpleImputer also keeps _fill_dtype (= its fit dtype). Nothing is refit.
+    init = art["imputer"].initial_imputer_
+    if not hasattr(init, "_fill_dtype"):
+        init._fill_dtype = init._fit_dtype
+    return art
 
 
 def predict_matrix(art, Z):

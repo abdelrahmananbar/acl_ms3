@@ -5,10 +5,13 @@ Out of scope is NOT listed exhaustively. It is decided in two steps:
   2. an F1 question about data the graph does not hold     -> out of scope  (finite list: the KG's known gaps)
 Everything else goes to the classifier; if the classifier is unsure the user is asked to rephrase.
 """
+import csv
 import re
+from functools import lru_cache
+from pathlib import Path
 
 from lexicon import mention_types
-from text_norm import add_vocab, normalize, words_in_patterns
+from text_norm import add_vocab, english_rank, normalize, words_in_patterns
 
 # F1 vocabulary: a hit means the message is about Formula 1
 F1_WORDS = re.compile(r"\b(f1|formula ?(1|one)|grand prix|grands prix|gp|podiums?|poles?|polesitter|pole[- ]?sitter|qualif\w*|q[123]|"
@@ -38,10 +41,27 @@ add_vocab(words_in_patterns(F1_WORDS, *NOT_IN_GRAPH.values()))
 STRONG_TYPES = {"driver", "constructor", "circuit", "race"}   # nationality / country / year alone are not enough
 
 
+@lru_cache(maxsize=1)
+def example_words():
+    """F1 words learned from data/classifier_examples.csv: words of in-scope examples that no out-of-scope example
+    has, minus names and common English words. Needs the English word list (empty without it)."""
+    from entity_extractor import COMMON_RANK
+    from session import FILLER
+    rank = english_rank()
+    with open(Path(__file__).resolve().parent.parent / "data" / "classifier_examples.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    words = lambda oos: {w for r in rows if (r["intent"] == "out_of_scope") == oos for w in re.findall(r"[a-z]+", normalize(r["text"]))}
+    return frozenset(w for w in words(False) - words(True) - FILLER if rank and rank.get(w, COMMON_RANK) >= COMMON_RANK
+                     and not mention_types(w))
+
+
 def f1_signal(text):
+    """F1 names, F1 words, and a country that hosted a Grand Prix in the data named with a season (a race)."""
+    from entity_extractor import _has_circuit
     types = mention_types(text)
-    names = sorted({t for k in STRONG_TYPES for t in types.get(k, ())})
-    words = sorted(set(m.group(0) for m in F1_WORDS.finditer(text)))
+    hosted = {t for t in types.get("country", ()) if _has_circuit(t)} if types.get("season") else set()
+    names = sorted({t for k in STRONG_TYPES for t in types.get(k, ())} | hosted)
+    words = sorted(set(m.group(0) for m in F1_WORDS.finditer(text)) | set(re.findall(r"[a-z]+", text)) & example_words())
     return names, words
 
 

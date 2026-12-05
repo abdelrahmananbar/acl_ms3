@@ -129,8 +129,9 @@ def extract(text):
                                        "team_refs": keys("constructor"), "context": "driver" if drove else None})
         elif "driver" in types:
             raw["drivers"].append({"term": term, "refs": keys("driver"), "kind": "name", "pos": start})
-        elif "constructor" in types:
-            raw["constructors"].append({"term": term, "refs": keys("constructor"), "pos": start})
+        elif "constructor" in types:                              # "the Merc driver" is a driver of that team
+            raw["constructors"].append({"term": term, "refs": keys("constructor"), "pos": start,
+                                        "driver_of": bool(re.search(rf"\bthe {re.escape(term)} driver\b", t))})
         elif "forename" in types:
             raw["drivers"].append({"term": term, "refs": keys("forename"), "kind": "forename", "pos": start})
         elif "nationality" in types:
@@ -154,7 +155,7 @@ def extract(text):
 
 # ---------------------------------------------------------------------------------- driver-or-team names
 def _count_side(d, plain):
-    """The old entries-count rule (GUESS_SHARED_NAMES, and the intent classifier's routing while the name is asked)."""
+    """The old entries-count rule (only with GUESS_SHARED_NAMES)."""
     k = kg()
     team_w = sum(k.team_entries[r] for r in d["team_refs"])
     drv_w = sum(k.starts[r] for r in d["refs"])
@@ -213,12 +214,9 @@ def shared_side(d, raw, ctx, intent=None, chosen=None):
 
 
 def routing_side(d, raw):
-    """'driver' / 'team' for the intent classifier, which runs before the intent is known. A name that will be
-    asked is routed by the old entries count; the entity itself is still asked and the intent follows the answer."""
-    if "team_refs" not in d:
-        return "driver"
-    side = shared_side(d, raw, raw)[0]
-    return side if side != "ask" else _count_side(d, [x for x in raw["drivers"] if "team_refs" not in x])
+    """'driver' / 'team' / 'ask' for the intent classifier, which runs before the intent is known. A name that will
+    be asked counts on both sides; the session fits the intent to the answer (driver or team performance)."""
+    return shared_side(d, raw, raw)[0] if "team_refs" in d else "driver"
 
 
 def _last_season(ref):
@@ -347,6 +345,12 @@ def resolve(raw, carried=None, intent=None, chosen=None):
         if demonym and "nationality" not in slots:
             slots["country_demonym"] = demonym
     context = {**(carried or {}), **slots}
+    for c in [c for c in raw["constructors"] if c.get("driver_of") and _years_of(context)]:
+        team = _team_group(c, context)                  # "the Merc driver" in 2018: who drove for that team then
+        refs = sorted({d for y in _years_of(context) for r in team for d in k.team_drivers[y, r]}, key=lambda r: (-k.starts[r], r))
+        raw = {**raw, "constructors": [x for x in raw["constructors"] if x is not c],
+               "drivers": raw["drivers"] + [{"term": c["term"], "refs": refs, "kind": "name", "pos": c["pos"],
+                                             "team_name": label("constructor", team)}]}
     if not GUESS_SHARED_NAMES:
         raw = _place_shared(raw, context, intent, chosen, issues)
 
@@ -367,6 +371,8 @@ def resolve(raw, carried=None, intent=None, chosen=None):
             issues.append({"type": "assumed", "slot": slot, "term": d["term"],
                            "note": f"assumed {k.drivers[refs[0]]['name']} (the only driver named '{d['term']}' in that "
                                    f"race/season)"})
+        elif len(refs) == 1 and d.get("team_name"):
+            slots[slot] = refs[0]                      # the only driver of that team then
         elif len(refs) == 1:
             # strict reading of the brief, or a first name only: ask a yes/no confirmation
             issues.append({"type": "confirm", "slot": slot, "term": d["term"],
@@ -375,7 +381,7 @@ def resolve(raw, carried=None, intent=None, chosen=None):
             opts = refs if len(refs) > 1 else d["refs"]
             note = "" if refs or not narrowed else "none of them raced then"
             issues.append({"type": "ambiguous", "slot": slot, "term": d["term"], "note": note,
-                           "options": [(r, k.drivers[r]["name"]) for r in opts]})
+                           "options": [(r, k.drivers[r]["name"]) for r in opts], "team_name": d.get("team_name")})
     for i, c in enumerate(raw["constructors"][:2]):
         slot = "constructor" if i == 0 else "constructor2"
         group = _team_group(c, context)
@@ -520,6 +526,13 @@ def countries_with_circuits():
     return out
 
 
+def _has_drivers(country):
+    """a driver in the data comes from the country: its demonym, or a nationality that starts like its name (Chilean)"""
+    nats = {fold(d["nationality"]) for d in kg().drivers.values()}
+    demonym = COUNTRY_DEMONYM.get(country)
+    return bool(demonym and fold(demonym) in nats) or len(country) > 3 and any(n.startswith(country[:-1]) for n in nats)
+
+
 def _has_circuit(term):
     k = kg()
     names = {fold(c) for c in countries_with_circuits()} | {fold(c["country"]) for c in k.circuits.values()}
@@ -569,9 +582,20 @@ def not_in_data(text, raw=None, skip=()):
     raw = raw or extract(text)
     t = normalize(text)
     issues = []
-    # 1. a country with no circuit (not when it is an origin: "drivers from Chile")
+    # 1. a nationality word made from a country name that no driver has ("Egyptian drivers"); a country no driver
+    #    comes from ("drivers from Egypt"); a country with no circuit ("Which circuits are in Egypt?")
+    countries = [c for c, senses in lexicon().items() if len(c) > 3 and any(typ == "country" for typ, _ in senses)]
+    for w in re.findall(r"[a-z]+", fold(text)) if re.search(r"\bdrivers?\b", t) else ():
+        c = next((c for c in countries if re.fullmatch(rf"{re.escape(c[:-1])}\w?(an|ian|ese|ish|i)s?", w)), None)
+        if c and w not in lexicon() and not _has_drivers(c):
+            issues.append({"type": "no_data", "slot": "nationality", "term": w,
+                           "message": f"There are no {w.title()} drivers in my data."})
     for term in raw["countries"]:
-        if not _has_circuit(term) and not re.search(rf"\b(from|born in)\s+(the\s+)?{re.escape(term)}\b", t):
+        origin = re.search(rf"\b(from|born in)\s+(the\s+)?{re.escape(term)}\b", t)
+        if origin and not _has_drivers(term):
+            issues.append({"type": "no_data", "slot": "nationality", "term": term,
+                           "message": f"There are no drivers from {term.title()} in my data."})
+        elif not origin and not _has_circuit(term):
             issues.append({"type": "no_data", "slot": "country", "term": term, "options": countries_with_circuits()})
     ms, _ = mentions(t)
     named = {w for _, term, senses in ms if any(typ in STRONG for typ, _ in senses) for w in re.findall(r"[a-z]+", term)}
@@ -631,7 +655,7 @@ def not_in_data(text, raw=None, skip=()):
             others = [(d, d) for _, d, _, _ in closest_names(phrase, typ, n=3 + len(close))
                       if d not in {c[1] for c in close}][:3]
             if close:
-                issues.append({"type": "did_you_mean", "slot": typ, "term": phrase,
+                issues.append({"type": "did_you_mean", "slot": typ, "term": phrase, "score": close[0][2],
                                "options": [(d, d) for _, d, _, _ in close], "fallback": others})
             else:
                 issues.append({"type": "not_found", "slot": typ, "term": phrase, "options": others})

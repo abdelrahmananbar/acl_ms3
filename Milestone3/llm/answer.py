@@ -88,7 +88,8 @@ FEW_SHOT = [
      "rows": [{"driver": "Lando Norris", "first_season": 2021, "last_season": 2021, "race_entries": 22, "points": 160.0,
                "wins": 0, "podiums": 4, "pole_starts": 1, "best_finish": 2}],
      "answer": "Lando Norris finished on the podium 4 times in 2021, from 22 race entries, without a win; his best "
-               "finish was 2nd and he scored 160.0 points. These are Grand Prix points as stored, without sprint points."},
+               "finish was 2nd and he scored 160.0 points. Points are the Grand Prix points stored per race; sprint races "
+               "are not in the data, so totals can differ from the official championship table."},
     {"question": "Between Leclerc and Sainz, who came out on top in races they both finished?",
      "intent": "head_to_head", "qtype": "hh_finish_ahead",
      "entities": {"driver": "Charles Leclerc", "driver2": "Carlos Sainz"},
@@ -97,24 +98,30 @@ FEW_SHOT = [
                "driver_b_finished_ahead": 43}],
      "answer": "Charles Leclerc came out on top: in the 109 races where both were classified, he finished ahead 66 "
                "times and Carlos Sainz 43 times. They shared 148 races between 2018 and 2024, 89 of them as "
-               "teammates. Only races both drivers entered are compared."},
-    {"question": "Who won the 2019 German Grand Prix?",
-     "intent": "race_circuit_facts", "qtype": "rc_winner_podium",
-     "entities": {"race": "2019 German Grand Prix"},
-     "rows": [{"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 1,
-               "driver": "Max Verstappen", "team": "Red Bull", "race_time": "1:44:31.275", "points": 26.0},
-              {"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 2,
-               "driver": "Sebastian Vettel", "team": "Ferrari", "race_time": "+7.333", "points": 18.0},
-              {"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 3,
-               "driver": "Daniil Kvyat", "team": "Toro Rosso", "race_time": "+8.305", "points": 15.0}],
-     "answer": "Max Verstappen won the 2019 German Grand Prix at the Hockenheimring for Red Bull in 1:44:31.275. "
-               "Sebastian Vettel (Ferrari) was second, +7.333 behind, and Daniil Kvyat (Toro Rosso) third, +8.305 "
-               "behind. The result covers this one race."},
+               "teammates. Only races both drivers entered are compared, and 'ahead' counts races where both were "
+               "classified."},
+    {"question": "Who made the fastest pit stop in the 2019 Hungarian Grand Prix?",
+     "intent": "pit_stops", "qtype": "ps_fastest_in_race",
+     "entities": {"race": "2019 Hungarian Grand Prix"},
+     "rows": [{"season": 2019, "race": "Hungarian Grand Prix", "driver": "Max Verstappen", "lap": 67, "stop_number": 2,
+               "duration": "21.164", "milliseconds": 21164},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "George Russell", "lap": 16, "stop_number": 1,
+               "duration": "21.333", "milliseconds": 21333},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Lewis Hamilton", "lap": 48, "stop_number": 2,
+               "duration": "21.390", "milliseconds": 21390},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Lance Stroll", "lap": 50, "stop_number": 2,
+               "duration": "21.563", "milliseconds": 21563},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Charles Leclerc", "lap": 27, "stop_number": 1,
+               "duration": "21.575", "milliseconds": 21575}],
+     "answer": "Max Verstappen made the fastest pit stop of the 2019 Hungarian Grand Prix: 21.164 seconds, on his "
+               "second stop on lap 67. George Russell was next with 21.333 seconds on lap 16, and Lewis Hamilton third "
+               "with 21.390 seconds on lap 48. Pit-stop data covers 2011 to 2024, and a stop's time is the time spent "
+               "in the pit lane, from entry to exit, not the stationary time."},
     {"question": "How many wins did Oscar Piastri have in 2025?",
      "intent": "driver_performance", "qtype": "dp_season_stats", "entities": {"driver": "Oscar Piastri", "season": "2025"},
      "rows": [],
-     "answer": "The knowledge graph has no data for that. I looked for Oscar Piastri's results in the 2025 season, "
-               "but the data only covers races up to the end of 2024."},
+     "answer": "The knowledge graph has no data for that. I looked for Oscar Piastri's results in the 2025 season. "
+               "The data covers World Championship races from 1950 to the end of 2024."},
 ]
 
 
@@ -149,9 +156,9 @@ def fallback_answer(question, rows):
     return "From the knowledge graph: " + " | ".join(parts) + more
 
 
-def generate(model, messages, max_tokens=500):
-    """-> {"answer", "latency_s", "prompt_tokens", "completion_tokens", "error"}"""
-    params = {"temperature": 0.2, "max_tokens": max_tokens, **MODEL_PARAMS.get(model, {})}
+def generate(model, messages, max_tokens=500, temperature=0.2):
+    """-> {"answer", "latency_s", "prompt_tokens", "completion_tokens", "error"}. The app uses 0.2; evaluation runs 0."""
+    params = {"temperature": temperature, "max_tokens": max_tokens, **MODEL_PARAMS.get(model, {})}
     t0 = time.perf_counter()
     try:
         out = pool().chat(model, messages, **params)

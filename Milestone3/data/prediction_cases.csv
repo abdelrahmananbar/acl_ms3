@@ -1,0 +1,9 @@
+case_id,kind,question,driver,race,team,grid,pit_lane,qualitative
+pc1,front_row,Predict Nico Rosberg's podium chances at the 2013 Bahrain Grand Prix from pole position,3,883,,1,,1
+pc2,midfield,What are Timo Glock's chances of a podium at the 2008 Monaco Grand Prix starting 10th?,10,23,,10,,0
+pc3,pit_lane,Would Max Verstappen reach the podium at the 2016 Monaco Grand Prix if he starts from the pit lane?,830,953,,,1,1
+pc4,debutant,Predict Kevin Magnussen's podium chances on his debut at the 2014 Australian Grand Prix from P4,825,900,,4,,0
+pc5,hypothetical,What if a rookie drove for Ferrari at the 2021 Portuguese Grand Prix from P5?,,1054,6,5,,1
+pc6,old_era,Predict Peter Collins at the 1957 Monaco Grand Prix from P2,581,777,,2,,0
+pc7,recent,Chances of Carlos Sainz getting a podium at the 2024 Emilia Romagna Grand Prix from P4?,832,1127,,4,,0
+pc8,no_grid,Will Valtteri Bottas finish on the podium at the 2022 Emilia Romagna Grand Prix?,822,1077,,,,1

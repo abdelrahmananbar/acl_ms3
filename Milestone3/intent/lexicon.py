@@ -9,6 +9,8 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+import pycountry
+
 DATA = Path(__file__).resolve().parents[2] / "Data"
 
 # surnames that are also ordinary English words: only matched as a full name ("damon hill", not "hill")
@@ -42,17 +44,6 @@ COUNTRY_DEMONYM = {"uk": "British", "britain": "British", "england": "British", 
                    "austria": "Austrian", "belgium": "Belgian", "argentina": "Argentine", "new zealand": "New Zealander",
                    "switzerland": "Swiss", "sweden": "Swedish", "denmark": "Danish", "china": "Chinese", "russia": "Russian",
                    "poland": "Polish", "south africa": "South African"}
-# world countries (general vocabulary), so a country with no circuit in the data is seen and answered "no data"
-# instead of being invisible. Countries that are also common words / team names (Chad, Georgia, Jordan) are left out.
-WORLD_COUNTRIES = """afghanistan albania algeria andorra angola armenia bahamas bangladesh barbados belarus belize benin
-bhutan bolivia bosnia botswana brunei bulgaria burundi cambodia cameroon chile colombia congo costa_rica croatia cuba
-cyprus czechia czech_republic ecuador egypt el_salvador estonia eritrea ethiopia fiji gabon gambia ghana greece guatemala
-haiti honduras iceland indonesia iran iraq ireland israel ivory_coast jamaica kazakhstan kenya kuwait kyrgyzstan laos
-latvia lebanon lesotho liberia libya liechtenstein lithuania luxembourg madagascar malawi maldives mali malta mauritania
-mauritius moldova mongolia montenegro mozambique myanmar namibia nepal nicaragua nigeria north_korea north_macedonia
-norway oman pakistan palestine panama paraguay peru philippines romania rwanda san_marino senegal serbia sierra_leone
-slovakia slovenia somalia sri_lanka sudan suriname syria taiwan tajikistan tanzania tunisia turkmenistan uganda ukraine
-uruguay uzbekistan venezuela vietnam yemen zambia zimbabwe""".replace("_", " ").split()
 
 
 def fold(s):
@@ -111,9 +102,14 @@ def lexicon():
         T[fold(r["name"]).replace("grand prix", "gp")].add(("race", r["name"]))
     for c, d in COUNTRY_DEMONYM.items():
         T[c].add(("country", d))
-    for c in WORLD_COUNTRIES:
-        if not any(typ == "country" for typ, _ in T.get(c, ())):
-            T[c].add(("country", c.title()))
+    # world countries (pycountry), so a country with no circuit in the data is seen and answered "no data" instead of
+    # being invisible; not a name that is also a driver / team in the data ("Jordan") or a common English word
+    from text_norm import english_rank
+    from entity_extractor import COMMON_RANK
+    for c in pycountry.countries:
+        for name in {fold(getattr(c, "common_name", c.name)), fold(c.name)}:
+            if not T.get(name) and english_rank().get(name, COMMON_RANK) >= COMMON_RANK:
+                T[name].add(("country", getattr(c, "common_name", c.name)))
     for w, d in {"frenchman": "French", "frenchmen": "French", "englishman": "British", "scotsman": "British",
                  "dutchman": "Dutch", "irishman": "Irish", "brit": "British", "brits": "British",
                  "argentinian": "Argentine", "argentinians": "Argentine", "kiwi": "New Zealander", "kiwis": "New Zealander",

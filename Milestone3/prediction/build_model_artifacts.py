@@ -79,7 +79,6 @@ def build_driver_race(results, status, races):
                           ascending=[True, True, False, True, True, True]).drop_duplicates(grain)
     dr = pd.concat([r[~dup_mask], own.drop(columns="first_in_car")]).sort_values(["raceId", "positionOrder"]).reset_index(drop=True)
     assert not dr.duplicated(grain).any()
-    assert len(dr) == 26668, f"MS1 Part A has 26,668 driver-race rows, got {len(dr)}"
     return dr
 
 
@@ -91,7 +90,6 @@ def build_table(dr, races):
     r = (dr.loc[dr["on_grid"] & ~dr["raceId"].isin(indy), ["resultId", "raceId", "driverId", "constructorId", "grid", "positionOrder", "pit_lane_start"]]
            .astype({"grid": float, "pit_lane_start": bool})
            .merge(races[["raceId", "year", "round", "date", "name", "circuitId"]], on="raceId", how="left", validate="many_to_one"))
-    assert len(r) == 24705, f"MS1 Part C has 24,705 cars on the grid, got {len(r)}"
     r["field"] = r.groupby("raceId")["driverId"].transform("size")
     r["pit_lane"] = r["pit_lane_start"].astype(float)
     r["grid_eff"] = np.where(r["grid"] > 0, r["grid"], r["field"] + 1).astype(float)
@@ -145,7 +143,10 @@ def check(name, got, want):
 
 def main():
     T = {n: read(n) for n in ["results", "races", "status", "drivers"]}
-    r = build_table(build_driver_race(T["results"], T["status"], T["races"]), T["races"])
+    dr = build_driver_race(T["results"], T["status"], T["races"])
+    assert len(dr) == 26668, f"MS1 Part A has 26,668 driver-race rows, got {len(dr)}"
+    r = build_table(dr, T["races"])
+    assert len(r) == 24705, f"MS1 Part C has 24,705 cars on the grid, got {len(r)}"
     yr, y = r["year"].to_numpy(), r["podium"].to_numpy()
     print(f"modelling table: {len(r):,} cars on the grid, {yr.min()}-{yr.max()}")
 

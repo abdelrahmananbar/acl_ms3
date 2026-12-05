@@ -118,8 +118,16 @@ CONVERSATIONS = {
         ("the first one", "answer", "driver_performance", {"season": "2010"}, []),
     ],
     "typo the fixer corrects: answered with a note, no question": [
-        ("Toyta 2005 points", "answer", "constructor_performance", {"constructor": "Toyota", "season": "2005"}, [],
-         'Assuming "Toyta" means "Toyota".'),
+        ("Britsh GP 2019 winner", "answer", "race_circuit_facts", {"race_name": "British Grand Prix", "season": "2019"},
+         [], 'Assuming "Britsh" means "British".'),
+    ],
+    "typo fixed into a team name, sentence-first: asked, not assumed": [
+        ("Toyta 2005 points", "clarify", None, {}, [], "Did you mean Toyota?"),
+        ("yes", "answer", "constructor_performance", {"constructor": "Toyota", "season": "2005"}, []),
+    ],
+    "'Please' fixed into the driver Pease: asked; 'no' reads the question without it": [
+        ("Please tell me who won the 2020 Turkish GP", "clarify", None, {}, [], "Did you mean Al Pease?"),
+        ("no", "answer", "race_circuit_facts", {"race_name": "Turkish Grand Prix", "season": "2020"}, []),
     ],
     "not found: Grand Prix": [
         ("Results of the Cairo Grand Prix", "clarify", None, {}, [], "There is no Cairo Grand Prix in my data."),

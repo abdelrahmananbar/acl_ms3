@@ -1,0 +1,9 @@
+model,mode,answers,api_errors,fidelity,extra_named,numbers_ok,causal,words,sentences,latency_s,prompt_tokens,completion_tokens
+allam-2-7b,few-shot,8,0,1.0,1.0,0.75,0.0,209.25,9.5,10.684,2325.0,400.625
+allam-2-7b,zero-shot,8,0,0.958,1.0,0.75,0.375,264.875,16.625,2.042,887.0,432.125
+openai/gpt-oss-120b,few-shot,8,0,0.75,0.25,1.0,0.125,98.375,3.875,1.08,2016.125,161.625
+openai/gpt-oss-120b,zero-shot,8,0,0.75,0.25,1.0,0.0,88.625,3.875,0.996,817.125,153.5
+openai/gpt-oss-20b,few-shot,8,0,0.958,0.0,1.0,0.0,97.375,4.25,1.009,2016.125,163.875
+openai/gpt-oss-20b,zero-shot,8,0,0.625,0.25,1.0,0.0,94.75,3.875,0.935,817.125,195.25
+qwen/qwen3.8-27b,few-shot,8,0,1.0,0.0,1.0,0.0,89.75,4.0,1.086,2163.375,140.5
+qwen/qwen3.8-27b,zero-shot,8,0,0.958,0.5,1.0,0.0,99.875,3.75,1.133,822.375,140.25

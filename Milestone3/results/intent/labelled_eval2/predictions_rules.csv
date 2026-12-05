@@ -27,7 +27,7 @@ B025,"Tell me which team had more points and wins in the 1998 season, Ferrari or
 B026,give me stats on who finsihed ahead more often when both ended the race (prost vs lauda),head_to_head,typo,head_to_head,"two entities: ['lauda', 'prost']",True
 B027,which of the Bulls (Mansell) or the Brazilian (Piquet) racked up more points in ’87?,head_to_head,nickname,head_to_head,"two entities: ['mansell', 'piquet']",True
 B028,can you display career win and podium counts side‑by‑side for Kimi and Jenson?,head_to_head,command,head_to_head,"two entities: ['jenson', 'kimi']",True
-B029,please indicate in which shared Grands Prix Senna out‑qualified Prost and vice‑versa.,head_to_head,tricky,head_to_head,"two entities: ['prost', 'senna']",True
+B029,please indicate in which shared Grands Prix Senna out‑qualified Prost and vice‑versa.,head_to_head,tricky,head_to_head,"two entities: ['pease', 'prost', 'senna']",True
 B030,find the comparative points tally and win count for Red Bull versus Mercedes in the 2021 season.,head_to_head,formal,head_to_head,"two entities: ['mercedes', 'red bull']",True
 B031,Who won the 1976 Japanese Grand Prix and who were the other podium finishers?,race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
 B032,fastest lap at Spa 2008?,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True

@@ -38,6 +38,7 @@ class KG:
         self.drivers_by_year, self.drivers_by_race = defaultdict(set), defaultdict(set)
         self.constructors_by_year = defaultdict(set)
         self.team_entries = defaultdict(int)          # race entries per constructor
+        self.team_drivers = defaultdict(set)          # (year, constructor) -> its drivers that season
         self.starts = defaultdict(int)                 # race entries per driver: how well known a namesake is
         for r in _read("results.csv"):
             race = self.race_by_id[int(r["raceId"])]
@@ -47,6 +48,7 @@ class KG:
             self.constructors_by_year[race["year"]].add(c)
             self.starts[d] += 1
             self.team_entries[c] += 1
+            self.team_drivers[race["year"], c].add(d)
         # circuits a Grand Prix name has used: "Brazilian Grand Prix" -> {interlagos, jacarepagua}
         self.circuits_of_race_name = defaultdict(set)
         for r in self.races:

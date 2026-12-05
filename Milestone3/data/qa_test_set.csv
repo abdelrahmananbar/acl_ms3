@@ -1,0 +1,52 @@
+id,conv_id,turn,text,category,expected_action,expected_intent,source
+Q01,C01,1,Give me the ranking of constructors by total podiums ever,single,answer,constructor_performance,B020
+Q02,C02,1,which constructer has the most podiums of all time,single,answer,constructor_performance,C015
+Q03,C03,1,who sat in the car for brabham during the 1983 season,single,answer,constructor_performance,C018
+Q04,C04,1,Total career wins for Niki Lauda?,single,answer,driver_performance,C002
+Q05,C05,1,tell me the win rate of James Hunt at Brands Hatch,single,answer,driver_performance,C003
+Q06,C06,1,list of races won by ayrton senna with williams,single,answer,driver_performance,C010
+Q07,C07,1,show me all the british drivers in the 23 season,single,answer,driver_profile,C078
+Q08,C08,1,what car number and code does lewis hamilton use now,single,answer,driver_profile,C072
+Q09,C09,1,what's max verstappen's birthday and where is he from?,single,answer,driver_profile,C070
+Q10,C10,1,find the comparative points tally and win count for Red Bull versus Mercedes in the 2021 season.,single,answer,head_to_head,B030
+Q11,C11,1,Show career totals of wins and podiums for Jim Clark versus Jackie Stewart.,single,answer,head_to_head,B023
+Q12,C12,1,Ferrari vs Williams constructors points 1994,single,answer,head_to_head,C030
+Q13,C13,1,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,single,answer,home_advantage,C081
+Q14,C14,1,when did a Britsh driver last clinch a win at his home race?,single,answer,home_advantage,B083
+Q15,C15,1,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,single,answer,home_advantage,B082
+Q16,C16,1,what was checo's average pit stop count in 2018?,single,answer,pit_stops,C056
+Q17,C17,1,"hey, who had the quickest pit stop at the 2023 Monaco GP?",single,answer,pit_stops,B051
+Q18,C18,1,show me the avg stop time for Merc in 2021,single,answer,pit_stops,C053
+Q19,C19,1,how often did the Merc driver start P1 and actually win in 2018,single,answer,qualifying_grid,C049
+Q20,C20,1,How many pole positions did Michael Schumacher secure during his entire career?,single,answer,qualifying_grid,C042
+Q21,C21,1,what is the conversion rate for pole to win across all seasons,single,answer,qualifying_grid,C045
+Q22,C22,1,Name the top three winners at the old Nürburgring layout,single,answer,race_circuit_facts,B040
+Q23,C23,1,where is the bahrain international circuit located,single,answer,race_circuit_facts,C035
+Q24,C24,1,how many times has the japanese GP been held at suzuka specifically,single,answer,race_circuit_facts,C033
+Q25,C25,1,show the roster shifts for drivers moving teams from 2015 to 2016 season.,single,answer,season_history,B070
+Q26,C26,1,p1 in 2004 points table was who,single,answer,season_history,C067
+Q27,C27,1,how many drivers were in the 2008 field,single,answer,season_history,C062
+Q28,C28,1,Schumacher points 2002,ambiguous,clarify,driver_performance,
+Q29,C28,2,Michael,ambiguous,answer,driver_performance,
+Q30,C29,1,Brabham wins in 1966,ambiguous,clarify,constructor_performance,
+Q31,C29,2,the team,ambiguous,answer,constructor_performance,
+Q32,C30,1,How many wins did Hill have in 1996?,ambiguous,clarify,driver_performance,
+Q33,C30,2,yes,ambiguous,answer,driver_performance,
+Q34,C31,1,"Senna vs Prost, who finished ahead more often?",ambiguous,clarify,head_to_head,
+Q35,C31,2,Ayrton,ambiguous,answer,head_to_head,
+Q36,C32,1,Verstappen wins in 2021,followup,answer,driver_performance,
+Q37,C32,2,And in 2020?,followup,answer,driver_performance,
+Q38,C33,1,Ferrari points in 2017,followup,answer,constructor_performance,
+Q39,C33,2,What about Mercedes?,followup,answer,constructor_performance,
+Q40,C34,1,Podium of the 2018 Italian GP,followup,answer,race_circuit_facts,
+Q41,C34,2,And in 2019?,followup,answer,race_circuit_facts,
+Q42,C35,1,Lewis Hamilton pole positions in 2019,followup,answer,qualifying_grid,
+Q43,C35,2,What about Norris?,followup,answer,qualifying_grid,
+Q44,C36,1,tell me about the new aerodynamic package Red Bull brought to bahrain,out_of_scope,refuse,out_of_scope,C103
+Q45,C37,1,Will the 2025 season have a new sprint race?,out_of_scope,refuse,out_of_scope,B109
+Q46,C38,1,is it true that Verstappen is the richest athlete in the world right now,out_of_scope,refuse,out_of_scope,C104
+Q47,C39,1,did merc use the hard tyre on the last stint at the sahara GP?,out_of_scope,refuse,out_of_scope,C102
+Q48,C40,1,give me the Q3 appearance numbers for Ayrton Senna in 1991,empty,answer,qualifying_grid,B048
+Q49,C41,1,anyone know who did the most pit stops at the 1976 Japanese GP?,empty,answer,pit_stops,B057
+Q50,C42,1,tell me the fastest pitstop at the 2005 Spa race?,empty,answer,pit_stops,B059
+Q51,C43,1,"the Bulls pit stop stats for each driver in the 1999 season, give me the numbers.",empty,answer,pit_stops,B060

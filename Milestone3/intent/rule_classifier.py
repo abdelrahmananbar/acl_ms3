@@ -60,9 +60,9 @@ def entities(t):
     driver and a team, first names, team families), so the classifier and the extractor never disagree."""
     from entity_extractor import extract, routing_side  # late import: entity_extractor -> text_norm -> rule_classifier
     raw = extract(t)
-    side = {d["term"]: routing_side(d, raw) for d in raw["drivers"]}     # a driver-or-team name: team / driver
-    drv = {term for term, s in side.items() if s == "driver"}
-    con = {c["term"] for c in raw["constructors"]} | {term for term, s in side.items() if s == "team"}
+    side = {d["term"]: routing_side(d, raw) for d in raw["drivers"]}     # driver / team / ask (counts as both)
+    drv = {term for term, s in side.items() if s != "team"}
+    con = {c["term"] for c in raw["constructors"]} | {term for term, s in side.items() if s != "driver"}
     return drv, con, mention_types(t)
 
 

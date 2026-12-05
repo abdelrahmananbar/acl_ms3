@@ -5,7 +5,8 @@
   python evaluate.py --llm groq           # also the LLM classifier via Groq (needs GROQ_API_KEY)
 
 Writes to Milestone3/results/intent/: summary.csv, predictions_<method>.csv, confusion_<method>.csv/.png
-Accuracy counts "ask to rephrase" as not correct; it is reported separately from wrong answers.
+Accuracy counts "ask to rephrase" as not correct; it is reported separately from wrong answers. An LLM API error is
+no answer: it is counted in api_errors and left out of every accuracy.
 """
 import argparse
 import csv
@@ -20,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 OUT = HERE.parent / "results" / "intent"
 REPHRASE = "(rephrase)"
+API_ERROR = "(api error)"
 
 
 def load(eval_file="labelled_eval.csv"):
@@ -29,9 +31,13 @@ def load(eval_file="labelled_eval.csv"):
 
 
 def score(name, ev, preds, details, seconds, raw=None):
-    pred = [p if p else REPHRASE for p in preds]
+    """an API error is no answer of the classifier: counted apart, left out of every accuracy"""
+    pred = [p if p else API_ERROR if str(d).startswith("API connection error") else REPHRASE for p, d in zip(preds, details)]
     gold = ev["intent"].tolist()
     df = ev[["id", "text", "intent", "tag"]].assign(pred=pred, detail=details, correct=[p == g for p, g in zip(pred, gold)])
+    errors = sum(p == API_ERROR for p in pred)
+    if errors:
+        print(f"WARNING: {name}: {errors} API error(s), left out of the accuracy")
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", name)
     df.to_csv(OUT / f"predictions_{safe}.csv", index=False)
     labels = sorted(set(gold))
@@ -39,12 +45,14 @@ def score(name, ev, preds, details, seconds, raw=None):
                      rownames=["gold"], colnames=["predicted"])
     cm.to_csv(OUT / f"confusion_{safe}.csv")
     plot_confusion(cm, name, OUT / f"confusion_{safe}.png")
+    df = df[df.pred != API_ERROR]
     n = len(df)
     rephrase = sum(p == REPHRASE for p in pred)
     acc = df["correct"].mean()
     answered = n - rephrase
     return {"method": name, "accuracy": round(acc, 3), "wrong": int(n - df["correct"].sum() - rephrase),
-            "rephrase": rephrase, "acc_when_answered": round(df["correct"].sum() / max(answered, 1), 3),
+            "rephrase": rephrase, "api_errors": errors,
+            "acc_when_answered": round(df["correct"].sum() / max(answered, 1), 3),
             "near_miss_acc": round(df[df.tag == "near_miss"]["correct"].mean(), 3),
             "raw_top1_acc": round(np.mean([r == g for r, g in zip(raw, gold)]), 3) if raw else None,
             "ms_per_question": round(1000 * seconds / n, 1)}
