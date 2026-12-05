@@ -1,5 +1,5 @@
 method,accuracy,wrong,rephrase,acc_when_answered,near_miss_acc,raw_top1_acc,ms_per_question,min_score,margin,loo_acc,api_errors
-rules,0.988,0,1,1.0,1.0,,2.0,,,,0.0
+rules,0.988,0,1,1.0,1.0,,2.5,,,,0.0
 llm_groq_qwen3.8-27b,0.976,2,0,0.976,0.867,,4297.8,,,,0.0
 llm_groq_gpt-oss-120b,0.881,6,4,0.925,0.867,,2675.8,,,,
 llm_groq_gpt-oss-20b,0.833,5,9,0.933,0.867,,3615.8,,,,

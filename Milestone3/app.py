@@ -16,6 +16,7 @@ from answer import MODELS, answer  # noqa: E402
 from db import run  # noqa: E402
 from explain import context, explain_row, predict_and_explain  # noqa: E402
 from features import FEATURES, META, RANGES, features_for, validate  # noqa: E402
+from groq_client import APP_BUDGET  # noqa: E402
 from session import Session, deployed_classifier  # noqa: E402
 from subgraph import graphical, subgraph  # noqa: E402
 from templates import retrieve  # noqa: E402
@@ -58,8 +59,13 @@ def ask(q, models, few):
     t = {"q": q, "r": r, "cache": {k: v for k, v in r["slots"].items() if k in carried and before.get(k) == v}}
     if r["action"] == "answer":
         ret = retrieve(r["qtype"], r["params"])
-        t |= {"ret": ret, "answers": [answer(q, r, ret, m, few) for m in models],
-              "graph": subgraph(r["qtype"], r["params"]) if graphical(ret["rows"]) else None}
+        # both models failed before: no API call (budget 0, rows shown) until the user changes Model A / B
+        recs = [answer(q, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET) for m in models]
+        ok = [x for x in recs if not x["error"]]
+        recs = [x if not x["error"] or not ok else {**ok[0], "model": x["model"], "error": x["error"], "by": ok[0]["model"]}
+                for x in recs]                                  # a failed model: the other one answers for it
+        ss.stopped = None if ok else models
+        t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"]) if graphical(ret["rows"]) else None}
     elif r["action"] == "predict":
         p = r["params"]
         ss.pred = {"case": {"driver": p.get("driver_id"), "race": p.get("race_id"), "grid": p.get("grid"),
@@ -123,7 +129,8 @@ def show(t):
             col.markdown(f"**`{rec['model']}`**")
             col.write(rec["answer"])
             if rec["error"]:
-                col.error("API connection error")
+                col.error("API connection error" + (f": answer by {rec['by']}" if rec.get("by") else
+                                                    ": both models failed, API calls stopped until you change Model A or B"))
         trace(t)
 
 
@@ -222,7 +229,7 @@ def prediction():
         ex = predict_and_explain(row, field)
         src = {k: ff["source"][k] if ff and row[k] == ff["features"][k] else "user" for k in FEATURES}
         f2 = {**(ff or {"race": None, "team": None, "driver": None, "field": None}), "features": row, "source": src}
-        ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few), actual(ff))
+        ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few, budget=APP_BUDGET), actual(ff))
     if ss.pred.get("out"):
         ex, rec, fin = ss.pred["out"]
         a, b, c = st.columns(3)

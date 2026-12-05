@@ -156,12 +156,12 @@ def fallback_answer(question, rows):
     return "From the knowledge graph: " + " | ".join(parts) + more
 
 
-def generate(model, messages, max_tokens=500, temperature=0.2):
+def generate(model, messages, max_tokens=500, temperature=0.2, budget=None):
     """-> {"answer", "latency_s", "prompt_tokens", "completion_tokens", "error"}. The app uses 0.2; evaluation runs 0."""
     params = {"temperature": temperature, "max_tokens": max_tokens, **MODEL_PARAMS.get(model, {})}
     t0 = time.perf_counter()
     try:
-        out = pool().chat(model, messages, **params)
+        out = pool().chat(model, messages, budget=budget, **params)
         u = out["usage"]
         return {"answer": out["content"].strip(), "latency_s": round(time.perf_counter() - t0, 3),
                 "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": u.get("completion_tokens"), "error": None}
@@ -170,12 +170,12 @@ def generate(model, messages, max_tokens=500, temperature=0.2):
                 "completion_tokens": None, "error": f"API connection error ({type(e).__name__})"}
 
 
-def answer(question, nlu, retrieval, model, few_shot=False, log=True):
+def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=None):
     """nlu = Session.handle(...) result; retrieval = templates.retrieve(...) result. Returns a full turn record."""
     entities = nlu.get("slots", {})
     notes = list(nlu.get("notes", ())) + ([retrieval["order"]] if retrieval.get("order") else [])
     msgs = build_messages(question, nlu["intent"], nlu["qtype"], entities, retrieval["rows"], notes, few_shot)
-    gen = generate(model, msgs)
+    gen = generate(model, msgs, budget=budget)
     shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
     record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": question, "intent": nlu["intent"],
               "question_type": nlu["qtype"], "entities": entities, "template": retrieval["template"],

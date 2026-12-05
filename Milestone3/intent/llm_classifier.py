@@ -58,8 +58,8 @@ def build_system_prompt(examples):
 
 
 class LLMClassifier:
-    def __init__(self, provider="local", model=None, examples=None):
-        self.provider, self.model = provider, model or DEFAULT_MODEL[provider]
+    def __init__(self, provider="local", model=None, examples=None, budget=None):
+        self.provider, self.model, self.budget = provider, model or DEFAULT_MODEL[provider], budget
         self.labels = [i["name"] for i in json.loads(INTENTS_FILE.read_text(encoding="utf-8"))["intents"]]
         self.system = build_system_prompt(examples)
         if provider == "local":
@@ -84,7 +84,7 @@ class LLMClassifier:
                 out = self.lm.generate(ids, max_new_tokens=8, do_sample=False, pad_token_id=self.tok.eos_token_id)
             return self.tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True)
         params = {"temperature": 0, "max_tokens": 12, **MODEL_PARAMS.get(self.model, {})}
-        out = self.pool.chat(self.model, msgs, **params)
+        out = self.pool.chat(self.model, msgs, budget=self.budget, **params)
         self.last_usage = out["usage"]
         return out["content"]
 

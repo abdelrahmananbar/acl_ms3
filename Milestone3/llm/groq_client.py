@@ -17,6 +17,7 @@ import requests
 URL = "https://api.groq.com/openai/v1/chat/completions"
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 MAX_WAIT = 60          # seconds to wait when all keys are rate-limited
+APP_BUDGET = 15        # the app's calls give up after this many seconds in all (evaluation scripts pass no budget)
 
 
 def load_env(path=ENV_FILE):
@@ -59,10 +60,12 @@ class GroqPool:
         n = len(self.keys)
         return [(start + i) % n for i in range(n) if (start + i) % n not in self._dead]
 
-    def chat(self, model, messages, **params):
-        """One chat completion. Returns {"content", "usage", "key", "latency_s"}. Raises GroqError on failure."""
+    def chat(self, model, messages, budget=None, **params):
+        """One chat completion. Returns {"content", "usage", "key", "latency_s"}. Raises GroqError on failure.
+        budget = seconds this call may take in all, waits and timeouts included (None: no limit; 0: no call)."""
         body = {"model": model, "messages": messages, **params}
         last = "every key was resting"
+        end = None if budget is None else time.time() + budget
         for attempt in range(2):
             order = self._order()
             if not order:
@@ -70,9 +73,11 @@ class GroqPool:
             for i in order:
                 if time.time() < self._rest_until[i]:
                     continue
+                if end is not None and time.time() >= end:
+                    raise GroqError(f"time budget of {budget}s used up; last: {last}")
                 t0 = time.perf_counter()
                 try:
-                    r = requests.post(URL, json=body, timeout=self.timeout,
+                    r = requests.post(URL, json=body, timeout=self.timeout if end is None else min(self.timeout, end - time.time()),
                                       headers={"Authorization": f"Bearer {self.keys[i]}"})
                 except requests.RequestException as e:
                     last = f"key#{i + 1}: {type(e).__name__}"
@@ -96,6 +101,8 @@ class GroqPool:
             if attempt == 0:                                     # all keys resting: wait for the first to come back
                 alive = [self._rest_until[i] for i in range(len(self.keys)) if i not in self._dead]
                 wait = min(MAX_WAIT, max(0.0, min(alive) - time.time())) if alive else 0
+                if end is not None and time.time() + wait >= end:     # would outlast the budget: give up now
+                    raise GroqError(f"time budget of {budget}s: all keys rate-limited; last: {last}")
                 time.sleep(wait)
         raise GroqError(f"all Groq keys failed; last: {last}")
 

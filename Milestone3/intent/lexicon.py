@@ -100,6 +100,7 @@ def lexicon():
     for r in _read("races.csv"):
         T[fold(r["name"])].add(("race", r["name"]))
         T[fold(r["name"]).replace("grand prix", "gp")].add(("race", r["name"]))
+        T[fold(r["name"]).replace("grand prix", "grands prix")].add(("race", r["name"]))   # "the most British Grands Prix"
     for c, d in COUNTRY_DEMONYM.items():
         T[c].add(("country", d))
     # world countries (pycountry), so a country with no circuit in the data is seen and answered "no data" instead of

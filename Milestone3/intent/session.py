@@ -25,6 +25,7 @@ Turn logic
 import json
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import rule_classifier
@@ -36,6 +37,7 @@ from text_norm import corrections, english_rank, normalize
 
 INTENTS = {i["name"]: i for i in json.loads((Path(__file__).resolve().parent.parent / "data" / "intents.json")
                                             .read_text(encoding="utf-8"))["intents"]}
+QTYPES = {q["id"]: q for i in INTENTS.values() for q in i["question_types"]}
 REFUSAL = "Sorry, I don't have the knowledge to answer that: it is outside what my Formula 1 knowledge graph covers."
 REPHRASE = "I'm not sure what you're asking. Could you rephrase it?"
 
@@ -113,7 +115,21 @@ def _has(slots, need):
             "season_from": "season_from" in slots or "season" in slots,
             "season_to": "season_to" in slots or "season" in slots,
             "nationality": "nationality" in slots or "country_demonym" in slots,
+            "venue": "circuit_id" in slots or "race_name" in slots or "race_id" in slots,
             }.get(need, need in slots)
+
+
+@lru_cache(maxsize=None)
+def needs(qid):
+    """The slots a question type needs: its required ones; a type that requires nothing needs what its own example
+    question names ("Which nationality has won the most Abu Dhabi Grands Prix?" -> a venue: a race or circuit), so it
+    is not chosen without it (it is asked for instead)."""
+    q = QTYPES[qid]
+    if q["required"]:
+        return tuple(q["required"])
+    slots, _ = resolve(extract(q["example"]))
+    named = {g for g in q["optional"] if g in PRESENT_GROUPS and any(k in slots for k in PRESENT_GROUPS[g])}
+    return tuple(sorted({"venue" if g in ("race", "circuit") else g for g in named}))
 
 
 PRESENT_GROUPS = {"driver": ["driver"], "driver2": ["driver2"], "constructor": ["constructor"],
@@ -134,7 +150,7 @@ def pick_qtype(intent, slots, t, prefer=None, cached=None):
         usable = set(q["required"]) | set(q["optional"])
         usable |= {"season"} if usable & {"season_from", "season_to"} else set()
         usable |= {"circuit", "season"} if "race" in usable else set()        # circuit + season = a race
-        missing = [r for r in q["required"] if not _has(have, r)]
+        missing = [r for r in needs(q["id"]) if not _has(have, r)]
         score = (5 if QTYPE_HINTS.get(q["id"]) and QTYPE_HINTS[q["id"]].search(t) else 0) \
             + (2 if not missing else -2 * len(missing)) - 5 * sum(1 for g in present if g not in usable) \
             + (6 if q["id"] == prefer else 0)          # a follow-up keeps the cached question type if it still fits
@@ -148,7 +164,7 @@ CLARIFY = {"driver": "Which driver do you mean?", "driver2": "Which driver shoul
            "season": "Which season?", "race": "Which Grand Prix (and which year)?", "circuit": "Which circuit?",
            "nationality": "Which nationality?", "season_from": "Which seasons (for example 2014 to 2021)?",
            "season_to": "Which seasons (for example 2014 to 2021)?", "grid": "Which grid position does the driver start from?",
-           "pit_lane": "Does the driver start from the pit lane?"}
+           "pit_lane": "Does the driver start from the pit lane?", "venue": "Which Grand Prix or circuit?"}
 
 PRONOUNS = {"driver": r"\b(he|him|his|she|her)\b", "constructor": r"\b(they|them|their|the team|that team)\b",
             "place": r"\b(there|that circuit|that track|that race)\b", "season": r"\b(that (year|season)|same (year|season))\b"}
@@ -246,7 +262,7 @@ class Session:
         if not followup:      # a new question takes from the cache only what its question type needs and lacks
             have = merge(carried, new, intent)
             qt = pick_qtype(intent, have, t, cached={**self.query_slots, **_asked(issues)})
-            lack = [r for r in qt["required"] if not _has({**have, **_asked(issues)}, r)]
+            lack = [r for r in needs(qt["id"]) if not _has({**have, **_asked(issues)}, r)]
             need = {k: v for k, v in self.query_slots.items() if k not in have and any(_fills(r, k) for r in lack)}
             if need:
                 carried.update(need)
@@ -310,7 +326,7 @@ class Session:
                             "issues": blocking[1:] + kept, "text": t, "followup": followup, "qtype": qt["id"], "question": q}
             return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
                                 trace=trace + [f"ambiguous {issue['slot']}: '{issue['term']}'"], followup=followup)
-        missing = [r for r in qt["required"] if not _has(slots, r)]
+        missing = [r for r in needs(qt["id"]) if not _has(slots, r)]
         if missing and intent != "podium_prediction":     # prediction: the form fills defaults instead
             need = "race" if "race" in missing and "season" in missing else missing[0]
             if need == "season" and "race_name" in slots:
@@ -617,6 +633,8 @@ def _fills(pending_slot, slot):
         return slot in ("nationality", "country_demonym")
     if pending_slot == "circuit":
         return slot == "circuit_id"
+    if pending_slot == "venue":
+        return slot in ("circuit_id", "race_name", "race_id")
     return slot == pending_slot
 
 
@@ -662,7 +680,8 @@ def deployed_classifier(llm=True):
         from llm_classifier import LLMClassifier
         import pandas as pd
         ex = pd.read_csv(Path(__file__).resolve().parent.parent / "data" / "classifier_examples.csv")
-        clf = LLMClassifier("groq", model="qwen/qwen3.8-27b", examples=ex)
+        from groq_client import APP_BUDGET
+        clf = LLMClassifier("groq", model="qwen/qwen3.8-27b", examples=ex, budget=APP_BUDGET)
     except (SystemExit, Exception):
         return rule_classifier.classify
 

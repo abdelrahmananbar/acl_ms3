@@ -202,7 +202,7 @@ def explain(case, model=MODELS[0], few_shot=True, log=True):
     return explain_row(*build(case), model, few_shot, log, case)
 
 
-def explain_row(ff, ex, ctx, model=MODELS[0], few_shot=True, log=True, case=None):
+def explain_row(ff, ex, ctx, model=MODELS[0], few_shot=True, log=True, case=None, budget=None):
     """explain(), from already built features / explanation / context (e.g. a row edited in the app's form)"""
     rec = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "intent": "podium_prediction", "case": case, "features": ff,
            "explanation": ex, "model": model, "few_shot": few_shot}
@@ -210,7 +210,7 @@ def explain_row(ff, ex, ctx, model=MODELS[0], few_shot=True, log=True, case=None
         rec |= {"answer": ctx, "llm_answer": None, "error": None}
     else:
         msgs = messages(ctx, few_shot)
-        g = generate(model, msgs)
+        g = generate(model, msgs, budget=budget)
         rec |= {"prompt": msgs, "answer": g["answer"] or fallback(ex), "llm_answer": g["answer"], **g}
     if log:
         LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
