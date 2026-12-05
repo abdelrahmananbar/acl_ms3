@@ -45,10 +45,12 @@ def _vocab():
 
 @lru_cache(maxsize=1)
 def english_rank():
-    """word -> frequency rank (0 = most common) of the whole words of the BERT uncased vocabulary (~22k English words),
-    shipped with the MiniLM model on D:. The vocabulary file is in frequency order. Empty if the model is missing."""
-    hub = Path(__file__).resolve().parents[2] / "models" / "hf" / "hub" / "models--sentence-transformers--all-MiniLM-L6-v2"
-    files = list(hub.rglob("vocab.txt"))
+    """word -> frequency rank (0 = most common) of the whole words of the BERT uncased vocabulary (~21k English words).
+    Read from data/english_words.txt (committed; that vocabulary, filtered as below, in its frequency order), else from
+    the MiniLM model's vocab.txt. Empty if both are missing."""
+    root = Path(__file__).resolve().parents[1]
+    hub = root.parent / "models" / "hf" / "hub" / "models--sentence-transformers--all-MiniLM-L6-v2"
+    files = [f for f in [root / "data" / "english_words.txt"] if f.exists()] or list(hub.rglob("vocab.txt"))
     if not files:
         return {}
     words = [w for w in files[0].read_text(encoding="utf-8").split() if w.isalpha() and len(w) >= 3]

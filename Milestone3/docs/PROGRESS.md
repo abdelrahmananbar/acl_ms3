@@ -66,6 +66,11 @@ All code is in `intent/`.
   ("Checo", "the Bulls"). Longest match first ("Red Bull Ring" beats "Red Bull").
 - `text_norm.py` – lower case, accents removed, small typo fixes ("driverz" → "drivers"); a 21k-word English list
   (BERT vocabulary) stops real words from being "corrected". An extra beyond the brief.
+- `data/english_words.txt` – that English list, committed so results do not depend on a downloaded model: the
+  `vocab.txt` of BERT base uncased (as shipped with `sentence-transformers/all-MiniLM-L6-v2`, Apache-2.0), keeping
+  whole alphabetic tokens of 3+ letters (21,361 words), in the vocabulary's frequency order (the line number is the
+  word's rank, used for "common word, not a name"). `text_norm.english_rank()` reads it first and falls back to the
+  model's `vocab.txt` (same result).
 - `scope_guard.py` – decides out of scope **without similarity**: no F1 name or word at all, or a request for data
   the graph does not hold (tyres, weather, sprints, laps led, overtakes, money, car tech, other sports).
 
@@ -122,7 +127,8 @@ All code is in `intent/`.
   6. returns intent, question type, Cypher parameters, the cache snapshot for the UI and a trace.
 - Tests:
   - `test_session.py` – 79 multi-turn turns, including all of the brief's follow-up examples: all pass except the
-    lower-case "messi" turn, which needs the English word list in `models/`;
+    lower-case "messi" turn, which needed the English word list (now committed in `data/english_words.txt`; it
+    passes, and the 2020 Turkish GP case now answers directly instead of the "Did you mean Al Pease?" it expects);
   - `eval_entities.py` – entity accuracy against the gold entities: **92.8%** (set #1, strict IDs), 91.5% (set #2),
     79.8% (set #3; approximate, generator-written gold). It passes the **gold intent** to the extractor and counts a
     driver-or-team name the session would ask about as **"asked"** (not wrong). Most remaining misses are

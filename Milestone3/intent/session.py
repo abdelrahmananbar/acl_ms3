@@ -186,7 +186,7 @@ class Session:
         self.turns = 0
         if not english_rank() and not Session.warned:
             Session.warned = True
-            print("WARNING: English word list not found: name corrections will be asked, not assumed", file=sys.stderr)
+            print("WARNING: English word list (data/english_words.txt) not found: name corrections will be asked, not assumed", file=sys.stderr)
 
     warned = False
 

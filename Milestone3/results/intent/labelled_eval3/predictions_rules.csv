@@ -27,14 +27,14 @@ C025,Merc vs Red Bull points in 2023,head_to_head,nickname,head_to_head,"two ent
 C026,Tell me who won more points in 2018: Ricciardo or Verstappen,head_to_head,command,head_to_head,"two entities: ['ricciardo', 'verstappen']",True
 C027,how many races did Vettel finish ahead of Rosberg in?,head_to_head,casual,head_to_head,"two entities: ['rosberg', 'vettel']",True
 C028,Career wins side by side: Lauda vs Andretti,head_to_head,formal,head_to_head,"two entities: ['andretti', 'lauda']",True
-C029,who had better quali results: Button vs Barrichello in 2006,head_to_head,casual,head_to_head,"two entities: ['barrichello', 'beuttler', 'button']",True
+C029,who had better quali results: Button vs Barrichello in 2006,head_to_head,casual,head_to_head,"two entities: ['barrichello', 'button']",True
 C030,Ferrari vs Williams constructors points 1994,head_to_head,formal,head_to_head,"two entities: ['ferrari', 'williams']",True
 C031,who won the 1994 monaco gp,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
-C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race_circuit_facts,formal,driver_performance,one driver: ['pease'],False
+C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race_circuit_facts,formal,(rephrase),F1 question but no rule matched: ask to rephrase,False
 C033,how many times has the japanese GP been held at suzuka specifically,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
 C034,Which Formula 1 races have historically taken place at the Circuit de Spa-Francorchamps?,race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
 C035,where is the bahrain international circuit located,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
-C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,race_circuit_facts,formal,driver_performance,one driver: ['pease'],False
+C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,race_circuit_facts,formal,race_circuit_facts,race / circuit words,True
 C037,who are the top winers at the silverstone circuit all time,race_circuit_facts,typo,race_circuit_facts,race / circuit words,True
 C038,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,race_circuit_facts,command,race_circuit_facts,race / circuit words,True
 C039,fastest lap time and driver in the 2012 belgium gp,race_circuit_facts,casual,race_circuit_facts,race / circuit words,True
@@ -82,7 +82,7 @@ C080,how does leclerc's win rate compare between monoposto in monaco vs the rest
 C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,home_advantage,home words,True
 C082,tell me which nationality has clinchd the most wins at the belgian gp,home_advantage,typo,home_advantage,home words,True
 C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",home_advantage,casual,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",False
-C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,home_advantage,home words,True
+C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,season_history,whole-season words,False
 C085,who holds the record for most podiums at simson when they are racing at home,home_advantage,typo,home_advantage,home words,True
 C086,when was the last time a french driver P1'd at the france gp,home_advantage,casual,driver_profile,"nationality + drivers, no venue",False
 C087,"I'm trying to remember the last occasion a new zealander won at auckland, can you dig that up?",home_advantage,formal,(rephrase),F1 question but no rule matched: ask to rephrase,False

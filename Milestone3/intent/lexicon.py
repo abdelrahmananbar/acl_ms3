@@ -104,12 +104,11 @@ def lexicon():
     for c, d in COUNTRY_DEMONYM.items():
         T[c].add(("country", d))
     # world countries (pycountry), so a country with no circuit in the data is seen and answered "no data" instead of
-    # being invisible; not a name that is also a driver / team in the data ("Jordan") or a common English word
-    from text_norm import english_rank
-    from entity_extractor import COMMON_RANK
+    # being invisible; not a name that is also a driver / team in the data ("Jordan"). (Not filtered by the English word
+    # list: that uncased list ranks country names as frequent words, "egypt" 2778, which would hide real countries.)
     for c in pycountry.countries:
         for name in {fold(getattr(c, "common_name", c.name)), fold(c.name)}:
-            if not T.get(name) and english_rank().get(name, COMMON_RANK) >= COMMON_RANK:
+            if not T.get(name):
                 T[name].add(("country", getattr(c, "common_name", c.name)))
     for w, d in {"frenchman": "French", "frenchmen": "French", "englishman": "British", "scotsman": "British",
                  "dutchman": "Dutch", "irishman": "Irish", "brit": "British", "brits": "British",

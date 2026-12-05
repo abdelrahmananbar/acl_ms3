@@ -1,5 +1,5 @@
 method,accuracy,wrong,rephrase,acc_when_answered,near_miss_acc,raw_top1_acc,ms_per_question,min_score,margin,loo_acc,api_errors
-rules,1.0,0,0,1.0,,,1.9,,,,0.0
+rules,1.0,0,0,1.0,,,1.7,,,,0.0
 llm_groq_qwen3.8-27b,0.972,3,0,0.972,,,5032.8,,,,
 llm_groq_gpt-oss-120b,0.908,9,1,0.917,,,1136.5,,,,
 emb_all-mpnet-base-v2_max_masked,0.881,6,7,0.941,,0.927,16.1,0.606,0.015,0.673,

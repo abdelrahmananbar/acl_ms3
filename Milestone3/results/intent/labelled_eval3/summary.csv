@@ -1,7 +1,7 @@
 method,accuracy,wrong,rephrase,acc_when_answered,near_miss_acc,raw_top1_acc,ms_per_question,min_score,margin,loo_acc,api_errors
 llm_groq_qwen3.8-27b,0.907,10,0,0.907,,,4220.6,,,,
 llm_groq_gpt-oss-120b,0.86,15,0,0.86,,,1651.7,,,,
-rules,0.813,15,5,0.853,,,2.0,,,,0.0
+rules,0.813,14,6,0.861,,,1.7,,,,0.0
 llm_groq_gpt-oss-20b,0.794,20,2,0.81,,,3580.5,,,,
 emb_bge-small-en-v1.5_max_masked,0.757,7,19,0.92,,0.86,5.0,0.785,0.01,0.705,
 emb_all-mpnet-base-v2_max_masked,0.748,10,17,0.889,,0.832,13.5,0.606,0.015,0.673,

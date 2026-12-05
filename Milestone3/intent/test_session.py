@@ -112,7 +112,7 @@ CONVERSATIONS = {
         ("How many wins does Messi have?", "clarify", None, {}, [], "I couldn't find a driver called Messi."),
         ("Stirling Moss", "answer", "driver_performance", {"driver": "Stirling Moss"}, []),
     ],
-    "not found: lower case and possessive (lower case needs the MiniLM English word list in models/)": [
+    "not found: lower case and possessive (lower case needs the English word list, data/english_words.txt)": [
         ("how many wins does messi have", "clarify", None, {}, [], "I couldn't find a driver called Messi."),
         ("What about Messi's podiums in 2010?", "clarify", None, {}, [], "I couldn't find a driver called Messi."),
         ("the first one", "answer", "driver_performance", {"season": "2010"}, []),

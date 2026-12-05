@@ -27,14 +27,14 @@ C025,Merc vs Red Bull points in 2023,constructor=Merc;constructor2=Red Bull;seas
 C026,Tell me who won more points in 2018: Ricciardo or Verstappen,driver=Ricciardo;driver2=Verstappen;season=2018,"{'season': 2018, 'driver': 'ricciardo', 'driver2': 'max_verstappen'}",[],"{'driver:Ricciardo': 'correct', 'driver:Verstappen': 'correct', 'season': 'correct'}",True
 C027,how many races did Vettel finish ahead of Rosberg in?,driver=Vettel;driver2=Rosberg,{'driver': 'vettel'},['driver2'],"{'driver:Vettel': 'correct', 'driver:Rosberg': 'asked'}",False
 C028,Career wins side by side: Lauda vs Andretti,driver=Lauda;driver2=Andretti,{'driver': 'lauda'},['driver2'],"{'driver:Lauda': 'correct', 'driver:Andretti': 'asked'}",False
-C029,who had better quali results: Button vs Barrichello in 2006,driver=Button;driver2=Barrichello;season=2006,"{'season': 2006, 'driver': 'beuttler', 'driver2': 'button'}",[],"{'driver:Button': 'correct', 'driver:Barrichello': 'wrong', 'season': 'correct'}",False
+C029,who had better quali results: Button vs Barrichello in 2006,driver=Button;driver2=Barrichello;season=2006,"{'season': 2006, 'driver': 'button', 'driver2': 'barrichello'}",[],"{'driver:Button': 'correct', 'driver:Barrichello': 'correct', 'season': 'correct'}",True
 C030,Ferrari vs Williams constructors points 1994,constructor=Ferrari;constructor2=Williams;season=1994,"{'season': 1994, 'constructor': ['ferrari'], 'constructor2': ['williams']}",[],"{'constructor': 'correct', 'constructor2': 'correct', 'season': 'correct'}",True
 C031,who won the 1994 monaco gp,race=Monaco GP;season=1994,"{'season': 1994, 'race_name': 'Monaco Grand Prix', 'race_id': 260}",[],"{'race': 'correct', 'season': 'correct'}",True
-C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race=US GP West;season=1976,"{'season': 1976, 'driver': 'pease'}",[],"{'race': 'missed', 'season': 'correct'}",False
+C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race=US GP West;season=1976,{'season': 1976},[],"{'race': 'missed', 'season': 'correct'}",False
 C033,how many times has the japanese GP been held at suzuka specifically,circuit=Suzuka,"{'race_name': 'Japanese Grand Prix', 'circuit_id': 22}",[],{'circuit': 'correct'},True
 C034,Which Formula 1 races have historically taken place at the Circuit de Spa-Francorchamps?,circuit=Spa-Francorchamps,{'circuit_id': 13},[],{'circuit': 'correct'},True
 C035,where is the bahrain international circuit located,circuit=Bahrain International Circuit,{'circuit_id': 3},[],{'circuit': 'correct'},True
-C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,circuit=Jeddah Corniche Circuit,"{'circuit_id': 77, 'driver': 'pease'}",[],{'circuit': 'correct'},True
+C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,circuit=Jeddah Corniche Circuit,{'circuit_id': 77},[],{'circuit': 'correct'},True
 C037,who are the top winers at the silverstone circuit all time,circuit=Silverstone,{'circuit_id': 9},[],{'circuit': 'correct'},True
 C038,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,circuit=Interlagos,{'circuit_id': 18},[],{'circuit': 'correct'},True
 C039,fastest lap time and driver in the 2012 belgium gp,race=Belgium GP;season=2012,"{'season': 2012, 'race_id': 871, 'race_name': 'Belgian Grand Prix', 'country': 'Belgium', 'country_demonym': 'Belgian'}",[],"{'race': 'wrong', 'season': 'correct'}",False
@@ -50,7 +50,7 @@ C048,Who lost the most grid positions in the 1999 Brazilian Grand Prix?,race=Bra
 C049,how often did the Merc driver start P1 and actually win in 2018,constructor=Mercedes;season=2018,"{'season': 2018, 'grid': 1}",['driver'],"{'constructor': 'missed', 'season': 'correct'}",False
 C050,Q3 appearances for Lewis Hamilton in 2008?,driver=Lewis Hamilton;season=2008,"{'season': 2008, 'driver': 'hamilton'}",[],"{'driver:Lewis Hamilton': 'correct', 'season': 'correct'}",True
 C051,who did the fastest stops at the belgian gp last year,race=spa;season=2023,{'race_name': 'Belgian Grand Prix'},[],"{'race': 'wrong', 'season': 'missed'}",False
-C052,Please provide the average number of pit stops Carlos Sainz made per race during the 2022 season.,driver=carlos_sainz;season=2022,"{'season': 2022, 'driver': 'pease', 'driver2': 'sainz'}",[],"{'driver:carlos_sainz': 'correct', 'season': 'correct'}",True
+C052,Please provide the average number of pit stops Carlos Sainz made per race during the 2022 season.,driver=carlos_sainz;season=2022,"{'season': 2022, 'driver': 'sainz'}",[],"{'driver:carlos_sainz': 'correct', 'season': 'correct'}",True
 C053,show me the avg stop time for Merc in 2021,constructor=mercedes;season=2021,"{'season': 2021, 'constructor': ['mercedes']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
 C054,how many stops did verstappen and leclerc do in the australian gp 2020?,driver=max_verstappen;driver2=charles_leclerc;race=australia;season=2020,"{'season': 2020, 'race_name': 'Australian Grand Prix', 'driver': 'max_verstappen', 'driver2': 'leclerc'}",[],"{'driver:max_verstappen': 'correct', 'driver:charles_leclerc': 'correct', 'race': 'wrong', 'season': 'correct'}",False
 C055,tell me the tofet pit stop of the 2019 belgian grand prix,race=belgium;season=2019,"{'season': 2019, 'race_name': 'Belgian Grand Prix', 'race_id': 1022}",[],"{'race': 'wrong', 'season': 'correct'}",False
@@ -69,7 +69,7 @@ C067,p1 in 2004 points table was who,season=2004,"{'season': 2004, 'grid': 1}",[
 C068,tell me the constructor leader for 1997,season=1997,{'season': 1997},[],{'season': 'correct'},True
 C069,what are all the teams keke rosberg raced for,driver=Keke Rosberg,{'driver': 'keke_rosberg'},[],{'driver:Keke Rosberg': 'correct'},True
 C070,what's max verstappen's birthday and where is he from?,driver=Max Verstappen,{'driver': 'max_verstappen'},[],{'driver:Max Verstappen': 'correct'},True
-C071,Could you please provide the date of birth and primary nationality for Ayrton Senna?,driver=Ayrton Senna,"{'driver': 'pease', 'driver2': 'senna'}",[],{'driver:Ayrton Senna': 'correct'},True
+C071,Could you please provide the date of birth and primary nationality for Ayrton Senna?,driver=Ayrton Senna,{'driver': 'senna'},[],{'driver:Ayrton Senna': 'correct'},True
 C072,what car number and code does lewis hamilton use now,driver=Lewis Hamilton,{'driver': 'hamilton'},[],{'driver:Lewis Hamilton': 'correct'},True
 C073,i need the permanent number and 3 letter code for pierre gasly,driver=Pierre Gasly,{'driver': 'gasly'},[],{'driver:Pierre Gasly': 'correct'},True
 C074,how old was carl herrman when he first raced in the F1 championship,driver=Carl Herrman,{'driver2': 'herrmann'},['driver'],{'driver:Carl Herrman': 'asked'},False
@@ -81,7 +81,7 @@ C079,which mexican guys have ever raced in F1?,nationality=Mexican,{'nationality
 C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,driver=Charles Leclerc; circuit=Monaco,"{'circuit_id': 6, 'driver': 'leclerc'}",[],"{'driver:Charles Leclerc': 'correct', 'circuit': 'correct'}",True
 C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,driver=Max Verstappen; driver2=Lando Norris,"{'circuit_id': 9, 'driver': 'max_verstappen', 'driver2': 'norris'}",[],"{'driver:Max Verstappen': 'correct', 'driver:Lando Norris': 'correct'}",True
 C082,tell me which nationality has clinchd the most wins at the belgian gp,circuit=Spa-Francorchamps,{'race_name': 'Belgian Grand Prix'},[],{'circuit': 'missed'},False
-C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",circuit=Indianapolis Motor Speedway,"{'season_from': 1960, 'season_to': 1979, 'nationality': 'British', 'driver': 'beuttler'}",[],{'circuit': 'missed'},False
+C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",circuit=Indianapolis Motor Speedway,"{'season_from': 1960, 'season_to': 1979, 'nationality': 'British'}",[],{'circuit': 'missed'},False
 C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",,{},[],{},True
 C085,who holds the record for most podiums at simson when they are racing at home,driver=Christian Horner,{},[],{'driver:Christian Horner': 'missed'},False
 C086,when was the last time a french driver P1'd at the france gp,nationality=French; circuit=Silverstone,"{'grid': 1, 'nationality': 'French', 'country': 'France'}",[],"{'circuit': 'missed', 'nationality': 'correct'}",False
