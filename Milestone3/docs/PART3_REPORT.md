@@ -188,16 +188,17 @@ added a number or a name. gpt-oss-120b is the default Model B, the second-best f
 ## 7. Qualitative sheet
 
 The script generates the sheet; the scores are filled in by hand (`python llm/compare_models.py --qualitative`).
-- **Contents:** 40 questions, 4 per intent: the 9 answerable intents of the first run, plus 4 podium predictions from
-  Part 4. Each question has the answers of all 4 models (few-shot), 160 rows in all.
+- **Contents:** 44 questions, 4 per intent: the 10 answerable intents, plus 4 podium predictions from Part 4. Each
+  question has the answers of all 4 models in both prompt modes: 176 rows per mode, 352 in all.
 - **Columns per rater (two raters):** fluency 1–5 and a causal-language flag. Words such as "because", "led to" and
   "due to" are highlighted in a `causal_words` column to help the raters.
-- **Files:** `results/llm/qualitative_sheet.xlsx`: an instructions sheet with the rubric, and a ratings sheet.
+- **Files:** one workbook per prompt mode, `results/llm/qualitative_sheet_few-shot.xlsx` and
+  `results/llm/qualitative_sheet_zero-shot.xlsx` (and a `.csv` of each): an instructions sheet with the rubric, and a
+  ratings sheet.
 - **Scoring:** `python llm/compare_models.py --rate` gives the mean fluency per model and the agreement between
   the two raters (Cohen's kappa) once the sheet is filled.
 
-**Status:** the rating columns are still empty, and the sheet does not yet have the 4 `constructor_profile`
-questions (that intent was added after this run).
+**Status:** the rating columns are still empty.
 
 ## 8. Improvements made
 

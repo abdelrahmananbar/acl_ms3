@@ -308,7 +308,7 @@ The current list of what is left (reports, rating sheet, submission, UI / UX) is
 
 - Intent: the "penalty" guard rule (a gap word should not refuse a clear prediction question) and the LLM prompt
   rule "an unknown name is still the same intent", then rerun sets #2 and #3 as "after fixes".
-- LLM layer: fill in the qualitative sheet (two raters; `qualitative_sheet.xlsx`, v2 few-shot answers); the generic scope
+- LLM layer: fill in the qualitative sheets (two raters; `qualitative_sheet_few-shot.xlsx` and `_zero-shot.xlsx`); the generic scope
   ending and the copied empty-result wording in the gpt-oss models (see Findings in section 7).
 - Prediction (brief 4): fill in the 16 podium_prediction rows of the qualitative sheet; the chat → form mapping
   (names → ids) is part of the app (brief 5).

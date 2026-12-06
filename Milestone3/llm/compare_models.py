@@ -2,9 +2,10 @@
 
   python compare_models.py [--models 120b,qwen] [--modes few-shot] [--limit N] [--save LABEL]
   python compare_models.py --build-set      -> writes data/qa_test_set.csv
-  python compare_models.py --qualitative    -> results/llm/qualitative_sheet.csv + .xlsx (4 questions per intent) + prints it
-  python compare_models.py --rate [FILE]    -> mean fluency per model and rater agreement, once the sheet is filled
-                                               (default results/llm/qualitative_sheet.xlsx; a .csv also works)
+  python compare_models.py --qualitative    -> one rating sheet per prompt mode (4 questions per intent) + prints them:
+                                               results/llm/qualitative_sheet_few-shot.xlsx / _zero-shot.xlsx (+ .csv)
+  python compare_models.py --rate [FILE]    -> mean fluency per model and rater agreement, once the sheets are filled
+                                               (default: both sheets; a .csv also works)
   python compare_models.py --compare before,after_v1  -> table of saved summaries (results/llm/before_after.csv)
 
 Each conversation is played through one Session; retrieval runs once per turn and every model / mode answers from the
@@ -97,8 +98,10 @@ INSTRUCTIONS = [
     "it is not the answer.",
     "Each rater fills in only their own columns (rater1_... or rater2_...), without looking at the other rater's "
     "scores. Use 'notes' for anything worth reporting.",
-    "When both raters are done: python llm/compare_models.py --rate  -> mean fluency per model, percent agreement "
-    "and Cohen's kappa (reads this file, results/llm/qualitative_sheet.xlsx; a .csv path also works)."]
+    "There is one sheet per prompt mode (qualitative_sheet_few-shot.xlsx and qualitative_sheet_zero-shot.xlsx): "
+    "every row of this file is the same mode. Rate both files the same way.",
+    "When both raters are done: python llm/compare_models.py --rate  -> mean fluency per model and mode, percent "
+    "agreement and Cohen's kappa (reads both sheets in results/llm/; pass one file to read only that one)."]
 CAUSAL = r"\b(because|due to|led to|leading to|thanks to|caused|causing|resulted in|as a result|owing to|therefore|" \
          r"which meant|helped|contributed)\b"
 
@@ -539,22 +542,31 @@ def qualitative(models, modes):
     df, stats = run_answers(play(items), models, modes)
     df = df.merge(items[["id", "expected_intent"]], on="id")
     sys.path.append(str(HERE.parent / "prediction"))
-    from evaluate_explanations import sheet_rows            # + the podium_prediction items (few-shot)
+    from evaluate_explanations import sheet_rows            # + the podium_prediction items, same modes
     sheet = pd.concat([pd.DataFrame({"item_id": df.id, "intent": df.expected_intent, "question": df.question,
-                                     "model": df.model, "mode": df["mode"], "answer": df.answer}), sheet_rows(models)])
+                                     "model": df.model, "mode": df["mode"], "answer": df.answer}), sheet_rows(models, modes)])
     sheet["answer"] = sheet.answer.fillna("(API error)")
     sheet["causal_words"] = sheet.answer.map(lambda a: ", ".join(dict.fromkeys(m.lower() for m in re.findall(CAUSAL, a, re.I))))
-    key, old = ["item_id", "model", "mode", "answer"], OUT / "qualitative_sheet.xlsx"   # scores kept for unchanged answers
-    kept = pd.read_excel(old, sheet_name="Ratings")[key + RATERS] if old.exists() else pd.DataFrame(columns=key + RATERS)
+    key = ["item_id", "model", "mode", "answer"]                      # scores kept for unchanged answers
+    old = [pd.read_excel(f, sheet_name="Ratings")[key + RATERS] for f in OUT.glob("qualitative_sheet*.xlsx")]
+    kept = pd.concat(old) if old else pd.DataFrame(columns=key + RATERS)
+    kept = kept.dropna(how="all", subset=RATERS)
     sheet = sheet.merge(kept.drop_duplicates(key), on=key, how="left")
-    sheet.to_csv(OUT / "qualitative_sheet.csv", index=False)
-    write_xlsx(sheet, OUT / "qualitative_sheet.xlsx")
+    for mode, part in sheet.groupby("mode", sort=False):                # one file per prompt mode
+        part.to_csv(sheet_path(mode, ".csv"), index=False)
+        write_xlsx(part, sheet_path(mode))
     for item, g in sheet.groupby("item_id", sort=False):
         print(f"\n[{item}] {g.intent.iloc[0]}: {g.question.iloc[0]}")
         for r in g.itertuples():
             print(f"  {r.model} / {r.mode}: {r.answer}" + (f"   [causal: {r.causal_words}]" if r.causal_words else ""))
-    print(f"\n{len(sheet)} rows ({sheet.item_id.nunique()} questions) -> {OUT / 'qualitative_sheet.csv'} and .xlsx")
+    print(f"\n{len(sheet)} rows ({sheet.item_id.nunique()} questions, {sheet["mode"].nunique()} modes)")
+    for mode, part in sheet.groupby("mode", sort=False):
+        print(f"  {mode}: {len(part)} rows -> {sheet_path(mode)} and .csv")
     warn(stats)
+
+
+def sheet_path(mode, ext=".xlsx"):
+    return OUT / f"qualitative_sheet_{mode}{ext}"
 
 
 def write_xlsx(sheet, path):
@@ -593,8 +605,11 @@ def kappa(a, b):
     return (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
-def rate(path):
-    s = pd.read_excel(path, sheet_name="Ratings") if str(path).endswith(".xlsx") else pd.read_csv(path)
+def rate(path=None):
+    """path None: both per-mode sheets"""
+    paths = [path] if path else [sheet_path(m) for m in MODES if sheet_path(m).exists()]
+    s = pd.concat([pd.read_excel(p, sheet_name="Ratings") if str(p).endswith(".xlsx") else pd.read_csv(p)
+                   for p in paths])
     pairs = {"fluency": ("rater1_fluency", "rater2_fluency"), "causal flag": ("causal_flag_rater1", "causal_flag_rater2")}
     done = s.dropna(subset=list(pairs["fluency"]))
     if done.empty:
@@ -618,7 +633,7 @@ def main():
                    "for the stability run (answers_qa_t02.csv)")
     p.add_argument("--stability", type=float, help="compare run 1 (temperature 0) with the run at this temperature")
     p.add_argument("--compare", help="comma-separated saved labels to put side by side")
-    p.add_argument("--rate", nargs="?", const=str(OUT / "qualitative_sheet.xlsx"), help="filled sheet (.xlsx or .csv)")
+    p.add_argument("--rate", nargs="?", const="both", help="one filled sheet (.xlsx or .csv); default both")
     for flag in ("--build-set", "--qualitative"):
         p.add_argument(flag, action="store_true")
     args = p.parse_args()
@@ -629,7 +644,7 @@ def main():
     elif args.qualitative:
         qualitative(models, modes)
     elif args.rate:
-        rate(args.rate)
+        rate(None if args.rate == "both" else args.rate)
     elif args.compare:
         compare(args.compare)
     elif args.stability:

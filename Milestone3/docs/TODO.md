@@ -26,13 +26,14 @@ improve the system but are optional. Tick an item when it is done.
 
 ## 2. Team
 
-- [ ] **Rating sheet (brief):** two raters fill in `results/llm/qualitative_sheet.xlsx` (fluency 1–5 and the
-      causal-language flag; 176 rows = 44 questions × 4 models). Then `python llm/compare_models.py --rate`.
+- [ ] **Rating sheets (brief):** two raters fill in `results/llm/qualitative_sheet_few-shot.xlsx` and
+      `results/llm/qualitative_sheet_zero-shot.xlsx` (fluency 1–5 and the causal-language flag; 176 rows each =
+      44 questions × 4 models). Then `python llm/compare_models.py --rate` (reads both).
 - [ ] Each member rehearses how one question flows through the whole pipeline (brief: task allocation).
 
 ## 3. Submission (brief)
 
-- [ ] Commit the work (now uncommitted on `wahba`); `.env` and `config.txt` stay git-ignored.
+- [x] Commit the work (pushed to `wahba`, 3805c2b; the rating-sheet split is not committed yet); `.env` and `config.txt` stay git-ignored.
 - [ ] Create and push the branch **`Milestone3`**; keep the repository private; submit the form.
 - [ ] At the evaluation: make the repository public in the first 5 minutes.
 
@@ -44,26 +45,29 @@ wording from the retrieved rows; out-of-domain refusals show no retrieval trace;
 
 **Chat view**
 
-- [ ] Empty state: a short welcome line (data covers 1950–2024) and clickable example questions, one per intent.
-- [ ] Clarifying questions with clickable choices ("Michael Schumacher" / "Mick Schumacher" / "Ralf Schumacher")
+- [x] Empty state: a short welcome line (data covers 1950–2024) and clickable example questions, one per intent.
+- [x] Clarifying questions with clickable choices ("Michael Schumacher" / "Mick Schumacher" / "Ralf Schumacher")
       instead of typing the answer.
-- [ ] Entity cache in the sidebar as a small table (slot, value) instead of raw JSON; highlight the slots the last
-      turn carried from the cache.
-- [ ] Under each model's answer: latency and tokens in small grey text, so the comparison is visible to the user.
-- [ ] Retrieval trace split into tabs (Graph · Cypher and parameters · Rows) instead of one long expander; a
+- [x] Entity cache in the sidebar as a small table (slot, value) instead of raw JSON; the slots the last
+      turn carried from the cache are listed under that answer ("from cache: ...").
+- [x] Under each model's answer: latency and tokens in small grey text, so the comparison is visible to the user.
+- [x] Retrieval trace split into tabs (Graph · Cypher and parameters · Rows) instead of one long expander; a
       download button for the rows (CSV).
-- [ ] Clear progress while a question runs (classifying → querying the graph → asking the models).
+- [x] Clear progress while a question runs (classifying → querying the graph → asking the models).
 
 **Prediction view**
 
-- [ ] The probability shown against the threshold (a bar or gauge with the 33.4% line), next to the class.
-- [ ] A legend for the input sources: from the graph, default (grey), entered by you, filled by the model.
-- [ ] The five inputs on two rows instead of five narrow columns; units and limits under each field.
-- [ ] Validation messages next to the field that failed, as well as at the top.
-- [ ] A "Back to chat" button that keeps the conversation.
-- [ ] A note when SHAP and LIME disagree on the two biggest inputs (the context already says it).
+- [x] The probability shown against the threshold (a bar or gauge with the 33.4% line), next to the class.
+- [x] A legend for the input sources: from the graph, default (grey), entered by you, filled by the model.
+- [x] The five inputs on two rows instead of five narrow columns; units and limits under each field.
+- [x] Validation messages next to the field that failed, as well as at the top.
+- [x] A "Back to chat" button that keeps the conversation.
+- [x] A note when SHAP and LIME disagree on the two biggest inputs (the context already says it).
 
 **Both views**
 
-- [ ] Colour-blind-safe colours for the up / down bars (blue / orange) with + / − signs kept on the labels.
+- [x] Colour-blind-safe colours for the up / down bars (blue / orange) with + / − signs kept on the labels.
 - [ ] Check the layout on a narrow window (laptop split screen) and in dark mode.
+
+**Done beyond the list:** F1-inspired dark theme (`.streamlit/config.toml`, `ui.py`), graph with a colour, icon and
+caption per node label (streamlit-cytoscape), SHAP / LIME as Altair charts, start lights and pit-wall progress labels.

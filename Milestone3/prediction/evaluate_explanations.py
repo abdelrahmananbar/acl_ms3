@@ -203,10 +203,11 @@ def run_cases(cases, models, modes):
     return pd.DataFrame(rows), stats
 
 
-def sheet_rows(models):
-    """the cases marked `qualitative`, few-shot: rows for the rating sheet (llm/compare_models.py --qualitative)"""
+def sheet_rows(models, modes=("few-shot",)):
+    """the cases marked `qualitative`, in the given prompt modes: rows for the rating sheet
+    (llm/compare_models.py --qualitative)"""
     cases = pd.read_csv(CASES)
-    df = run_cases(cases[cases.qualitative.eq(1)], models, ["few-shot"])[0]
+    df = run_cases(cases[cases.qualitative.eq(1)], models, list(modes))[0]
     return pd.DataFrame({"item_id": df.case_id, "intent": "podium_prediction", "question": df.question,
                          "model": df.model, "mode": df["mode"], "answer": df.answer})
 
