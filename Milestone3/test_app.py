@@ -21,7 +21,7 @@ def test_single_node_answer():
     g = turn["graph"]
     assert len(g["nodes"]) == 1 and not g["edges"] and not g["statements"], g
     assert any(c.value == "Subgraph: 1 nodes" for c in at.caption)
-    assert len(at.expander) == 1
+    assert [e.label for e in at.expander].count("Retrieval trace") == 1, [e.label for e in at.expander]
 
 
 def test_api_failure():
