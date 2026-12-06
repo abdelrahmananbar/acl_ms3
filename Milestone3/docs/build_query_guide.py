@@ -69,7 +69,9 @@ QTYPE_TEXT = {
     "cp_at_circuit": "**Adds** Race → Circuit (`$circuit_id`). Returns races there, wins, podiums and the winning "
     "seasons.",
     "cp_all_time": "Generic path with every filter optional. With a team: one row of all-time totals. Without one: "
-    "groups by constructor and ranks the top 10 by wins.",
+    "groups by constructor and ranks the top 10 by the statistic asked (`$rank_by`: wins, podiums, races or points, "
+    "set by the session from the question; wins when none is named). The row-order note given to the language model "
+    "names the same statistic.",
     "hh_finish_ahead": "Driver ← Result → **Race ← Result** → Driver2: only races both drivers entered. **Adds** both "
     "Constructors (for \"at McLaren\" and to count races as teammates) and Season. Counts who was classified ahead.",
     "hh_season_points": "`UNWIND [$driver_id, $driver2_id]` runs the driver-season path once per driver: two rows "
@@ -313,7 +315,8 @@ def main():
          "**Legend.** Grey = the intent's generic joins. Red = joins and nodes this question type adds. "
          "Dashed = `OPTIONAL MATCH`. Text under a node = the filter applied to it (`$name` = an extracted entity).", "",
          "## How many questions each intent matches", "",
-         "300 test questions (set #1: 84 written by us, set #2: 109 and set #3: 107 written blind by two other models). "
+         "449 test questions: set #1 (90) and the constructor-profile set (24) written by us; set #2 (109, "
+         "gpt-oss-120b), set #3 (107, qwen3.8-27b) and set #4 (119, Gemini) written blind by other models. "
          "*Intent matched* = the classifier gave the right intent. *Question type matched* = with the right intent, "
          "the session picked the right question type (for out of scope: the message was refused). *Asked first* = "
          "the session asked a clarifying question (a namesake, a typo, a missing entity) before a question type "
@@ -336,8 +339,9 @@ def main():
     p = lambda x: f"{x} ({100 * x / T['n']:.0f}%)"  # noqa: E731
     L += [f"| **all** | **{T['types']}** | **{T['n']}** | **{p(T['rules'])}** | **{p(T['llm'])}** | "
           f"**{p(T['qtype'])}** | **{T['asked']}** | **{T['wrong']}** |", "",
-          "Set #1 and set #2 were used to write and fix the rules, so the rules column is optimistic; set #3 alone is "
-          "the honest score (rules 81%, LLM 91%). The per-question results are in "
+          "Set #1, set #2 and the constructor-profile set were used to write and fix the rules, so the rules column is "
+          "optimistic; sets #3 and #4 give the honest score (rules 81% / 84%, LLM 92% / 98%). The per-question results "
+          "are in "
           "`results/intent/match_by_intent_detail.csv`.", ""]
 
     for it in intents:

@@ -8,7 +8,7 @@ For every intent this guide shows the **generic join pattern** (the joins most o
 
 ## How many questions each intent matches
 
-300 test questions (set #1: 84 written by us, set #2: 109 and set #3: 107 written blind by two other models). *Intent matched* = the classifier gave the right intent. *Question type matched* = with the right intent, the session picked the right question type (for out of scope: the message was refused). *Asked first* = the session asked a clarifying question (a namesake, a typo, a missing entity) before a question type could be chosen; that is the required behaviour, not an error.
+449 test questions: set #1 (90) and the constructor-profile set (24) written by us; set #2 (109, gpt-oss-120b), set #3 (107, qwen3.8-27b) and set #4 (119, Gemini) written blind by other models. *Intent matched* = the classifier gave the right intent. *Question type matched* = with the right intent, the session picked the right question type (for out of scope: the message was refused). *Asked first* = the session asked a clarifying question (a namesake, a typo, a missing entity) before a question type could be chosen; that is the required behaviour, not an error.
 
 | Intent | Question types | Test questions | Intent matched: rules | Intent matched: LLM (deployed) | Question type matched | Asked first | Wrong type |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ For every intent this guide shows the **generic join pattern** (the joins most o
 | out_of_scope | 4 | 39 | 38 (97%) | 39 (100%) | 39 (100%) | 0 | 0 |
 | **all** | **57** | **449** | **410 (91%)** | **435 (97%)** | **385 (86%)** | **16** | **48** |
 
-Set #1 and set #2 were used to write and fix the rules, so the rules column is optimistic; set #3 alone is the honest score (rules 81%, LLM 91%). The per-question results are in `results/intent/match_by_intent_detail.csv`.
+Set #1, set #2 and the constructor-profile set were used to write and fix the rules, so the rules column is optimistic; sets #3 and #4 give the honest score (rules 81% / 84%, LLM 92% / 98%). The per-question results are in `results/intent/match_by_intent_detail.csv`.
 
 ## driver_performance
 
@@ -279,7 +279,7 @@ RETURN ci.circuit_name AS circuit, collect(DISTINCT c.constructor_name) AS team,
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 8, question type matched 7
 
-Generic path with every filter optional. With a team: one row of all-time totals. Without one: groups by constructor and ranks the top 10 by wins.
+Generic path with every filter optional. With a team: one row of all-time totals. Without one: groups by constructor and ranks the top 10 by the statistic asked (`$rank_by`: wins, podiums, races or points, set by the session from the question; wins when none is named). The row-order note given to the language model names the same statistic.
 
 ![cp_all_time](diagrams/cp_all_time.svg)
 
@@ -290,9 +290,10 @@ MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN
 WHERE ($constructor_ids IS NULL OR c.constructorId IN $constructor_ids) AND ($season_from IS NULL OR s.year >= $season_from) AND ($season_to IS NULL OR s.year <= $season_to)
 WITH CASE WHEN $constructor_ids IS NULL THEN c.constructor_name ELSE 'selected' END AS grp, c, r, ra, s
 WITH grp, collect(DISTINCT c.constructor_name)[..6] AS team, count(DISTINCT ra) AS races, count(CASE WHEN r.position = 1 THEN 1 END) AS wins,
-     count(CASE WHEN r.position <= 3 THEN 1 END) AS podiums, min(s.year) AS first_season, max(s.year) AS last_season
-RETURN team, races, wins, podiums, first_season, last_season
-ORDER BY wins DESC, podiums DESC
+     count(CASE WHEN r.position <= 3 THEN 1 END) AS podiums, sum(r.points) AS points, min(s.year) AS first_season, max(s.year) AS last_season
+RETURN team, races, wins, podiums, points, first_season, last_season
+ORDER BY CASE $rank_by WHEN 'podiums' THEN podiums WHEN 'races' THEN races WHEN 'points' THEN points ELSE wins END DESC,
+         wins DESC, podiums DESC
 LIMIT 10
 ```
 
