@@ -1,0 +1,15 @@
+method,accuracy,wrong,rephrase,api_errors,acc_when_answered,rephrase_justified,rephrase_should,rephrase_recall,near_miss_acc,raw_top1_acc,ms_per_question,min_score,margin,loo_acc
+llm_groq_qwen3.8-27b,1.0,0,0,0,1.0,0,0,,1.0,,3889.1,,,
+rules,1.0,0,0,0,1.0,0,0,,1.0,,27.7,,,
+emb_bge-small-en-v1.5_max_masked,0.958,1,0,0,0.958,0,0,,1.0,0.958,3.6,0.781,0.01,0.69
+emb_bge-base-en-v1.5_max_masked,0.875,0,3,0,1.0,0,0,,0.909,0.917,12.7,0.754,0.03,0.696
+llm_groq_gpt-oss-120b,0.875,3,0,0,0.875,0,0,,1.0,,1173.7,,,
+emb_all-MiniLM-L6-v2_max_masked,0.875,0,3,0,1.0,0,0,,0.818,0.917,2.1,0.675,0.025,0.655
+llm_groq_gpt-oss-20b,0.875,3,0,0,0.875,0,0,,1.0,,1104.7,,,
+emb_e5-base-v2_max_masked,0.833,0,4,0,1.0,0,0,,0.818,0.917,11.7,0.894,0.01,0.655
+emb_all-mpnet-base-v2_max_masked,0.833,2,2,0,0.909,0,0,,1.0,0.875,11.1,0.607,0.015,0.643
+emb_all-MiniLM-L6-v2_centroid_masked,0.75,4,2,0,0.818,0,0,,0.727,0.792,2.2,0.52,0.01,0.69
+emb_bge-base-en-v1.5_centroid_masked,0.75,2,4,0,0.9,0,0,,0.727,0.833,10.2,0.466,0.015,0.708
+emb_bge-small-en-v1.5_centroid_masked,0.708,3,4,0,0.85,0,0,,0.727,0.75,3.6,0.535,0.015,0.667
+emb_e5-base-v2_centroid_masked,0.708,1,6,0,0.944,0,0,,0.636,0.792,11.8,0.764,0.01,0.684
+emb_all-mpnet-base-v2_centroid_masked,0.667,4,4,0,0.8,0,0,,0.636,0.75,10.3,0.128,0.01,0.713

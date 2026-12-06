@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),low confidence: out_of_scope=0.667 vs qualifying_grid=0.665,True
+R02,Formula 1 stats please,rephrase,vague,driver_performance,driver_performance=0.808 vs out_of_scope=0.792,False
+R03,what do you know about F1?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.683 vs driver_profile=0.673,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.703 vs race_circuit_facts=0.696,True
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: out_of_scope=0.781 vs podium_prediction=0.778,True
+R06,help me with formula one,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.791 vs podium_prediction=0.755,True
+R07,give me some numbers on the drivers,rephrase,vague,(rephrase),low confidence: driver_profile=0.800 vs driver_performance=0.789,True
+R08,how about the teams?,rephrase,vague,constructor_performance,constructor_performance=0.738 vs constructor_profile=0.714,False
+R09,F1 data,rephrase,vague,(rephrase),low confidence: driver_performance=0.743 vs driver_profile=0.733,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: out_of_scope=0.727 vs race_circuit_facts=0.718,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),low confidence: out_of_scope=0.789 vs driver_profile=0.776,True
+R12,any F1 facts?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.768 vs driver_profile=0.762,True
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.834 vs driver_performance=0.797,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.767 vs driver_performance=0.741,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.755 vs driver_profile=0.730,False
+R16,statistics on races,rephrase,vague,(rephrase),low confidence: qualifying_grid=0.746 vs head_to_head=0.732,True

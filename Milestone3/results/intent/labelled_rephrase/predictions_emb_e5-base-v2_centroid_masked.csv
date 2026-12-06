@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),low confidence: out_of_scope=0.833 vs race_circuit_facts=0.824,True
+R02,Formula 1 stats please,rephrase,vague,(rephrase),low confidence: qualifying_grid=0.872 vs head_to_head=0.870,True
+R03,what do you know about F1?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.860 vs constructor_profile=0.853,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.881 vs race_circuit_facts=0.865,True
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: out_of_scope=0.846 vs podium_prediction=0.845,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: out_of_scope=0.851 vs podium_prediction=0.847,True
+R07,give me some numbers on the drivers,rephrase,vague,driver_profile,driver_profile=0.892 vs driver_performance=0.876,False
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.854 vs constructor_performance=0.852,True
+R09,F1 data,rephrase,vague,(rephrase),low confidence: out_of_scope=0.840 vs qualifying_grid=0.836,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.852 vs race_circuit_facts=0.839,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.871 vs constructor_profile=0.859,True
+R12,any F1 facts?,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.866 vs home_advantage=0.855,True
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.891 vs driver_performance=0.871,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.863 vs out_of_scope=0.857,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.861 vs driver_profile=0.844,False
+R16,statistics on races,rephrase,vague,(rephrase),low confidence: home_advantage=0.839 vs out_of_scope=0.835,True

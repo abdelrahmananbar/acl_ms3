@@ -90,7 +90,7 @@ C088,give me the total home gp wins for all german drivers from 1950 to 2000,hom
 C089,did argentinians ever win at the argentine gp before 1980 or was it always away winners,home_advantage,casual,home_advantage,nationality + venue + result,True
 C090,chance Verstappen grabs a top 3 at the 2023 Hungarian GP if he starts P1? tell me,podium_prediction,command,podium_prediction,prediction words,True
 C091,Did Schumacher ever make the podium at Monaco when starting from pit lane in 1995? what were his odds?,podium_prediction,casual,podium_prediction,prediction words,True
-C092,Suppose a brand new driver debuts for Williams in 1991 and gets pole position at Imola. Is a podium realistic?,podium_prediction,tricky,qualifying_grid,qualifying words,False
+C092,Suppose a brand new driver debuts for Williams in 1991 and gets pole position at Imola. Is a podium realistic?,podium_prediction,tricky,driver_profile,profile words,False
 C093,"predict the outcome for Lewis Hamilton at the 2018 Austrian Grand Prix, assuming he qualifies on P3",podium_prediction,formal,podium_prediction,prediction words,True
 C094,"if checo starts last at the mexican gp 2024, any shot at p3? feels like a long haul but who knows",podium_prediction,nickname,podium_prediction,prediction words,True
 C095,What is the probability of Ayrton Senna taking the podium at the 1988 Canadian Grand Prix after a penalty drop to P8?,podium_prediction,formal,out_of_scope,"guard: asks for overtakes / race control, which the knowledge graph does not contain",False

@@ -1,0 +1,25 @@
+id,text,intent,tag,pred,detail,correct
+K01,which country is the williams team from,constructor_profile,casual,constructor_profile,constructor_profile=0.914 vs season_history=0.736,True
+K02,How long has Ferrari been racing in Formula 1?,constructor_profile,reworded,constructor_profile,constructor_profile=0.882 vs constructor_performance=0.771,True
+K03,tell me the nationality of the Haas outfit,constructor_profile,command,constructor_profile,constructor_profile=0.828 vs out_of_scope=0.661,True
+K04,When did the Silver Arrows first race in F1?,constructor_profile,alias,constructor_profile,constructor_profile=0.924 vs constructor_performance=0.755,True
+K05,What was Alpine's first ever Grand Prix?,constructor_profile,reworded,constructor_profile,constructor_profile=0.972 vs driver_profile=0.734,True
+K06,whens the first race of toro rosso,constructor_profile,typo,constructor_profile,constructor_profile=0.795 vs qualifying_grid=0.764,True
+K07,When did Red Bull get their maiden win?,constructor_profile,reworded,constructor_profile,constructor_profile=0.871 vs constructor_performance=0.728,True
+K08,Whats the latest victory for Williams?,constructor_profile,typo,constructor_profile,constructor_profile=0.819 vs out_of_scope=0.710,True
+K09,Has Haas ever won a Grand Prix?,constructor_profile,reworded,constructor_profile,constructor_profile=0.908 vs constructor_performance=0.846,True
+K10,Name the drivers who have won for Benetton,constructor_profile,command,constructor_profile,constructor_profile=0.904 vs driver_performance=0.846,True
+K11,who are the race winners for the prancing horse since 2010,constructor_profile,alias,(rephrase),low confidence: constructor_profile=0.830 vs driver_performance=0.823,False
+K12,Which German constructors have competed in F1?,constructor_profile,reworded,(rephrase),low confidence: driver_profile=0.858 vs constructor_profile=0.832,False
+K13,list the american teams,constructor_profile,casual,constructor_profile,constructor_profile=0.845 vs driver_profile=0.766,True
+K14,When was Brabham's first win as a team?,constructor_profile,near_miss,constructor_profile,constructor_profile=0.773 vs constructor_performance=0.727,True
+N01,How many wins did Williams get in 1992?,constructor_performance,near_miss,constructor_performance,constructor_performance=0.863 vs head_to_head=0.820,True
+N02,Who drove for Ferrari in 2004?,constructor_performance,near_miss,constructor_performance,constructor_performance=1.000 vs season_history=0.850,True
+N03,Which constructor has the most wins of all time?,constructor_performance,near_miss,constructor_performance,constructor_performance=0.910 vs season_history=0.763,True
+N04,How reliable was Renault from 2005 to 2010?,constructor_performance,near_miss,constructor_performance,constructor_performance=0.986 vs head_to_head=0.759,True
+N05,Which teams has Hamilton driven for?,season_history,near_miss,season_history,season_history=1.000 vs constructor_profile=0.863,True
+N06,What nationality is Lando Norris?,driver_profile,near_miss,driver_profile,driver_profile=0.948 vs head_to_head=0.786,True
+N07,When did Lewis Hamilton make his F1 debut?,driver_profile,near_miss,driver_profile,driver_profile=0.838 vs constructor_profile=0.807,True
+N08,Which British drivers have raced in F1?,driver_profile,near_miss,driver_profile,driver_profile=0.960 vs constructor_profile=0.878,True
+N09,Which nationality has won the most at Monza?,home_advantage,near_miss,(rephrase),low confidence: race_circuit_facts=0.912 vs home_advantage=0.890,False
+N10,What tyres did Ferrari use at Monza 2019?,out_of_scope,near_miss,out_of_scope,"guard: asks for tyres, which the knowledge graph does not contain",True

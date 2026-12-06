@@ -125,9 +125,9 @@ CONVERSATIONS = {
         ("Toyta 2005 points", "clarify", None, {}, [], "Did you mean Toyota?"),
         ("yes", "answer", "constructor_performance", {"constructor": "Toyota", "season": "2005"}, []),
     ],
-    "'Please' fixed into the driver Pease: asked; 'no' reads the question without it": [
-        ("Please tell me who won the 2020 Turkish GP", "clarify", None, {}, [], "Did you mean Al Pease?"),
-        ("no", "answer", "race_circuit_facts", {"race_name": "Turkish Grand Prix", "season": "2020"}, []),
+    "'Please' is an English word (data/english_words.txt): not read as the driver Pease": [
+        ("Please tell me who won the 2020 Turkish GP", "answer", "race_circuit_facts",
+         {"race_name": "Turkish Grand Prix", "season": "2020"}, []),
     ],
     "not found: Grand Prix": [
         ("Results of the Cairo Grand Prix", "clarify", None, {}, [], "There is no Cairo Grand Prix in my data."),
@@ -168,6 +168,68 @@ CONVERSATIONS = {
     "level 3: not found, closest names ranked surname to surname": [
         ("how many wins does Messi have", "clarify", None, {}, [], "Felipe Massa"),
         ("Felipe Massa", "answer", "driver_performance", {"driver": "Felipe Massa"}, []),
+    ],
+    "driver alias shared with real drivers: asked, not assumed (Max)": [
+        ("When was Max born?", "clarify", None, {}, ["driver"], "'Max' matches several drivers"),
+        ("Max Chilton", "answer", "driver_profile", {"driver": "Max Chilton"}, []),
+    ],
+    "driver alias narrowed by the season: yes/no confirmation (Verstappen 2021)": [
+        ("How many wins did Verstappen have in 2021?", "clarify", None, {"season": "2021"}, ["driver"], "Max Verstappen"),
+        ("yes", "answer", "driver_performance", {"driver": "Max Verstappen", "season": "2021"}, []),
+    ],
+    "driver alias, two namesakes in the season: asked (Mika 1999)": [
+        ("How many podiums did Mika get in 1999?", "clarify", None, {"season": "1999"}, ["driver"], "Mika Salo"),
+        ("Salo", "answer", "driver_performance", {"driver": "Mika Salo", "season": "1999"}, []),
+    ],
+    "unique nickname and team alias: resolved directly": [
+        ("checo's wins in 2023", "answer", "driver_performance", {"driver": "Sergio Pérez", "season": "2023"}, []),
+        ("How many points did redbull score in 2021?", "answer", "constructor_performance",
+         {"constructor": "Red Bull", "season": "2021"}, []),
+    ],
+    "same name as driver and team in one sentence: driver first, team after 'with' (Brabham)": [
+        ("How many wins did Brabham get with Brabham?", "clarify", None, {"constructor": "Brabham"}, ["driver"],
+         "Jack Brabham"),
+        ("Jack", "answer", "driver_performance", {"driver": "Jack Brabham", "constructor": "Brabham"}, []),
+    ],
+    "same name as driver and team, one driver of that name: answered (Prost with Prost)": [
+        ("How many points did Prost score with Prost?", "answer", "driver_performance",
+         {"driver": "Alain Prost", "constructor": "Prost"}, []),
+    ],
+    "a reply naming nothing, after a clarifying question: rephrase, not a random question type": [
+        ("Who drove for Williams?", "clarify", "constructor_performance", {"constructor": "Williams"}, [], "Which season?"),
+        ("no I mean the whole grid", "rephrase", None, {}, []),
+    ],
+    "circuit narrowed by the season (Barcelona 2010 = Catalunya); several left: asked as circuits": [
+        ("How many wins did Ferrari get at Barcelona in 2010?", "answer", "constructor_performance",
+         {"circuit_id": "Circuit de Barcelona-Catalunya", "season": "2010"}, []),
+        ("How often does pole position turn into a win at Barcelona?", "clarify", None, {}, [],
+         "matches several circuits"),
+        ("Circuit de Barcelona-Catalunya", "answer", "qualifying_grid", {}, []),
+    ],
+    "constructor profile: a shared name is the team, follow-ups keep it": [
+        ("When did Williams make its debut?", "answer", "constructor_profile", {"constructor": "Williams"}, ["driver"]),
+        ("And its first win?", "answer", "constructor_profile", {"constructor": "Williams"}, ["driver"]),
+        ("Which drivers have won races for Brabham?", "answer", "constructor_profile", {}, ["driver"], "Brabham-Repco"),
+        ("Which Italian teams have raced in Formula 1?", "answer", "constructor_profile", {"nationality": "Italian"}, []),
+    ],
+    "constructor profile: a team family counts together and is stated": [
+        ("Who won races for Brabham between 1960 and 1970?", "answer", "constructor_profile",
+         {"season_from": "1960", "season_to": "1970"}, ["driver"], "Brabham-Repco"),
+        ("When did McLaren win its first Grand Prix?", "answer", "constructor_profile", {}, ["driver"], "McLaren-Ford"),
+        ("And when did it debut?", "answer", "constructor_profile", {}, ["driver"]),
+    ],
+    "constructor profile: question types and follow-ups": [
+        ("Where is Sauber from?", "answer", "constructor_profile", {"constructor": "Sauber"}, []),
+        ("What about Ferrari?", "answer", "constructor_profile", {"constructor": "Ferrari"}, []),
+        ("Which drivers won races for them?", "answer", "constructor_profile", {"constructor": "Ferrari"}, []),
+        ("Are there any Japanese constructors?", "answer", "constructor_profile", {"nationality": "Japanese"}, []),
+        ("And French teams?", "answer", "constructor_profile", {"nationality": "French"}, []),
+        ("How reliable was Williams between 2014 and 2021?", "answer", "constructor_performance", {}, []),
+        ("Which teams has Alonso driven for?", "answer", "season_history", {"driver": "Fernando Alonso"}, []),
+    ],
+    "constructor profile: the team Prost, not the driver": [
+        ("When did Prost make its debut as a team?", "answer", "constructor_profile", {"constructor": "Prost"}, ["driver"]),
+        ("Where was Alain Prost born?", "answer", "driver_profile", {"driver": "Alain Prost"}, []),
     ],
     "no typo: no note, no question": [
         ("How many podiums did Leclerc get in 2022?", "answer", "driver_performance",

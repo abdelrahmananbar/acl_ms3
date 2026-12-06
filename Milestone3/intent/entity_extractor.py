@@ -30,9 +30,12 @@ DOMINANT_SHARE = 0.9
 # entries, silently (unless "at / for / with" says team).
 GUESS_SHARED_NAMES = False
 DRIVER_ONLY_INTENTS = {"driver_profile", "head_to_head", "podium_prediction"}
+TEAM_ONLY_INTENTS = {"constructor_profile"}          # a shared name ("Williams", "Brabham") is the team here
 TEAM_WORDS = re.compile(r"\b(teams?|constructors?|reliab\w*|cars?(?!\s*(number|#))|drove for|raced for)\b")
 # "which teams did Prost drive for": the name is the one who drove
 DRIVER_SUBJECT = r"\s+(drove|drive|drives|driving|raced|race|races|racing)\s+for\b"
+# a team marker right before a name: "with Brabham", "for McLaren", "at Williams", "drove for Prost"
+TEAM_BEFORE = r"\b(at|for|with|drove for|raced for|driving for)\s+(the\s+)?$"
 
 BACK_OF_GRID = 20         # "starts last / from the back" (a typical modern field; the form shows it and lets the user edit)
 
@@ -118,15 +121,18 @@ def extract(text):
         elif "circuit" in types:
             raw["circuits"].append({"term": term, "refs": keys("circuit")})
         elif "driver" in types and "constructor" in types:       # McLaren, Williams, Brabham, Prost ...
-            team_context = re.search(r"\b(at|for|with|drove for|raced for|driving for)\s+" + re.escape(term), t)
-            drove = re.search(re.escape(term) + DRIVER_SUBJECT, t)
-            if not GUESS_SHARED_NAMES and not team_context and not drove:
+            # decided for THIS occurrence of the name, so "Brabham's wins with Brabham" is the driver, then the team
+            team_context = re.search(TEAM_BEFORE, t[:start])
+            drove = re.match(re.escape(term) + DRIVER_SUBJECT, t[start:])
+            other_is_team = any(re.search(TEAM_BEFORE, t[:s]) for s, term2, _ in ms if term2 == term and s != start)
+            if not GUESS_SHARED_NAMES and not team_context and not drove and not other_is_team:
                 team_context = TEAM_WORDS.search(t)               # "How reliable was Williams", "Williams team points"
             if team_context:
                 raw["constructors"].append({"term": term, "refs": keys("constructor"), "pos": start})
             else:                                                 # undecided: resolve() decides with intent + season
                 raw["drivers"].append({"term": term, "refs": keys("driver"), "kind": "name", "pos": start,
-                                       "team_refs": keys("constructor"), "context": "driver" if drove else None})
+                                       "team_refs": keys("constructor"),
+                                       "context": "driver" if drove or other_is_team else None})
         elif "driver" in types:
             raw["drivers"].append({"term": term, "refs": keys("driver"), "kind": "name", "pos": start})
         elif "constructor" in types:                              # "the Merc driver" is a driver of that team
@@ -181,6 +187,7 @@ def shared_side(d, raw, ctx, intent=None, chosen=None):
     """A name that is both a driver and a team -> (side, reason, driver refs); side = 'driver' | 'team' | 'ask'.
     Team context ("at / for Williams", team words) was already applied by extract(). Then, in order:
       the name is the subject of "drove / raced for"                  -> driver
+      team-only intent (constructor profile)                          -> team
       driver-only intent (profile, head-to-head, prediction)          -> driver (team if none of them raced then,
                                                                          or if it is compared with a team)
       the user picked a side for this name earlier in the session     -> that side (if it raced in the season asked)
@@ -192,6 +199,8 @@ def shared_side(d, raw, ctx, intent=None, chosen=None):
     team_then = narrow_constructors(d["team_refs"], ctx)[0] if timed else d["team_refs"]
     if d.get("context") == "driver":
         return "driver", f"'{name}' is the one who drove", d["refs"]
+    if intent in TEAM_ONLY_INTENTS:
+        return "team", f"{intent} is about teams", []
     if intent in DRIVER_ONLY_INTENTS:
         plain = [x for x in raw["drivers"] if "team_refs" not in x]
         if intent == "head_to_head" and raw["constructors"] and not plain:
@@ -281,11 +290,14 @@ def narrow_constructors(refs, slots):
     return [r for r in refs if any(r in k.constructors_by_year[y] for y in years)], True
 
 
-def _team_group(c, context):
-    """Constructor refs a team name stands for in the seasons asked."""
+def _team_group(c, context, family=False):
+    """Constructor refs a team name stands for in the seasons asked. family=True (a team's whole history, constructor
+    profile) keeps every entry of the family (raced in the seasons asked): "Brabham" = Brabham + Brabham-Repco + ..."""
     k = kg()
     exact = [r for r in c["refs"] if r == c["term"].replace(" ", "_") or k.constructors[r]["name"].lower() == c["term"]]
     refs, narrowed = narrow_constructors(c["refs"], context)
+    if family:
+        return (refs or c["refs"]) if narrowed else c["refs"]
     if exact and (not narrowed or exact[0] in refs):
         refs = exact[:1]                           # "McLaren" is McLaren, not McLaren-Ford, unless the season says so
     # a team is a LIST of constructor refs: a family name covers its engine variants
@@ -319,11 +331,15 @@ def resolve(raw, carried=None, intent=None, chosen=None):
             slots["race_id"], slots["race_name"] = found[0]["id"], found[0]["name"]
     if raw["circuits"]:
         c = raw["circuits"][0]
-        if len(c["refs"]) == 1:
-            slots["circuit_id"] = k.circuits[c["refs"][0]]["id"]
+        refs = c["refs"]
+        years = _years_of(context)
+        if len(refs) > 1 and years:            # "Barcelona in 2010": only the circuits that held a race then
+            refs = [r for r in refs if any(rc["circuit"] == r and rc["year"] in years for rc in k.races)] or refs
+        if len(refs) == 1:
+            slots["circuit_id"] = k.circuits[refs[0]]["id"]
         else:
             issues.append({"type": "ambiguous", "slot": "circuit", "term": c["term"],
-                           "options": [(r, k.circuits[r]["name"]) for r in c["refs"]]})
+                           "options": [(r, k.circuits[r]["name"]) for r in refs]})
     elif "race_id" not in slots:
         # no circuit named and no single race found: a Grand Prix or a country that only ever used ONE circuit
         # gives that circuit ("the Argentine GP" -> Buenos Aires, "in Hungary" -> Hungaroring); several -> left open
@@ -384,7 +400,9 @@ def resolve(raw, carried=None, intent=None, chosen=None):
                            "options": [(r, k.drivers[r]["name"]) for r in opts], "team_name": d.get("team_name")})
     for i, c in enumerate(raw["constructors"][:2]):
         slot = "constructor" if i == 0 else "constructor2"
-        group = _team_group(c, context)
+        # a team's history: only the message's own seasons narrow the family, not ones cached from earlier questions
+        family = intent in TEAM_ONLY_INTENTS
+        group = _team_group(c, slots if family else context, family=family)
         slots[slot] = group
         if len(group) > 1:
             issues.append({"type": "assumed", "slot": slot, "term": c["term"],
@@ -416,6 +434,8 @@ def to_params(slots):
     for s in ("constructor", "constructor2"):
         if s in slots:                                                  # a list: Cypher uses  c.constructorId IN $...
             p[f"{s}_ids"] = [k.constructors[r]["id"] for r in slots[s]]
+    if "circuit" in slots and "circuit_id" not in slots:                 # a circuit picked in a clarification
+        p["circuit_id"] = k.circuits[slots["circuit"]]["id"]
     for s in ("circuit_id", "race_id", "season", "season_from", "season_to", "nationality", "grid", "pit_lane",
               "race_name", "country", "country_demonym"):
         if s in slots:

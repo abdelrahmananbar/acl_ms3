@@ -49,7 +49,7 @@ E047,How big was the field in 1953 in terms of drivers?,season_history,reworded,
 E048,Who moved to a new team for the 2017 season?,season_history,reworded,season_history,llm said 'season_history',True
 E049,Nico Hulkenberg's teams over the years,season_history,reworded,season_history,llm said 'season_history',True
 E050,Who won the 2021 championship?,season_history,near_miss,season_history,llm said 'season_history',True
-E051,Which drivers left Red Bull after 2018?,season_history,near_miss,constructor_performance,llm said 'constructor_performance',False
+E051,Which drivers left Red Bull after 2018?,season_history,near_miss,season_history,llm said 'season_history',True
 E052,How old is Oscar Piastri?,driver_profile,reworded,driver_profile,llm said 'driver_profile',True
 E053,Where does Valtteri Bottas come from?,driver_profile,near_miss,driver_profile,llm said 'driver_profile',True
 E054,What number is on Pierre Gasly's car?,driver_profile,reworded,driver_profile,llm said 'driver_profile',True
@@ -83,3 +83,9 @@ E081,Who won the Indy 500 in 2016?,out_of_scope,near_miss,out_of_scope,"guard: a
 E082,Which NBA team has the most titles?,out_of_scope,reworded,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
 E083,translate good morning into French,out_of_scope,casual,out_of_scope,"guard: no Formula 1 driver, team, circuit, race or term found",True
 E084,what's the weather in Cairo today,out_of_scope,casual,out_of_scope,"guard: asks for weather, which the knowledge graph does not contain",True
+E085,What country does the Sauber team come from?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True
+E086,first ever grand prix for the haas team?,constructor_profile,casual,constructor_profile,llm said 'constructor_profile',True
+E087,When did Ferrari last win a race?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True
+E088,Who won races for Brabham between 1960 and 1970?,constructor_profile,near_miss,constructor_profile,llm said 'constructor_profile',True
+E089,Are there any Japanese constructors in F1?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True
+E090,When did Toyota enter Formula 1?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True

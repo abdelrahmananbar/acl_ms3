@@ -59,7 +59,7 @@ C057,did the bulls have faster stops than alpine in the 2022 dutch gp?,pit_stops
 C058,how many times did hamilton pit in the 2018 spanish GP?,pit_stops,casual,pit_stops,llm said 'pit_stops',True
 C059,can you list the fastest pit stop times for the 2012 german grand prix,pit_stops,formal,pit_stops,llm said 'pit_stops',True
 C060,who had the most points in 1967,season_history,casual,season_history,llm said 'season_history',True
-C061,Which team finished the 1955 World Championship with the highest total?,season_history,formal,constructor_performance,llm said 'constructor_performance',False
+C061,Which team finished the 1955 World Championship with the highest total?,season_history,formal,season_history,llm said 'season_history',True
 C062,how many drivers were in the 2008 field,season_history,casual,season_history,llm said 'season_history',True
 C063,who moved teams between 1993 and 1994,season_history,casual,season_history,llm said 'season_history',True
 C064,"Show me all the teams Jarno Trulli drove for, list them by year",season_history,command,season_history,llm said 'season_history',True
@@ -79,7 +79,7 @@ C077,"for the 1976 season, which driver held the distinction of being the eldest
 C078,show me all the british drivers in the 23 season,driver_profile,command,driver_profile,llm said 'driver_profile',True
 C079,which mexican guys have ever raced in F1?,driver_profile,casual,driver_profile,llm said 'driver_profile',True
 C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,home_advantage,casual,driver_performance,llm said 'driver_performance',False
-C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,home_advantage,llm said 'home_advantage',True
+C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,head_to_head,llm said 'head_to_head',False
 C082,tell me which nationality has clinchd the most wins at the belgian gp,home_advantage,typo,home_advantage,llm said 'home_advantage',True
 C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",home_advantage,casual,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",False
 C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,home_advantage,llm said 'home_advantage',True
@@ -94,7 +94,7 @@ C092,Suppose a brand new driver debuts for Williams in 1991 and gets pole positi
 C093,"predict the outcome for Lewis Hamilton at the 2018 Austrian Grand Prix, assuming he qualifies on P3",podium_prediction,formal,podium_prediction,llm said 'podium_prediction',True
 C094,"if checo starts last at the mexican gp 2024, any shot at p3? feels like a long haul but who knows",podium_prediction,nickname,podium_prediction,llm said 'podium_prediction',True
 C095,What is the probability of Ayrton Senna taking the podium at the 1988 Canadian Grand Prix after a penalty drop to P8?,podium_prediction,formal,out_of_scope,"guard: asks for overtakes / race control, which the knowledge graph does not contain",False
-C096,teach me the odds of the Bulls' driver landing a top finish at the Spa 1994 if he starts from the back due to engine change,podium_prediction,command,out_of_scope,llm said 'out_of_scope',False
+C096,teach me the odds of the Bulls' driver landing a top finish at the Spa 1994 if he starts from the back due to engine change,podium_prediction,command,podium_prediction,llm said 'podium_prediction',True
 C097,"hmm wondering if kthamilton could make the rosetta at the 2014 sgapore gp from P5, any predictions?",podium_prediction,typo,podium_prediction,llm said 'podium_prediction',True
 C098,"If a rookie drives for Ferrari in 1977 and starts P2 at Monza, would they be able to challenge for a podium position?",podium_prediction,tricky,podium_prediction,llm said 'podium_prediction',True
 C099,show me the likelihood of Jim Clark getting on the podium at the 1962 French Grand Prix starting from P4,podium_prediction,command,podium_prediction,llm said 'podium_prediction',True

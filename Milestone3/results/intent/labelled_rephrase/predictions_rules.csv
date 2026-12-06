@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,qualifying_grid,qualifying words,False
+R02,Formula 1 stats please,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R03,what do you know about F1?,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R05,I have an F1 question,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R06,help me with formula one,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R07,give me some numbers on the drivers,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R08,how about the teams?,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R09,F1 data,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R12,any F1 facts?,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R13,I want to know about F1 drivers and stuff,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R15,F1 history,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True
+R16,statistics on races,rephrase,vague,(rephrase),F1 question but no rule matched: ask to rephrase,True

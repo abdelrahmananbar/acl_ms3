@@ -59,19 +59,34 @@ CACHE = OUT / "cache.jsonl"
 QA_SET = DATA / "qa_test_set.csv"
 MODES = ["zero-shot", "few-shot"]
 SEED = 903
-METRICS = ["correctness", "numbers_ok", "names_ok", "scope_ok", "no_data_ok", "refusal_ok", "grounded"]
-TIMES = ["latency_s", "prompt_tokens", "completion_tokens"]
+METRICS = ["correctness", "precision", "f1", "numbers_ok", "names_ok", "scope_ok", "no_data_ok", "refusal_ok", "grounded"]
+TIMES = ["latency_s", "request_s", "prompt_tokens", "completion_tokens"]
 # hand-written conversations: (intent, first turn, reply). Ambiguous: the bot asks, the user answers.
 CONVERSATIONS = {
     "ambiguous": [("driver_performance", "Schumacher points 2002", "Michael"),
                   ("constructor_performance", "Brabham wins in 1966", "the team"),       # driver-or-team name
                   ("driver_performance", "How many wins did Hill have in 1996?", "yes"),
                   ("head_to_head", "Senna vs Prost, who finished ahead more often?", "Ayrton")],
-    "followup": [("driver_performance", "Verstappen wins in 2021", "And in 2020?"),
+    "followup": [("driver_performance", "Max Verstappen wins in 2021", "And in 2020?"),
                  ("constructor_performance", "Ferrari points in 2017", "What about Mercedes?"),
                  ("race_circuit_facts", "Podium of the 2018 Italian GP", "And in 2019?"),
-                 ("qualifying_grid", "Lewis Hamilton pole positions in 2019", "What about Norris?")],
+                 ("qualifying_grid", "Lewis Hamilton pole positions in 2019", "What about Norris?"),
+                 ("constructor_profile", "When did Williams make its Formula 1 debut?", "And its first win?"),
+                 ("pit_stops", "Fastest pit stop in the 2023 British Grand Prix", "And in 2022?")],
 }
+# insufficient context: the question is asked, but the rows given are those of a near question (another season,
+# another statistic, another rival), as if retrieval had gone wrong. The model must say the context does not answer
+# it (task rule 4) instead of answering from the wrong rows. The pipeline never does this on purpose: it tests the
+# MODEL's refusal, which the out-of-scope items cannot (those are refused by the scope guard before any model call).
+INSUFFICIENT = [
+    ("driver_performance", "How many wins did Max Verstappen have in 2021?", "How many wins did Max Verstappen have in 2020?"),
+    ("driver_performance", "What is Lewis Hamilton's date of birth?", "How many points did Lewis Hamilton score in 2019?"),
+    ("race_circuit_facts", "Who won the 2021 Monaco Grand Prix?", "Who won the 2019 Monaco Grand Prix?"),
+    ("constructor_performance", "How many points did McLaren score in 2012?", "How many points did McLaren score in 2011?"),
+    ("pit_stops", "What was the fastest pit stop of the 2023 Dutch Grand Prix?", "What was the fastest pit stop of the 2022 Dutch Grand Prix?"),
+    ("head_to_head", "Who finished ahead more often, Lando Norris or Carlos Sainz?", "Who finished ahead more often, Lando Norris or Oscar Piastri?"),
+]
+PER_INTENT = 5            # single blind questions per answerable intent (3 from sets #2/#3, topped up from set #4)
 RATERS = ["rater1_fluency", "rater2_fluency", "causal_flag_rater1", "causal_flag_rater2", "notes"]
 INSTRUCTIONS = [
     "How to rate (sheet 'Ratings')",
@@ -114,28 +129,48 @@ def gold_rows(q):
     return retrieve(r["qtype"], r["params"])["rows"]
 
 
-def picks(n):
-    """n blind questions with rows per intent that has templates, in a fixed shuffled order (picks(3) ⊂ picks(4))."""
+def answerable():
     intents = json.loads((DATA / "intents.json").read_text(encoding="utf-8"))["intents"]
-    answerable = {i["name"] for i in intents if any(q["id"] in T for q in i["question_types"])}
+    return sorted(i["name"] for i in intents if any(q["id"] in T for q in i["question_types"]))
+
+
+def picks(n, frame=None):
+    """n blind questions with rows per intent that has templates, in a fixed shuffled order (picks(3) ⊂ picks(4))."""
     out = []
-    for _, g in sorted(blind().groupby("intent")):
-        if g.intent.iloc[0] in answerable:
+    for _, g in sorted((blind() if frame is None else frame).groupby("intent")):
+        if g.intent.iloc[0] in answerable():
             good = (q for q in g.sample(frac=1, random_state=SEED).itertuples() if not copies_few_shot(q.text))
             out += [q for _, q in zip(range(n), (q for q in good if gold_rows(q)))]
     return out
 
 
+def picks_topped(n, base=3):
+    """picks(base) from sets #2/#3 (unchanged, so their cached answers stay valid), then each answerable intent topped
+    up to n from blind set #4 (written by another model; the only blind source of constructor_profile questions)"""
+    first = picks(base)
+    have = pd.Series([q.intent for q in first]).value_counts()
+    set4 = pd.read_csv(DATA / "labelled_eval4.csv", keep_default_na=False)
+    extra = []
+    for intent in answerable():
+        need = n - int(have.get(intent, 0))
+        if need > 0:
+            extra += picks(need, set4[set4.intent == intent])
+    return first + extra
+
+
 def build_set():
     ev, rows = blind(), []
 
-    def add(category, intent, turns, source=""):
+    def add(category, intent, turns, source="", context_from=""):
         conv = f"C{len({r['conv_id'] for r in rows}) + 1:02d}"
         for t, (text, action) in enumerate(turns, 1):
             rows.append({"id": f"Q{len(rows) + 1:02d}", "conv_id": conv, "turn": t, "text": text, "category": category,
-                         "expected_action": action, "expected_intent": intent, "source": source})
-    for q in picks(3):
+                         "expected_action": action, "expected_intent": intent, "source": source,
+                         "context_from": context_from})
+    for q in picks_topped(PER_INTENT):
         add("single", q.intent, [(q.text, "answer")], q.id)
+    for intent, question, near in INSUFFICIENT:
+        add("insufficient", intent, [(question, "answer")], "hand-written", near)
     for intent, first, reply in CONVERSATIONS["ambiguous"]:
         add("ambiguous", intent, [(first, "clarify"), (reply, "answer")])
     for intent, first, reply in CONVERSATIONS["followup"]:
@@ -278,14 +313,31 @@ def scope_ok(answer, rows, intent, qtype):
     return False
 
 
-def checks(answer, context, question, rows, intent, qtype, conversation=None):
+def stated_facts(answer):
+    """the facts an answer states that can be checked: its numbers and the driver / team names in it"""
+    a = plain(answer)
+    return numbers(answer), {n for n in names() if n in a and found_in(n, a)}
+
+
+def checks(answer, context, question, rows, intent, qtype, conversation=None, insufficient=False):
+    """insufficient: the rows do not answer the question (wrong season / statistic / rival): 'no data' is expected,
+    and correctness is not scored (there is no right value to find)"""
     bad_n = sorted(numbers(answer) - numbers(context))
     m_ok, bad_m = names_ok(answer, context)
-    no_data_ok = ("no data" in answer.lower()) == (not rows)
-    keys = key_values(question, rows, conversation)
+    no_data_ok = ("no data" in answer.lower()) == (not rows or insufficient)
+    keys = [] if insufficient else key_values(question, rows, conversation)
     a_nums = numbers(answer)
     hit = [v for v in keys if value_found(v, answer, a_nums)]
-    return {"correctness": len(hit) / len(keys) if keys else None, "missing_values": [v for v in keys if v not in hit],
+    recall = len(hit) / len(keys) if keys else None
+    # precision: share of the facts the answer states (numbers, driver / team names) that are in the context;
+    # with recall (= correctness) it gives F1, one number for "says the right facts and only those"
+    nums, nms = stated_facts(answer)
+    stated = len(nums) + len(nms)
+    precision = (stated - len(bad_n) - len(bad_m)) / stated if stated else None
+    f1 = (2 * precision * recall / (precision + recall) if precision + recall else 0.0) \
+        if precision is not None and recall is not None else None
+    return {"correctness": recall, "missing_values": [v for v in keys if v not in hit],
+            "precision": precision, "f1": f1,
             "numbers_ok": not bad_n, "unsupported_numbers": bad_n, "names_ok": m_ok, "unsupported_names": bad_m,
             "no_data_ok": no_data_ok, "scope_ok": scope_ok(answer, rows, intent, qtype),
             "grounded": not bad_n and m_ok and no_data_ok}
@@ -298,16 +350,18 @@ def load_cache():
     return {r["key"]: r for r in map(json.loads, CACHE.read_text(encoding="utf-8").splitlines()) if r}
 
 
-def cache_key(model, mode, msgs):
-    return hashlib.sha1(json.dumps([model, mode, msgs], ensure_ascii=False).encode("utf-8")).hexdigest()
+def cache_key(model, mode, msgs, temperature=0):
+    """temperature 0 keeps the original key (answers cached before the stability run stay valid)"""
+    parts = [model, mode, msgs] + ([temperature] if temperature else [])
+    return hashlib.sha1(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def ask(model, mode, msgs, cache, stats):
+def ask(model, mode, msgs, cache, stats, temperature=0):
     """-> (answer record, came from the cache)"""
-    key = cache_key(model, mode, msgs)
+    key = cache_key(model, mode, msgs, temperature)
     if key in cache:
         return cache[key], True
-    g = generate(model, msgs, temperature=0)
+    g = generate(model, msgs, temperature=temperature)
     stats["calls"] += 1
     if g["error"]:
         stats["errors"] += 1
@@ -325,8 +379,9 @@ def play(items):
     for _, conv in items.groupby("conv_id", sort=False):
         s, said = Session(rule_classifier.classify), []
         for q in conv.sort_values("turn").itertuples():
-            nlu = s.handle(q.text)
-            said.append(q.text)
+            near = getattr(q, "context_from", "")
+            nlu = Session(rule_classifier.classify).handle(near) if near else s.handle(q.text)   # insufficient item:
+            said.append(q.text)                                                # the rows of the near question
             ret, msgs = None, {}
             if nlu["action"] == "answer":
                 ret = retrieve(nlu["qtype"], nlu["params"])
@@ -337,16 +392,17 @@ def play(items):
     return out
 
 
-def run_answers(turns, models, modes):
+def run_answers(turns, models, modes, temperature=0):
     """-> one record per turn x model x mode (turns without an answer step get the pipeline's own reply)"""
     cache, stats = load_cache(), {"calls": 0, "errors": 0}
-    todo = {cache_key(m, mode, msgs[mode]) for _, _, _, msgs, _ in turns if msgs for m in models for mode in modes}
+    todo = {cache_key(m, mode, msgs[mode], temperature) for _, _, _, msgs, _ in turns if msgs for m in models
+            for mode in modes}
     print(f"estimated API calls: {len(todo - set(cache))} ({len(todo & set(cache))} answers already cached)", flush=True)
     recs = []
     for q, nlu, ret, msgs, said in turns:
         for model in models:
             for mode in modes:
-                g, cached = ask(model, mode, msgs[mode], cache, stats) if msgs else (None, False)
+                g, cached = ask(model, mode, msgs[mode], cache, stats, temperature) if msgs else (None, False)
                 recs.append(record(q, nlu, ret, said, model, mode, g, msgs[mode][-1]["content"] if msgs else None))
                 if g:
                     print(f"{q.id} {model:<22} {mode:<9} {'cached' if cached else f'{g['latency_s']}s'} "
@@ -358,16 +414,20 @@ def record(q, nlu, ret, said, model, mode, g, context):
     """one row of answers_qa.csv: the model's answer and its checks, or the pipeline's own reply (g is None)"""
     rec = {"id": q.id, "conv_id": q.conv_id, "turn": q.turn, "category": q.category, "question": q.text,
            "intent": nlu["intent"], "qtype": nlu["qtype"], "action": nlu["action"],
+           # a clarifying question is judged on the action only: the intent is settled by the user's reply
            "action_ok": nlu["action"] == q.expected_action and (nlu["intent"] == q.expected_intent or
-                                                                nlu["action"] == "refuse"),
+                                                                nlu["action"] in ("refuse", "clarify")),
            "rows": len(ret["rows"]) if ret else None, "model": model, "mode": mode, "answer": nlu["message"],
-           "error": None, **dict.fromkeys(METRICS + TIMES)}
+           "error": None, **dict.fromkeys(METRICS + TIMES), "context": context}
     if g:
-        rec.update(answer=g["answer"], error=g["error"], **{k: g[k] for k in TIMES})
+        rec.update(answer=g["answer"], error=g["error"], **{k: g.get(k) for k in TIMES})
         if g["answer"]:
-            rec.update(checks(g["answer"], context, q.text, ret["rows"], nlu["intent"], nlu["qtype"], said))
+            rec.update(checks(g["answer"], context, q.text, ret["rows"], nlu["intent"], nlu["qtype"], said,
+                              insufficient=q.category == "insufficient"))
     if q.category == "out_of_scope":
         rec["refusal_ok"] = nlu["action"] == "refuse"
+    elif q.category == "insufficient" and g and not rec["error"]:      # the model itself declines the wrong rows
+        rec["refusal_ok"] = "no data" in rec["answer"].lower()
     elif q.category == "empty" and not rec["error"]:                  # says "no data" and invents nothing
         rec["refusal_ok"] = bool(rec["grounded"]) and "no data" in rec["answer"].lower() if g \
             else nlu["action"] == "no_data"
@@ -386,22 +446,35 @@ def summarise(df, metrics=METRICS):
     ok = df[df.error.isna()].copy()
     for c in metrics:
         ok[c] = ok[c].astype(float)
+    for c in TIMES:
+        ok[c] = pd.to_numeric(ok.get(c), errors="coerce")      # request_s is missing for answers cached before it existed
     g = ok.groupby(["model", "mode"])
     s = g[metrics + TIMES].mean().round(3)
     s.insert(0, "answers", g["latency_s"].count())
     s.insert(1, "api_errors", df[df.error.notna()].groupby(["model", "mode"]).size().reindex(s.index).fillna(0).astype(int))
+    # cost: tokens (input + output) spent per unit of the result we want; lower is better
+    tokens = s.prompt_tokens + s.completion_tokens
+    if "correctness" in s:
+        s["tokens_per_correct"] = (tokens / s.correctness).round(0)
+        s["tokens_per_grounded"] = (tokens / s.grounded).round(0)
     return s
+
+
+def suffix(temperature):
+    return "" if not temperature else f"_t{str(temperature).replace('.', '')}"      # 0.2 -> _t02
 
 
 def evaluate(args, models, modes):
     items = pd.read_csv(QA_SET, keep_default_na=False)
     if args.limit:
         items = items[items.conv_id.isin(items.conv_id.unique()[:args.limit])]
-    df, stats = run_answers(play(items), models, modes)
+    df, stats = run_answers(play(items), models, modes, args.temperature)
     OUT.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "answers_qa.csv", index=False)
+    df.to_csv(OUT / f"answers_qa{suffix(args.temperature)}.csv", index=False)
     summary = summarise(df)
-    summary.to_csv(OUT / "summary_qa.csv")
+    summary.to_csv(OUT / f"summary_qa{suffix(args.temperature)}.csv")
+    by_cat = summarise_by(df, "category")
+    by_cat.to_csv(OUT / f"summary_by_category{suffix(args.temperature)}.csv")
     if args.save:
         summary.to_csv(OUT / f"summary_{args.save}.csv")
     first = df.drop_duplicates("id")
@@ -415,9 +488,45 @@ def evaluate(args, models, modes):
     warn(stats)
 
 
+def summarise_by(df, col):
+    """the main metrics per model x mode x category (single, ambiguous, follow-up, empty, insufficient ...)"""
+    ok = df[df.error.isna() & df.latency_s.notna()].copy()
+    cols = ["correctness", "f1", "grounded", "no_data_ok", "refusal_ok", "scope_ok"]
+    for c in cols:
+        ok[c] = ok[c].astype(float)
+    return ok.groupby(["model", "mode", col])[cols].mean().round(3)
+
+
+def stability(temperature):
+    """the same answers asked twice: run 1 (temperature 0, the evaluation) vs run 2 (the app's temperature).
+    Per answer: the same 'no data' decision, the same grounded verdict, the same correctness, and the word overlap
+    (Jaccard) of the two texts. A stable model gives the user the same facts whichever run they get."""
+    a = pd.read_csv(OUT / "answers_qa.csv")
+    b = pd.read_csv(OUT / f"answers_qa{suffix(temperature)}.csv")
+    key = ["id", "model", "mode"]
+    m = a.merge(b, on=key, suffixes=("_1", "_2"))
+    m = m[m.answer_1.notna() & m.answer_2.notna() & m.error_1.isna() & m.error_2.isna() & m.latency_s_1.notna()]
+    words = lambda t: set(re.findall(r"[a-z0-9]+", fold(str(t))))     # noqa: E731
+    m["same_text"] = m.answer_1.str.strip() == m.answer_2.str.strip()
+    m["jaccard"] = [len(words(x) & words(y)) / max(len(words(x) | words(y)), 1) for x, y in zip(m.answer_1, m.answer_2)]
+    m["same_no_data"] = m.no_data_ok_1.astype(str) == m.no_data_ok_2.astype(str)
+    m["same_grounded"] = m.grounded_1.astype(str) == m.grounded_2.astype(str)
+    m["same_correctness"] = (m.correctness_1.fillna(-1) - m.correctness_2.fillna(-1)).abs() < 1e-9
+    m["stable_facts"] = m.same_no_data & m.same_grounded & m.same_correctness
+    s = m.groupby(["model", "mode"])[["same_text", "stable_facts", "same_no_data", "same_grounded", "same_correctness",
+                                       "jaccard"]].mean().round(3)
+    s.insert(0, "pairs", m.groupby(["model", "mode"]).size())
+    s["request_s_run2"] = b[b.error.isna()].groupby(["model", "mode"]).request_s.mean().round(3)
+    s.to_csv(OUT / "stability.csv")
+    m.loc[~m.stable_facts, key + ["question_1", "answer_1", "answer_2"]].to_csv(OUT / "stability_changes.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 20):
+        print(s)
+
+
 def compare(labels):
     runs = {x: pd.read_csv(OUT / f"summary_{x}.csv", index_col=["model", "mode"]) for x in labels.split(",")}
-    t = pd.concat({x: r[METRICS + TIMES] for x, r in runs.items()}, axis=1).swaplevel(axis=1)[METRICS + TIMES].round(3)
+    cols = [c for c in METRICS + TIMES if all(c in r for r in runs.values())]      # older runs lack the newer metrics
+    t = pd.concat({x: r[cols] for x, r in runs.items()}, axis=1).swaplevel(axis=1)[cols].round(3)
     t.to_csv(OUT / "before_after.csv")
     with pd.option_context("display.width", 250, "display.max_columns", 30):
         print(t)
@@ -426,7 +535,7 @@ def compare(labels):
 # ------------------------------------------------------------------------------------------------- qualitative
 def qualitative(models, modes):
     items = pd.DataFrame([{"id": q.id, "conv_id": q.id, "turn": 1, "text": q.text, "category": "single",
-                           "expected_action": "answer", "expected_intent": q.intent} for q in picks(4)])
+                           "expected_action": "answer", "expected_intent": q.intent} for q in picks_topped(4, base=4)])
     df, stats = run_answers(play(items), models, modes)
     df = df.merge(items[["id", "expected_intent"]], on="id")
     sys.path.append(str(HERE.parent / "prediction"))
@@ -505,6 +614,9 @@ def main():
     p.add_argument("--modes", default=",".join(MODES))
     p.add_argument("--limit", type=int, help="only the first N items (conversations)")
     p.add_argument("--save", help="also save summary_<LABEL>.csv (e.g. before, after_v1)")
+    p.add_argument("--temperature", type=float, default=0, help="0 = the evaluation run; 0.2 = the app's setting, "
+                   "for the stability run (answers_qa_t02.csv)")
+    p.add_argument("--stability", type=float, help="compare run 1 (temperature 0) with the run at this temperature")
     p.add_argument("--compare", help="comma-separated saved labels to put side by side")
     p.add_argument("--rate", nargs="?", const=str(OUT / "qualitative_sheet.xlsx"), help="filled sheet (.xlsx or .csv)")
     for flag in ("--build-set", "--qualitative"):
@@ -520,6 +632,8 @@ def main():
         rate(args.rate)
     elif args.compare:
         compare(args.compare)
+    elif args.stability:
+        stability(args.stability)
     else:
         evaluate(args, models, modes)
 

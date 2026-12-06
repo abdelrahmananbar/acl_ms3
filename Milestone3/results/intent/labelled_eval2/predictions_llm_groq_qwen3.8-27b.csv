@@ -57,7 +57,7 @@ B055,"checo's pit stop count on average in 2020, how many stops did he usually m
 B056,Give the ranking of teams by their fastest pit stop in the 2019 season.,pit_stops,formal,pit_stops,llm said 'pit_stops',True
 B057,anyone know who did the most pit stops at the 1976 Japanese GP?,pit_stops,no_data,pit_stops,llm said 'pit_stops',True
 B058,list the average pit‑stop duration for Ferrari across the 2024 season,pit_stops,command,pit_stops,llm said 'pit_stops',True
-B059,tell me the fastest pitstop at the 2005 Spa race?,pit_stops,no_data,out_of_scope,llm said 'out_of_scope',False
+B059,tell me the fastest pitstop at the 2005 Spa race?,pit_stops,no_data,pit_stops,llm said 'pit_stops',True
 B060,"the Bulls pit stop stats for each driver in the 1999 season, give me the numbers.",pit_stops,no_data,out_of_scope,llm said 'out_of_scope',False
 B061,who topped the points ladder in 2004?,season_history,casual,season_history,llm said 'season_history',True
 B062,Which constructor accumulated the highest championship points during the 1976 season?,season_history,formal,season_history,llm said 'season_history',True

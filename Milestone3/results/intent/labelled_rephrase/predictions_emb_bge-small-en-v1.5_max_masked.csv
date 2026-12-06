@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),low confidence: podium_prediction=0.664 vs qualifying_grid=0.618,True
+R02,Formula 1 stats please,rephrase,vague,(rephrase),low confidence: driver_performance=0.777 vs podium_prediction=0.772,True
+R03,what do you know about F1?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.684 vs driver_profile=0.652,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.731 vs constructor_profile=0.667,True
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: driver_profile=0.777 vs podium_prediction=0.773,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: podium_prediction=0.749 vs head_to_head=0.733,True
+R07,give me some numbers on the drivers,rephrase,vague,driver_profile,driver_profile=0.827 vs driver_performance=0.781,False
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.721 vs season_history=0.714,True
+R09,F1 data,rephrase,vague,(rephrase),low confidence: driver_profile=0.734 vs podium_prediction=0.724,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: home_advantage=0.694 vs podium_prediction=0.692,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),low confidence: constructor_profile=0.757 vs head_to_head=0.744,True
+R12,any F1 facts?,rephrase,vague,(rephrase),low confidence: driver_profile=0.725 vs constructor_profile=0.709,True
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.809 vs season_history=0.768,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.747 vs constructor_profile=0.734,True
+R15,F1 history,rephrase,vague,(rephrase),low confidence: constructor_profile=0.758 vs driver_profile=0.719,True
+R16,statistics on races,rephrase,vague,(rephrase),low confidence: pit_stops=0.735 vs race_circuit_facts=0.726,True

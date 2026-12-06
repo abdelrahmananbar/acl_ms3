@@ -34,6 +34,10 @@ def find_keys():
     load_env()
     numbered = sorted((k for k in os.environ if k.startswith("GROQ_API_KEY_")), key=lambda k: int(k.rsplit("_", 1)[1])
                       if k.rsplit("_", 1)[1].isdigit() else 99)
+    only = os.environ.get("GROQ_KEYS")                          # e.g. GROQ_KEYS=11,12,13: use only these numbered keys
+    if only:
+        wanted = {n.strip() for n in only.split(",")}
+        return [os.environ[k] for k in numbered if k.rsplit("_", 1)[1] in wanted and os.environ[k]]
     keys = [os.environ[k] for k in numbered] + ([os.environ["GROQ_API_KEY"]] if os.environ.get("GROQ_API_KEY") else [])
     return list(dict.fromkeys(k for k in keys if k))          # drop empties and duplicates, keep order
 
@@ -89,7 +93,9 @@ class GroqPool:
                             "key": f"key#{i + 1}", "latency_s": round(time.perf_counter() - t0, 3)}
                 if r.status_code == 429:
                     wait = float(r.headers.get("retry-after", 5) or 5)
-                    self._rest_until[i] = time.time() + wait
+                    # rest at most MAX_WAIT: a long retry-after (per-day limits) would otherwise keep the key out of use
+                    # for hours after it has recovered; a key still limited just answers 429 again and rests again
+                    self._rest_until[i] = time.time() + min(wait, MAX_WAIT)
                     last = f"key#{i + 1}: rate limited ({wait:.0f}s)"
                 elif r.status_code in (401, 403):
                     self._dead.add(i)

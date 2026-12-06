@@ -7,8 +7,8 @@ For every gold entity of a question the outcome is one of:
   missed   - nothing extracted for that slot
 Extra values the gold does not list are counted separately (precision).
 
-Set #1 gold uses exact IDs (driverRef / constructorRef / circuitRef / Grand Prix name) -> strict comparison.
-Sets #2 / #3 gold is the generator's free-text names, not reviewed -> lenient name matching; read as approximate.
+Set #1 and the constructor-profile set use exact IDs (driverRef / constructorRef / circuitRef / Grand Prix name) -> strict comparison.
+Sets #2 / #3 / #4 gold is the generator's free-text names, not reviewed -> lenient name matching; read as approximate.
 
   python eval_entities.py      -> per-slot table per set + results/entities/<set>.csv
 """
@@ -165,7 +165,8 @@ def evaluate(file, strict):
 
 
 if __name__ == "__main__":
-    for f, strict in (("labelled_eval.csv", True), ("labelled_eval2.csv", False), ("labelled_eval3.csv", False)):
+    for f, strict in (("labelled_eval.csv", True), ("labelled_constructor_profile.csv", True), ("labelled_eval2.csv", False),
+                      ("labelled_eval3.csv", False), ("labelled_eval4.csv", False)):
         table, total, q_ok, n, extra = evaluate(f, strict)
         print(f"\n=== {f}  ({'strict IDs' if strict else 'lenient names, generator gold'})")
         print(table.to_string())

@@ -98,6 +98,11 @@ QTYPE_HINTS = {k: re.compile(v) for k, v in {
     "ha_most_home_wins": r"\b(most home|rank\w*|holds? the record|own crowd|who has)\b",
     "ha_last_home_win": r"\b(last|most recent|when)\b",
     "ha_nationality_home_record": r"\b(home (podiums?|wins?|record)|at home|(podium|win)s? record)\b",
+    "cf_bio": r"\b(where|from|based|nationality|country|since when|how long|active|seasons|history|founded)\b",
+    "cf_debut": r"^(?!.*\b(win|wins|won|winning|victor\w*)\b).*\b(debut\w*|first( ever)? (race|grand prix|gp|entry|season|appearance)|enter\w*|join\w*)\b",
+    "cf_first_win": r"\b(first|maiden|latest|last|most recent) (race |grand prix )?(win|victory)|\bwin\w* (its|their|a) first|\blast won|\blast win\b|\bever (won|win)\b",
+    "cf_winning_drivers": r"\b(drivers?|who) (have |has |that |who )?(won|win\w*)(?! (its|their) first)|\bwinning drivers|winners\b",
+    "cf_by_nationality": r"\b(teams|constructors|outfits|manufacturers)\b",
     "pp_hypothetical": r"\b(rookie|debutant|new driver|first-time)\b",
 }.items()}
 
@@ -144,16 +149,23 @@ def pick_qtype(intent, slots, t, prefer=None, cached=None):
     catalogue order. `cached` = slots the session can still supply (cache, names being asked): they count as present
     for the required ones, never against a type."""
     best, best_score = None, -1e9
-    present = [g for g, keys in PRESENT_GROUPS.items() if any(k in slots for k in keys)]
+    # grid / pit lane are prediction inputs ("pole position" also sets grid 1): they never count against another intent
+    present = [g for g, keys in PRESENT_GROUPS.items() if any(k in slots for k in keys)
+               and (intent == "podium_prediction" or g not in ("grid", "pit_lane"))]
     have = {**(cached or {}), **slots}
     for q in INTENTS[intent]["question_types"]:
         usable = set(q["required"]) | set(q["optional"])
         usable |= {"season"} if usable & {"season_from", "season_to"} else set()
         usable |= {"circuit", "season"} if "race" in usable else set()        # circuit + season = a race
         missing = [r for r in needs(q["id"]) if not _has(have, r)]
+        # a required slot only the cache supplies (not the message, not a name being asked = True) costs 1: on a tie
+        # a new question goes to the type its own words fill ("pole turn into a win at Barcelona" after a 2010
+        # question = pole conversion, not the 2010 pole)
+        own = {**slots, **{k: v for k, v in (cached or {}).items() if v is True}}
+        from_cache = [r for r in needs(q["id"]) if _has(have, r) and not _has(own, r)]
         score = (5 if QTYPE_HINTS.get(q["id"]) and QTYPE_HINTS[q["id"]].search(t) else 0) \
             + (2 if not missing else -2 * len(missing)) - 5 * sum(1 for g in present if g not in usable) \
-            + (6 if q["id"] == prefer else 0)          # a follow-up keeps the cached question type if it still fits
+            - len(from_cache) + (6 if q["id"] == prefer else 0)   # a follow-up keeps its cached type if it still fits
         if score > best_score:
             best, best_score = q, score
     return best
@@ -182,6 +194,7 @@ class Session:
         self.query_slots = {}        # slots of the last answered question (what follow-ups modify)
         self.entities = {}           # last identified value of every slot type (the visible entity cache)
         self.pending = None          # an open clarifying question
+        self._after_clarify = False  # this message did not answer the open clarifying question
         self.shared_choices = {}     # driver-or-team name -> ("team" | "driver", driver ref, topic) the user picked
         self.turns = 0
         if not english_rank() and not Session.warned:
@@ -193,6 +206,7 @@ class Session:
     # ------------------------------------------------------------------ public
     def handle(self, message):
         self.turns += 1
+        self._after_clarify = False
         return self._handle(message)
 
     def _handle(self, message):
@@ -202,6 +216,7 @@ class Session:
             if out is not None:
                 return out
             self.pending = None                         # not an answer: treat it as a new message
+            self._after_clarify = True                  # ... but a vague one ("no I mean ...") is asked to rephrase
         elif set(re.findall(r"[a-z0-9]+", t)) <= REPLY_WORDS | set(ORDINAL_PICK) | FILLER and \
                 set(re.findall(r"[a-z0-9]+", t)) & (REPLY_WORDS | set(ORDINAL_PICK)) - {"the"}:
             return self._result("rephrase", message="Could you rephrase the whole question?",
@@ -290,6 +305,15 @@ class Session:
         qt = next((q for q in INTENTS[intent]["question_types"] if q["id"] == keep), None) or \
             pick_qtype(intent, slots, t, cached=_asked(issues),
                        prefer=self.qtype if followup and intent == self.intent else alike if hint(alike) & hint(keep) else None)
+        # a vague message (a non-answer to a clarifying question, or 4 words or fewer) that names no entity and no words
+        # of the chosen question type ("no I mean the whole grid") gives nothing to choose a question type from: ask to
+        # rephrase instead of answering a type that needs no entity (pole conversion, all-time ranking ...)
+        vague = self._after_clarify or len(re.findall(r"[a-z0-9]+", t)) <= 4
+        if vague and not followup and keep is None and not slots and not issues and not QTYPES[qt["id"]]["required"] \
+                and not (QTYPE_HINTS.get(qt["id"]) and QTYPE_HINTS[qt["id"]].search(t)):
+            return self._result("rephrase", message=REPHRASE,
+                                trace=trace + [f"{qt['id']} chosen only because it needs no entity, and the message "
+                                               f"names none and has none of its words: ask to rephrase", "cache kept"])
         blocking = [i for i in issues if i["type"] in ("team_or_driver", "ambiguous", "confirm")]
         notes = [i["note"] for i in issues if i["type"] == "assumed"]
         kept = [i for i in issues if i["type"] == "assumed"]           # still said after the clarification
@@ -344,8 +368,11 @@ class Session:
         self.intent, self.qtype, self.query_slots = intent, qt["id"], slots
         self.entities.update({k: v for k, v in slots.items() if k in LABELLED})
         action = "predict" if intent == "podium_prediction" else "answer"
-        return self._result(action, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
-                            trace=trace + [f"question type {qt['id']}"], followup=followup)
+        res = self._result(action, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
+                           trace=trace + [f"question type {qt['id']}"], followup=followup)
+        if qt["id"] == "cp_all_time":                # an all-time ranking is sorted by the statistic the question names
+            res["params"]["rank_by"] = rank_by(t)
+        return res
 
     def _answer_pending(self, message, t):
         p = self.pending
@@ -536,6 +563,21 @@ LABELLED = ["driver", "driver2", "constructor", "constructor2", "circuit_id", "r
             "season_from", "season_to", "nationality", "country", "country_demonym", "grid", "pit_lane"]
 
 
+def rank_by(text):
+    """the statistic an all-time team ranking is sorted by: podiums, points or race entries when the question names
+    them, otherwise wins ("the most successful team", "most wins ever"). "won the most races" ranks by wins: a winning
+    word decides before "races" does."""
+    if re.search(r"\bpodiums?\b", text, re.I):
+        return "podiums"
+    if re.search(r"\bpoints?\b", text, re.I):
+        return "points"
+    if re.search(r"\b(won|wins?|winning|victor(y|ies)|successful)\b", text, re.I):
+        return "wins"
+    if re.search(r"\b(races|entries|starts|appearances|grands? prix (entered|contested)|entered|raced)\b", text, re.I):
+        return "races"
+    return "wins"
+
+
 def _mentions_anything(raw):
     return any(raw[k] for k in ("drivers", "constructors", "circuits", "races", "nationalities", "countries")) or \
         any(k in raw for k in ("season", "season_from", "grid", "pit_lane"))
@@ -653,7 +695,8 @@ def _ask_options(issue):
     listed = ", ".join(names[:-1]) + f" or {names[-1]}" if len(names) > 1 else names[0]
     if issue.get("team_name"):                                     # "the Merc driver" in 2018
         return f"Which {issue['team_name']} driver: {listed}?"
-    return f"'{issue['term'].title()}' matches several drivers{note}: {listed}. Which one do you mean?"
+    kind = {"circuit": "circuits", "constructor": "teams", "constructor2": "teams"}.get(issue.get("slot"), "drivers")
+    return f"'{issue['term'].title()}' matches several {kind}{note}: {listed}. Which one do you mean?"
 
 
 def _pick_option(t, options, confirm):
@@ -690,5 +733,12 @@ def deployed_classifier(llm=True):
         if intent is None and detail.startswith("API connection error"):
             i2, d2 = rule_classifier.classify(text)
             return i2, f"LLM unavailable, rules fallback: {d2}"
+        if intent == "out_of_scope" and not str(detail).startswith("guard"):
+            # the scope guard let the message through (it is about F1), but the model refused it: this is what qwen
+            # does with vague F1 messages ("Formula 1 stats please"), which need a rephrase, not a refusal. The rules
+            # give a second opinion; anything but out of scope from them (an intent or a rephrase) is used.
+            i2, d2 = rule_classifier.classify(text)
+            if i2 != "out_of_scope":
+                return i2, f"LLM said out of scope past the guard; rules: {d2}"
         return intent, detail
     return classify

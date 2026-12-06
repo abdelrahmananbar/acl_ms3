@@ -1,7 +1,8 @@
 """Rule-based intent classifier: keyword / pattern matching (with paraphrase patterns) in a fixed priority order.
 
 Order matters and encodes the routing decisions of the intent design:
-  scope guard -> prediction (future / hypothetical) -> pit stops -> home advantage -> driver profile
+  scope guard -> prediction (future / hypothetical) -> pit stops
+  -> home advantage -> constructor profile -> driver profile
   -> season history (team changes) -> head-to-head (two drivers / two teams / comparison words) -> qualifying & grid
   -> whole season -> one driver -> one team -> race & circuit facts -> otherwise ask to rephrase
 
@@ -31,7 +32,13 @@ RX = {k: re.compile(v) for k, v in {
             r"|\b(won|wins?|winning|victor\w*|successful|podiums?)\b.{0,30}\bnationalit\w*",
     "profile": r"\b(born|birth\w*|dob|age|aged|how old|how young|youngest|oldest|nationality|nat|come from|comes from|"
                r"car number|race number|car #|permanent (race |car )?number|what number|which number|number does|driver code|"
-               r"code|three-letter|abbreviation|drivers from (?!which)|(\w+ )?drivers have raced)\b",
+               r"code|three-letter|abbreviation|debut\w*|drivers from (?!which)|(\w+ )?drivers have raced)\b",
+    # who a team IS: origin, debut, first / latest win, its race winners (the team is the subject)
+    "team_profile": r"\b(founded|debut\w*|first( ever)? (race|grand prix|gp|entry|season|appearance|win|victory)|how many seasons|since when|how long (has|have|had|did)|ever (won|win|wins|been victorious)(?! (in|at) )|(most recent|latest|last|maiden) (race |grand prix )?(win|victory)|win\w* (its|their) first|(enter|join)\w* (f1|formula)|"
+                    r"latest (win|victory)|last (win|victory)|maiden (win|victory)|history|nationality|country of origin|"
+                    r"(where|which country) (is|are|was) [\w ]{1,30} (from|based)|based|come from|comes from|"
+                    r"(drivers?|who) (have |has |that |who )?(won|win\w*) (a |any )?(races? |grands? prix |gps? )?(for|with)|winning drivers|"
+                    r"winners for|race winners)\b",
     "season_changes": r"\b(chang\w* teams?|switch\w*|moved (to|from)|moving teams|jump\w* from|new team|left \w+( \w+)? after|"
                       r"driver moves|roster|line-?up changes|teams? (has|have|did|that) [\w' ]{1,30} (driven|drove|raced|driving)|"
                       r"every team|all teams|career path|teams over the years|which teams)\b",
@@ -66,6 +73,17 @@ def entities(t):
     return drv, con, mention_types(t)
 
 
+def team_ranking(t):
+    """a ranking of teams over more than one season: "which team has the most points in F1 history", "most podiums
+    since 2010", "all-time constructor ranking by points". A single season ("most points in 2005") is not one: that is
+    the season leader (season_history)."""
+    return bool(re.search(r"\b(teams?|constructors?|outfits?|manufacturers?)\b", t)
+                and re.search(r"\b(most|rank\w*|top|standings|leaders?)\b", t)
+                and re.search(r"\b(wins?|won|victor\w*|podiums?|points|races|entries|starts)\b", t)
+                and re.search(r"\b(ever|all[- ]time|of all time|in (f1 |formula (1|one) )?history|since \d{4}|"
+                              r"between \d{4} and \d{4}|from \d{4} (to|until|till) \d{4})\b", t))
+
+
 def classify(text):
     """Returns (intent or None, rule). None means: ask the user to rephrase."""
     oos, why = scope_guard.check(text)
@@ -79,6 +97,14 @@ def classify(text):
         return "podium_prediction", "prediction words"
     if has("pit"):
         return "pit_stops", "pit-stop words"
+    team_only = con and not (drv - con)                   # a team named; any driver reading is the same name
+    if m.get("nationality") and re.search(r"\b(teams?|constructors?|outfits?|manufacturers?)\b", t) \
+            and not re.search(r"\bdrivers?\b", t) and not (m.get("race") or m.get("circuit")):
+        return "constructor_profile", "nationality + teams, no venue"
+    # a team named, or a follow-up about the cached team ("and its first win?")
+    team_ref = team_only or (not drv and re.search(r"\b(it|its|the team|that team)\b", t))
+    if team_ref and has("team_profile") and not (m.get("race") or m.get("circuit")):
+        return "constructor_profile", "a team + team-profile words"
     if has("home"):
         return "home_advantage", "home words"
     if m.get("nationality") and (m.get("race") or m.get("circuit")) and re.search(r"\b(won|win\w*|winner|podium\w*)\b", t):
@@ -87,6 +113,8 @@ def classify(text):
         return "driver_profile", "nationality + drivers, no venue"
     if has("profile"):
         return "driver_profile", "profile words"
+    if not drv and not con and team_ranking(t):          # before team changes: "which teams have the most podiums since"
+        return "constructor_performance", "team ranking over time (ever / all-time / since / between)"
     if has("season_changes"):
         return "season_history", "team-change words"
     if len(drv) >= 2 or len(con) >= 2:

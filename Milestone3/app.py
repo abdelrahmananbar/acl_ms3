@@ -12,7 +12,7 @@ from pyvis.network import Network
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / d) for d in ("intent", "graph", "llm", "prediction")]
-from answer import MODELS, answer  # noqa: E402
+from answer import MODELS, answer, log_turn  # noqa: E402
 from db import run  # noqa: E402
 from explain import context, explain_row, predict_and_explain  # noqa: E402
 from features import FEATURES, META, RANGES, features_for, validate  # noqa: E402
@@ -60,13 +60,13 @@ def ask(q, models, few):
     if r["action"] == "answer":
         ret = retrieve(r["qtype"], r["params"])
         # both models failed before: no API call (budget 0, rows shown) until the user changes Model A / B
+        # a failed call keeps answer()'s wording taken from the retrieved rows (brief 5.2), in its own column
         recs = [answer(q, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET) for m in models]
-        ok = [x for x in recs if not x["error"]]
-        recs = [x if not x["error"] or not ok else {**ok[0], "model": x["model"], "error": x["error"], "by": ok[0]["model"]}
-                for x in recs]                                  # a failed model: the other one answers for it
-        ss.stopped = None if ok else models
+        ss.stopped = None if any(not x["error"] for x in recs) else models
         t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"]) if graphical(ret["rows"]) else None}
-    elif r["action"] == "predict":
+    else:
+        log_turn(q, r)                               # clarify / refuse / rephrase / no data / predict
+    if r["action"] == "predict":
         p = r["params"]
         ss.pred = {"case": {"driver": p.get("driver_id"), "race": p.get("race_id"), "grid": p.get("grid"),
                             "pit_lane": p.get("pit_lane"), "team": (p.get("constructor_ids") or [None])[0],
@@ -129,8 +129,7 @@ def show(t):
             col.markdown(f"**`{rec['model']}`**")
             col.write(rec["answer"])
             if rec["error"]:
-                col.error("API connection error" + (f": answer by {rec['by']}" if rec.get("by") else
-                                                    ": both models failed, API calls stopped until you change Model A or B"))
+                col.error("API connection error")
         trace(t)
 
 
@@ -138,6 +137,9 @@ def chat():
     sb = st.sidebar
     models = [sb.selectbox("Model A", MODELS, 0), sb.selectbox("Model B", MODELS, 1)]
     few = sb.toggle("Few-shot prompt", True)
+    if ss.get("stopped") == models:
+        sb.caption("Both models failed on the last question: answers come from the retrieved rows until you change "
+                   "Model A or B.")
     if sb.button("New conversation"):
         reset()
     sb.subheader("Entity cache")

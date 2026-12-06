@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.619 vs race_circuit_facts=0.581,True
+R02,Formula 1 stats please,rephrase,vague,(rephrase),low confidence: out_of_scope=0.805 vs driver_performance=0.804,True
+R03,what do you know about F1?,rephrase,vague,constructor_profile,constructor_profile=0.700 vs out_of_scope=0.685,False
+R04,anything interesting from the races?,rephrase,vague,(rephrase),low confidence: out_of_scope=0.712 vs home_advantage=0.701,True
+R05,I have an F1 question,rephrase,vague,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.771 vs race_circuit_facts=0.714,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: out_of_scope=0.754 vs constructor_profile=0.744,True
+R07,give me some numbers on the drivers,rephrase,vague,driver_profile,driver_profile=0.782 vs driver_performance=0.731,False
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_performance=0.726 vs constructor_profile=0.718,True
+R09,F1 data,rephrase,vague,(rephrase),low confidence: driver_performance=0.761 vs constructor_profile=0.759,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: out_of_scope=0.705 vs home_advantage=0.696,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),low confidence: constructor_profile=0.782 vs out_of_scope=0.768,True
+R12,any F1 facts?,rephrase,vague,constructor_profile,constructor_profile=0.758 vs out_of_scope=0.742,False
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.798 vs driver_performance=0.764,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.720 vs constructor_profile=0.712,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.799 vs race_circuit_facts=0.746,False
+R16,statistics on races,rephrase,vague,home_advantage,home_advantage=0.760 vs head_to_head=0.739,False

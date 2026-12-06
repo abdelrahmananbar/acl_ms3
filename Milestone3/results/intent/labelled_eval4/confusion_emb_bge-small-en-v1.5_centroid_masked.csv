@@ -1,0 +1,13 @@
+gold,constructor_performance,constructor_profile,driver_performance,driver_profile,head_to_head,home_advantage,out_of_scope,pit_stops,podium_prediction,qualifying_grid,race_circuit_facts,season_history,(rephrase)
+constructor_performance,5,0,0,0,0,0,0,0,0,0,0,1,4
+constructor_profile,0,5,0,0,0,0,0,0,0,0,0,1,4
+driver_performance,1,0,6,0,0,0,0,0,0,0,0,0,3
+driver_profile,0,0,0,8,0,0,0,0,0,1,0,0,1
+head_to_head,2,0,0,0,5,0,0,0,0,0,0,0,3
+home_advantage,0,0,0,0,0,6,0,0,0,0,0,0,4
+out_of_scope,0,0,0,0,0,0,10,0,0,0,0,0,0
+pit_stops,0,0,0,0,0,0,0,10,0,0,0,0,0
+podium_prediction,0,0,0,0,0,0,0,0,10,0,0,0,0
+qualifying_grid,0,0,0,0,0,0,0,0,0,5,1,0,4
+race_circuit_facts,0,0,0,0,0,0,1,0,0,0,7,0,2
+season_history,0,0,0,0,0,0,1,0,0,0,0,5,3

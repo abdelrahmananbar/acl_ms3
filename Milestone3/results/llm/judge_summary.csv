@@ -1,0 +1,9 @@
+model,mode,judged,judge_faithfulness,answer_relevance,agreement_with_grounded_check
+allam-2-7b,few-shot,75,0.52,3.453,0.627
+allam-2-7b,zero-shot,75,0.533,3.88,0.613
+openai/gpt-oss-120b,few-shot,75,0.973,4.667,0.92
+openai/gpt-oss-120b,zero-shot,75,0.853,4.773,0.84
+openai/gpt-oss-20b,few-shot,75,0.92,4.613,0.92
+openai/gpt-oss-20b,zero-shot,75,0.933,4.76,0.933
+qwen/qwen3.8-27b,few-shot,75,0.973,4.893,0.947
+qwen/qwen3.8-27b,zero-shot,75,0.92,4.64,0.947

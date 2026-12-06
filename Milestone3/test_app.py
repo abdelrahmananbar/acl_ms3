@@ -1,4 +1,8 @@
-"""App tests with Streamlit's AppTest (needs Neo4j; the Groq keys are optional).  python Milestone3/test_app.py"""
+"""App tests with Streamlit's AppTest (needs Neo4j).
+  python Milestone3/test_app.py                               # single-node trace + prediction view (1 Groq call)
+  GROQ_KEYS=none python Milestone3/test_app.py api_failure    # no working key: wording from the rows, error text
+"""
+import sys
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -20,6 +24,48 @@ def test_single_node_answer():
     assert len(at.expander) == 1
 
 
+def test_api_failure():
+    """brief 5.2: with no working key both columns still show the wording taken from the retrieved rows, and the
+    failure is reported only as "API connection error". Run with GROQ_KEYS=none (no key matches)."""
+    sys.path[:0] = [str(Path(APP).parent / "llm")]
+    from answer import fallback_answer
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    at.chat_input[0].set_value("How many wins did Max Verstappen have in 2021?").run()
+    assert not at.exception, [e.value for e in at.exception]
+    turn = at.session_state.turns[-1]
+    assert turn["r"]["action"] == "answer", turn["r"]["action"]
+    rows = turn["ret"]["rows"]
+    assert rows, "no rows retrieved"
+    for rec in turn["answers"]:
+        assert rec["error"], rec
+        assert rec["answer"] == fallback_answer(turn["q"], rows), rec["answer"]
+    assert [e.value for e in at.error] == ["API connection error"] * 2, [e.value for e in at.error]
+
+
+def test_prediction_view():
+    """brief 5, prediction view: the chat opens it with the fields pre-filled; Predict shows the probability, the
+    class, the actual finish, the SHAP / LIME plot and the language-model explanation (1 API call)"""
+    at = AppTest.from_file(APP, default_timeout=600)
+    at.run()
+    at.chat_input[0].set_value("Will Lando Norris get a podium at the 2023 Monaco Grand Prix?").run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state.view == "Prediction", at.session_state.view
+    assert at.session_state.in_grid_eff is not None, "grid not pre-filled"
+    assert any("default" in c.value for c in at.caption), "no grey default marker"
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    m = {x.label: x.value for x in at.metric}
+    assert set(m) == {"Podium probability", "Predicted", "Actual finish"}, m
+    assert m["Predicted"] in ("podium", "no podium") and m["Actual finish"].endswith("podium)"), m
+    ex, rec, fin = at.session_state.pred["out"]
+    assert rec["answer"], rec
+    assert len(at.tabs) == 2, [t.label for t in at.tabs]                       # SHAP and LIME
+    print(m, "|", rec["model"], "|", rec["answer"][:120])
+
+
 if __name__ == "__main__":
-    test_single_node_answer()
-    print("test_single_node_answer passed")
+    tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view}
+    for name in sys.argv[1:] or ["single", "prediction"]:
+        tests[name]()
+        print(f"{tests[name].__name__} passed")

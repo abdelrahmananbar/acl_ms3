@@ -41,7 +41,7 @@ RETURN c.circuit_name AS circuit, races, wins, podiums, best,
 TASK = """How to explain:
 1. Use ONLY the facts in the CONTEXT. Do not use your own knowledge of Formula 1.
 2. Say that this is a model estimate, give the podium probability exactly as written and whether the model predicts a podium.
-3. Say which inputs pushed the estimate up and which pushed it down, and roughly by how much, using the percentage points under CONTRIBUTIONS. Only name inputs listed there, biggest first.
+3. Say which inputs pushed the estimate up and which pushed it down, and roughly by how much, using the percentage points under CONTRIBUTIONS. Write every size in full as "percentage points" (for example "by about 6.9 percentage points"): never "pp", and never a bare "points", which to a fan means championship points. Only name inputs listed there, biggest first.
 4. A contribution is not a cause. Write "pushed the estimate up", "lowered the estimate", "the model counts ..."; never "because", "due to", "thanks to", "led to", "helped", "caused" or "contributed".
 5. PRE-RACE FACTS are background, not inputs of the model: you may mention one, but never say it changed the estimate.
 6. Quote numbers as written; add no number, name or record that is not in the CONTEXT.
@@ -51,14 +51,14 @@ FEW_SHOT = [  # real rows, not used in data/prediction_cases.csv: 2019 Australia
     ({"driver": 1, "race": 1010, "grid": 2},
      "This is a model estimate, not a forecast: it gives Lewis Hamilton a 69.5% chance of a podium at the 2019 "
      "Australian Grand Prix, so it predicts a podium. Starting from grid position 2 pushed the estimate up the most, by "
-     "about 33.7 points above the average car's 12.5%, and his podium rate of 80.0% over his last 20 races added about "
-     "19.6 points. Mercedes' podium rate of 33.3% in its last 3 races raised it by a smaller 3.0 points. As background, "
+     "about 33.7 percentage points above the average car's 12.5%, and his podium rate of 80.0% over his last 20 races "
+     "added about 19.6 percentage points. Mercedes' podium rate of 33.3% in its last 3 races raised it by a smaller 3.0 percentage points. As background, "
      "he had 8 podiums in 12 previous races at Albert Park Grand Prix Circuit."),
     ({"driver": 825, "race": 1001, "grid": 14},
      "This is a model estimate: it gives Kevin Magnussen a 1.7% chance of a podium at the 2018 Belgian Grand Prix, so "
-     "it does not predict a podium. Starting 14th lowered the estimate the most, by about 6.9 points from the average "
-     "car's 12.5%, and his podium rate of 0.0% over his last 20 races took off about 2.4 more. Haas F1 Team's podium "
-     "rate of 0.0% in its last 3 races lowered it by another 1.5 points. As background, the team finished 17 of its "
+     "it does not predict a podium. Starting 14th lowered the estimate the most, by about 6.9 percentage points from the "
+     "average car's 12.5%, and his podium rate of 0.0% over his last 20 races took off about 2.4 percentage points more. Haas F1 Team's podium "
+     "rate of 0.0% in its last 3 races lowered it by another 1.5 percentage points. As background, the team finished 17 of its "
      "last 20 cars."),
 ]
 
@@ -192,7 +192,7 @@ def messages(ctx, few_shot=False):
 
 
 def fallback(ex):
-    say = lambda cs: " and ".join(f"{c['label']} ({pp(c['shap'])} points)" for c in cs) or "nothing"  # noqa: E731
+    say = lambda cs: " and ".join(f"{c['label']} ({pp(c['shap'])} percentage points)" for c in cs) or "nothing"  # noqa: E731
     return (f"API connection error. Model estimate: {pct(ex['probability'])} chance of a podium ({ex['prediction']}). "
             f"Pushed the estimate up: {say(ex['up'])}; pushed it down: {say(ex['down'])}.")
 

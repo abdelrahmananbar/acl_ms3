@@ -1,0 +1,11 @@
+id,text,intent,qtype,entities,rank_by,tag,note
+X01,Which team has entered the most races in Formula 1 history?,constructor_performance,cp_all_time,,races,races,ranked by race entries (races + history)
+X02,Rank the constructors by number of race entries of all time,constructor_performance,cp_all_time,,races,races,ranked by race entries
+X03,Who has the most podium finishes ever among the teams?,constructor_performance,cp_all_time,,podiums,podiums_top,top only: Ferrari leads on wins and podiums alike
+X04,Give me the all-time ranking of teams by podiums,constructor_performance,cp_all_time,,podiums,podiums_full,full ranking: a wins sort gives another order
+X05,Which teams have the most podiums since 2010?,constructor_performance,cp_all_time,season_from=2010;season_to=2024,podiums,season_range,podiums within a season range
+X06,Which constructors got the most podiums between 1980 and 1990?,constructor_performance,cp_all_time,season_from=1980;season_to=1990,podiums,season_range,podiums within a season range
+X07,Which team won the most races between 2000 and 2010?,constructor_performance,cp_all_time,season_from=2000;season_to=2010,wins,season_range,"won the most races means wins, not race entries"
+X08,All-time constructor ranking by points,constructor_performance,cp_all_time,,points,points,ranked by points
+X09,Which team has scored the most points in F1 history?,constructor_performance,cp_all_time,,points,points,ranked by points
+X10,Which constructor has the most Grand Prix wins ever?,constructor_performance,cp_all_time,,wins,control,control: the case that always worked

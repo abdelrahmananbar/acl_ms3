@@ -83,3 +83,9 @@ E081,"Who won the Indy 500 in 2016?",out_of_scope,oos_other_sport,,near_miss,Ind
 E082,"Which NBA team has the most titles?",out_of_scope,oos_other_sport,,reworded,
 E083,"translate good morning into French",out_of_scope,oos_general,,casual,
 E084,"what's the weather in Cairo today",out_of_scope,oos_general,,casual,
+E085,"What country does the Sauber team come from?",constructor_profile,cf_bio,constructor=sauber,reworded,
+E086,"first ever grand prix for the haas team?",constructor_profile,cf_debut,constructor=haas,casual,
+E087,"When did Ferrari last win a race?",constructor_profile,cf_first_win,constructor=ferrari,reworded,latest win (same template)
+E088,"Who won races for Brabham between 1960 and 1970?",constructor_profile,cf_winning_drivers,constructor=brabham;season_from=1960;season_to=1970,near_miss,Brabham is also a driver: team-only intent
+E089,"Are there any Japanese constructors in F1?",constructor_profile,cf_by_nationality,nationality=Japanese,reworded,
+E090,"When did Toyota enter Formula 1?",constructor_profile,cf_debut,constructor=toyota,reworded,

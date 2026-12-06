@@ -1,0 +1,25 @@
+id,text,intent,qtype,entities,tag,note
+K01,which country is the williams team from,constructor_profile,cf_bio,constructor=williams,casual,Williams is also a driver name
+K02,How long has Ferrari been racing in Formula 1?,constructor_profile,cf_bio,constructor=ferrari,reworded,
+K03,tell me the nationality of the Haas outfit,constructor_profile,cf_bio,constructor=haas,command,
+K04,When did the Silver Arrows first race in F1?,constructor_profile,cf_debut,constructor=mercedes,alias,
+K05,What was Alpine's first ever Grand Prix?,constructor_profile,cf_debut,constructor=alpine,reworded,
+K06,whens the first race of toro rosso,constructor_profile,cf_debut,constructor=toro_rosso,typo,
+K07,When did Red Bull get their maiden win?,constructor_profile,cf_first_win,constructor=red_bull,reworded,
+K08,Whats the latest victory for Williams?,constructor_profile,cf_first_win,constructor=williams,typo,
+K09,Has Haas ever won a Grand Prix?,constructor_profile,cf_first_win,constructor=haas,reworded,Haas has no wins: 0 wins is the answer (a row; not no data)
+K10,Name the drivers who have won for Benetton,constructor_profile,cf_winning_drivers,constructor=benetton,command,
+K11,who are the race winners for the prancing horse since 2010,constructor_profile,cf_winning_drivers,constructor=ferrari;season_from=2010;season_to=2024,alias,
+K12,Which German constructors have competed in F1?,constructor_profile,cf_by_nationality,nationality=German,reworded,
+K13,list the american teams,constructor_profile,cf_by_nationality,nationality=American,casual,
+K14,When was Brabham's first win as a team?,constructor_profile,cf_first_win,constructor=brabham,near_miss,Brabham is also a driver: the team here
+N01,How many wins did Williams get in 1992?,constructor_performance,cp_season_stats,constructor=williams;season=1992,near_miss,a season's results: performance
+N02,Who drove for Ferrari in 2004?,constructor_performance,cp_driver_lineup,constructor=ferrari;season=2004,near_miss,a line-up: performance
+N03,Which constructor has the most wins of all time?,constructor_performance,cp_all_time,,near_miss,all-time ranking: performance
+N04,How reliable was Renault from 2005 to 2010?,constructor_performance,cp_reliability,constructor=renault;season_from=2005;season_to=2010,near_miss,
+N05,Which teams has Hamilton driven for?,season_history,sh_driver_teams,driver=?hamilton,near_miss,a driver's teams: season history (two Hamiltons: asks)
+N06,What nationality is Lando Norris?,driver_profile,pf_bio,driver=norris,near_miss,a driver's nationality: driver profile
+N07,When did Lewis Hamilton make his F1 debut?,driver_profile,pf_debut_age,driver=hamilton,near_miss,a driver's debut: driver profile
+N08,Which British drivers have raced in F1?,driver_profile,pf_by_nationality,nationality=British,near_miss,drivers of a nationality
+N09,Which nationality has won the most at Monza?,home_advantage,ha_nationality_at_venue,circuit=monza,near_miss,
+N10,What tyres did Ferrari use at Monza 2019?,out_of_scope,oos_f1_not_in_graph,,near_miss,

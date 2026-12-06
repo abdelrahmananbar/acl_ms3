@@ -36,7 +36,10 @@ CIRCUIT_GENERIC = r"\b(circuit|circuito|autodromo|autódromo|international|inter
 EXTRA_CIRCUIT = {"spa": "spa", "interlagos": "interlagos", "imola": "imola", "zandvoort": "zandvoort", "monza": "monza",
                  "silverstone": "silverstone", "suzuka": "suzuka", "red bull ring": "red_bull_ring", "jeddah": "jeddah",
                  "baku": "baku", "cota": "americas", "yas marina": "yas_marina", "montreal": "villeneuve",
-                 "hungaroring": "hungaroring", "sepang": "sepang", "sochi": "sochi"}
+                 "hungaroring": "hungaroring", "sepang": "sepang", "sochi": "sochi",
+                 # the data puts Barcelona-Catalunya in the town Montmelo: "Barcelona" = it + Montjuic + Pedralbes,
+                 # narrowed by the season (only Catalunya since 1991) or asked
+                 "barcelona": "catalunya", "catalunya": "catalunya"}
 COUNTRY_DEMONYM = {"uk": "British", "britain": "British", "england": "British", "usa": "American", "united states": "American",
                    "america": "American", "germany": "German", "italy": "Italian", "france": "French", "spain": "Spanish",
                    "brazil": "Brazilian", "finland": "Finnish", "netherlands": "Dutch", "holland": "Dutch", "australia": "Australian",
@@ -57,6 +60,18 @@ def _read(name):
 
 
 @lru_cache(maxsize=1)
+def driver_alias_namesakes():
+    """alias -> other drivers (driverRefs) whose first name, surname or full name is that alias, checked against the
+    data rather than listed by hand, so a new alias can never hide a real namesake."""
+    out = {}
+    drivers = _read("drivers.csv")
+    for a, ref in DRIVER_ALIASES.items():
+        out[a] = sorted(r["driverRef"] for r in drivers if r["driverRef"] != ref and a in
+                        (fold(r["forename"]), fold(r["surname"]), fold(r["forename"] + " " + r["surname"])))
+    return out
+
+
+@lru_cache(maxsize=1)
 def lexicon():
     """term -> set of (type, key). Types: driver, constructor, circuit, race, nationality, country."""
     T = defaultdict(set)
@@ -73,8 +88,13 @@ def lexicon():
         fn = fold(r["forename"])
         if len(fn) >= 4 and fn not in COMMON_WORD_FORENAMES:
             T[fn].add(("forename", ref))       # weak: "Michael" alone -> any Michael (entity extractor asks)
+    # A driver alias resolves directly only when no other driver in the data carries that name ("checo", "schumi").
+    # A name shared with real drivers ("max", "verstappen", "mika", "charles", "lewis") keeps every namesake, so the
+    # entity extractor narrows them by season / race / team and asks (instructors: always ask when drivers differ).
+    # Team aliases (CONSTRUCTOR_ALIASES, below) are unchanged.
+    namesakes = driver_alias_namesakes()
     for a, ref in DRIVER_ALIASES.items():
-        T[a] = {("driver", ref)}
+        T[a] = {("driver", r) for r in [ref, *namesakes[a]]}
     for r in _read("constructors.csv"):
         ref = r["constructorRef"]
         T[fold(r["name"])].add(("constructor", ref))

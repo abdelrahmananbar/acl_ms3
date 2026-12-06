@@ -75,7 +75,8 @@ WHERE c.constructorId IN $constructor_ids AND {SEASON}
 WITH collect(DISTINCT c.constructor_name) AS team, min(s.year) AS first_season, max(s.year) AS last_season,
      count(DISTINCT ra) AS races, count(r) AS car_entries, sum(r.points) AS points, {WINS} AS wins, {PODIUMS} AS podiums
 WHERE car_entries > 0
-RETURN team, first_season, last_season, races, car_entries, points, wins, podiums"""
+RETURN team, first_season, last_season, races, car_entries, points, wins, podiums
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["cp_reliability"] = f"""
 MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season),
@@ -89,7 +90,8 @@ WITH sum(n) AS starts, sum(CASE WHEN finished THEN n ELSE 0 END) AS classified_f
      min(y0) AS first_season, max(y1) AS last_season, head(collect(names)) AS team
 WHERE starts > 0
 RETURN team, first_season, last_season, starts, classified_finishes, starts - classified_finishes AS retirements,
-       round(100.0 * classified_finishes / starts, 1) AS finish_rate_pct, top_retirement_reasons"""
+       round(100.0 * classified_finishes / starts, 1) AS finish_rate_pct, top_retirement_reasons
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["cp_driver_lineup"] = f"""
 MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:BY_DRIVER]->(d:Driver),
@@ -112,9 +114,10 @@ MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN
 WHERE ($constructor_ids IS NULL OR c.constructorId IN $constructor_ids) AND {SEASON}
 WITH CASE WHEN $constructor_ids IS NULL THEN c.constructor_name ELSE 'selected' END AS grp, c, r, ra, s
 WITH grp, collect(DISTINCT c.constructor_name)[..6] AS team, count(DISTINCT ra) AS races, {WINS} AS wins,
-     {PODIUMS} AS podiums, min(s.year) AS first_season, max(s.year) AS last_season
-RETURN team, races, wins, podiums, first_season, last_season
-ORDER BY wins DESC, podiums DESC
+     {PODIUMS} AS podiums, sum(r.points) AS points, min(s.year) AS first_season, max(s.year) AS last_season
+RETURN team, races, wins, podiums, points, first_season, last_season
+ORDER BY CASE $rank_by WHEN 'podiums' THEN podiums WHEN 'races' THEN races WHEN 'points' THEN points ELSE wins END DESC,
+         wins DESC, podiums DESC
 LIMIT 10"""
 
 # ------------------------------------------------------------------------------------------------- head to head
@@ -128,7 +131,8 @@ WITH d, d2, count(DISTINCT ra) AS shared_races, count(CASE WHEN c1 = c2 THEN 1 E
      count(CASE WHEN r2.position < r1.position THEN 1 END) AS b_ahead,
      min(s.year) AS first_season, max(s.year) AS last_season
 RETURN {NAME} AS driver_a, d2.forename + ' ' + d2.surname AS driver_b, first_season, last_season, shared_races,
-       as_teammates, both_classified, a_ahead AS driver_a_finished_ahead, b_ahead AS driver_b_finished_ahead"""
+       as_teammates, both_classified, a_ahead AS driver_a_finished_ahead, b_ahead AS driver_b_finished_ahead
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["hh_season_points"] = T["hh_career"] = f"""
 UNWIND [$driver_id, $driver2_id] AS id
@@ -146,7 +150,8 @@ WHERE {SEASON}
 WITH d, d2, count(DISTINCT ra) AS shared_sessions, count(CASE WHEN q1.position < q2.position THEN 1 END) AS a_ahead,
      count(CASE WHEN q2.position < q1.position THEN 1 END) AS b_ahead, min(s.year) AS first_season, max(s.year) AS last_season
 RETURN {NAME} AS driver_a, d2.forename + ' ' + d2.surname AS driver_b, first_season, last_season, shared_sessions,
-       a_ahead AS driver_a_qualified_ahead, b_ahead AS driver_b_qualified_ahead"""
+       a_ahead AS driver_a_qualified_ahead, b_ahead AS driver_b_qualified_ahead
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["hh_constructors"] = f"""
 UNWIND [{{side: 'A', ids: $constructor_ids}}, {{side: 'B', ids: $constructor2_ids}}] AS t
@@ -235,7 +240,8 @@ WITH count(r) AS pole_starts, count(CASE WHEN r.position = 1 THEN 1 END) AS wins
      CASE WHEN $circuit_id IS NULL THEN 'all circuits' ELSE head(collect(DISTINCT ci.circuit_name)) END AS where
 WHERE pole_starts > 0
 RETURN who, where, first_season, last_season, pole_starts, wins_from_pole,
-       round(100.0 * wins_from_pole / pole_starts, 1) AS conversion_pct"""
+       round(100.0 * wins_from_pole / pole_starts, 1) AS conversion_pct
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 # --------------------------------------------------------------------------------------------------- pit stops
 T["ps_fastest_in_race"] = f"""
@@ -295,7 +301,8 @@ WHERE {SEASON}
 WITH count(DISTINCT d) AS drivers_entered, count(DISTINCT CASE WHEN NOT st.status IN $non_starts THEN d END) AS drivers_started,
      count(DISTINCT ra) AS races, min(s.year) AS first_season, max(s.year) AS last_season
 WHERE drivers_entered > 0
-RETURN first_season, last_season, races, drivers_entered, drivers_started"""
+RETURN first_season, last_season, races, drivers_entered, drivers_started
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["sh_team_changes"] = f"""
 MATCH (d:Driver)<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(:Race)-[:IN_SEASON]->(s:Season), (r)-[:FOR_CONSTRUCTOR]->(c:Constructor)
@@ -337,7 +344,8 @@ T["pf_debut_age"] = f"""
 MATCH (d:Driver {{driverId: $driver_id}})<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(ra:Race)
 WITH d, ra ORDER BY ra.date ASC LIMIT 1
 RETURN {NAME} AS driver, d.dob AS date_of_birth, ra.year AS debut_season, ra.name AS debut_race, ra.date AS debut_date,
-       duration.between(d.dob, ra.date).years AS age_years, duration.inDays(d.dob, ra.date).days AS age_days"""
+       duration.between(d.dob, ra.date).years AS age_years, duration.inDays(d.dob, ra.date).days AS age_days
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 T["pf_youngest_in_season"] = f"""
 MATCH (d:Driver)<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
@@ -357,7 +365,8 @@ ORDER BY first_season, d.surname
 WITH count(d) AS drivers, collect({{driver: {NAME}, first_season: first_season, last_season: last_season,
      race_entries: race_entries}})[..40] AS listed
 WHERE drivers > 0
-RETURN drivers, listed"""
+RETURN drivers, listed
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 # ---------------------------------------------------------------------------------------------- home advantage
 T["ha_home_vs_away"] = f"""
@@ -397,7 +406,8 @@ WHERE {NO_INDY} AND trim(d.nationality) IN $nationalities AND {HOME} AND {SEASON
   AND ($race_name IS NULL OR ra.name = $race_name) AND ($circuit_id IS NULL OR c.circuitId = $circuit_id)
 WITH d, ra ORDER BY ra.date DESC
 WITH count(ra) AS home_wins, collect({{driver: {NAME}, race: toString(ra.year) + ' ' + ra.name, date: ra.date}})[..3] AS most_recent
-RETURN $nationalities AS nationality, home_wins, most_recent"""          # zero is an answer here, so no guard
+RETURN $nationalities AS nationality, home_wins, most_recent
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""          # zero is an answer here, so no guard
 
 T["ha_nationality_home_record"] = f"""
 MATCH (d:Driver)<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:AT_CIRCUIT]->(c:Circuit),
@@ -410,10 +420,64 @@ WITH count(r) AS home_starts, {WINS} AS home_wins, {PODIUMS} AS home_podiums,
      min(s.year) AS first_season, max(s.year) AS last_season
 WHERE home_starts > 0
 RETURN first_season, last_season, home_starts, home_wins, home_podiums,
-       round(100.0 * home_podiums / home_starts, 1) AS home_podium_rate_pct, home_winners, drivers_with_home_podiums"""
+       round(100.0 * home_podiums / home_starts, 1) AS home_podium_rate_pct, home_winners, drivers_with_home_podiums
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
 
 # how multi-row results are sorted: given to the language model so it reads a ranking the way the query built it
+# ------------------------------------------------------------------------------------------------ constructor profile
+T["cf_bio"] = f"""
+MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
+WHERE c.constructorId IN $constructor_ids
+WITH collect(DISTINCT c.constructor_name) AS team, collect(DISTINCT c.constructor_nationality) AS nationality,
+     min(s.year) AS first_season, max(s.year) AS last_season, count(DISTINCT s) AS seasons, count(DISTINCT ra) AS races_entered
+WHERE races_entered > 0
+RETURN team, nationality, first_season, last_season, seasons, races_entered
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
+
+T["cf_debut"] = f"""
+MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race), (r)-[:BY_DRIVER]->(d:Driver)
+WHERE c.constructorId IN $constructor_ids
+WITH ra, collect(DISTINCT c.constructor_name) AS team,
+     collect({{driver: {NAME}, grid: r.grid, finish: r.positionText}}) AS drivers
+ORDER BY ra.date ASC
+LIMIT 1
+RETURN team, ra.year AS season, ra.name AS race, ra.date AS date, drivers
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
+
+T["cf_first_win"] = f"""
+MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result {{position: 1}})-[:FOR_RACE]->(ra:Race), (r)-[:BY_DRIVER]->(d:Driver)
+WHERE c.constructorId IN $constructor_ids
+WITH c, ra, d
+ORDER BY ra.date ASC
+WITH count(*) AS wins, collect({{race: toString(ra.year) + ' ' + ra.name, date: ra.date, driver: {NAME},
+     team: c.constructor_name}}) AS w
+RETURN wins, w[0] AS first_win, w[-1] AS latest_win
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
+
+T["cf_winning_drivers"] = f"""
+MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result {{position: 1}})-[:BY_DRIVER]->(d:Driver),
+      (r)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
+WHERE c.constructorId IN $constructor_ids AND {SEASON}
+RETURN {NAME} AS driver, collect(DISTINCT c.constructor_name) AS team, count(*) AS wins_for_team,
+       min(s.year) AS first_win_season, max(s.year) AS last_win_season
+ORDER BY wins_for_team DESC, driver
+LIMIT 15"""
+
+T["cf_by_nationality"] = f"""
+MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
+WHERE trim(c.constructor_nationality) IN $nationalities AND {SEASON}
+WITH c, min(s.year) AS first_season, max(s.year) AS last_season, count(DISTINCT ra) AS races
+ORDER BY races DESC, c.constructor_name
+WITH count(c) AS teams, collect({{team: c.constructor_name, first_season: first_season, last_season: last_season,
+     races: races}})[..40] AS listed
+WHERE teams > 0
+RETURN teams, listed
+LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks"""
+
+
 ROW_ORDER = {
+    "cf_winning_drivers": "rows sorted by wins for the team, most first",
+    "cf_by_nationality": "listed is sorted by races entered, most first",
     "cp_driver_lineup": "rows sorted by race_entries, most first",
     "cp_all_time": "rows sorted by wins, most first",
     "hh_season_points": "rows sorted by points, most first", "hh_career": "rows sorted by points, most first",
@@ -433,7 +497,7 @@ ROW_ORDER = {
 }
 
 ALL_PARAMS = ["driver_id", "driver2_id", "constructor_ids", "constructor2_ids", "circuit_id", "race_id", "race_name",
-              "season_from", "season_to", "nationalities", "home_countries", "non_starts", "max_stop_ms"]
+              "season_from", "season_to", "nationalities", "home_countries", "non_starts", "max_stop_ms", "rank_by"]
 
 
 def prepare(qtype, params):
@@ -465,4 +529,11 @@ def retrieve(qtype, params):
     rows, secs = run(T[qtype], p)
     shown = {k: v for k, v in p.items() if v is not None and k not in ("home_countries", "non_starts", "max_stop_ms")}
     return {"template": qtype, "cypher": T[qtype].strip(), "params": shown, "rows": rows, "seconds": secs,
-            "no_data": not rows, "order": ROW_ORDER.get(qtype)}
+            "no_data": not rows, "order": order_note(qtype, p)}
+
+
+def order_note(qtype, p):
+    """the row order told to the language model; an all-time ranking follows the statistic it was sorted by"""
+    if qtype == "cp_all_time":
+        return f"rows sorted by {p.get('rank_by') or 'wins'}, most first"
+    return ROW_ORDER.get(qtype)

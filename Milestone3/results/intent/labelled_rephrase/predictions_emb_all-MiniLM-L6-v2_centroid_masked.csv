@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),low confidence: qualifying_grid=0.227 vs out_of_scope=0.164,True
+R02,Formula 1 stats please,rephrase,vague,(rephrase),low confidence: driver_performance=0.459 vs constructor_profile=0.441,True
+R03,what do you know about F1?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.508 vs driver_profile=0.482,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),low confidence: home_advantage=0.381 vs constructor_profile=0.330,True
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: driver_performance=0.471 vs driver_profile=0.452,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: constructor_profile=0.256 vs out_of_scope=0.238,True
+R07,give me some numbers on the drivers,rephrase,vague,driver_profile,driver_profile=0.591 vs driver_performance=0.536,False
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_performance=0.491 vs constructor_profile=0.400,True
+R09,F1 data,rephrase,vague,(rephrase),low confidence: driver_profile=0.321 vs constructor_profile=0.309,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.483 vs driver_profile=0.467,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),low confidence: constructor_profile=0.416 vs driver_profile=0.362,True
+R12,any F1 facts?,rephrase,vague,constructor_profile,constructor_profile=0.545 vs driver_profile=0.530,False
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.609 vs driver_performance=0.519,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: constructor_profile=0.487 vs race_circuit_facts=0.458,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.565 vs driver_profile=0.533,False
+R16,statistics on races,rephrase,vague,home_advantage,home_advantage=0.541 vs qualifying_grid=0.478,False

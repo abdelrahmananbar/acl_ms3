@@ -1,0 +1,9 @@
+model,mode,judged,judge_faithful,judge_direction_size,judge_causal,judge_clarity,checks_pass,agreement_with_checks
+allam-2-7b,few-shot,16,0.0,0.0,0.0,1.0,0.0,1.0
+allam-2-7b,zero-shot,16,0.0,0.0,0.125,1.75,0.062,0.938
+openai/gpt-oss-120b,few-shot,16,0.812,1.0,0.0,4.875,1.0,0.812
+openai/gpt-oss-120b,zero-shot,16,0.875,1.0,0.0,4.688,0.938,0.812
+openai/gpt-oss-20b,few-shot,16,1.0,1.0,0.0,5.0,1.0,1.0
+openai/gpt-oss-20b,zero-shot,16,0.938,1.0,0.0,4.938,0.938,0.875
+qwen/qwen3.8-27b,few-shot,16,1.0,1.0,0.0,5.0,1.0,1.0
+qwen/qwen3.8-27b,zero-shot,16,1.0,1.0,0.0,5.0,0.938,0.938

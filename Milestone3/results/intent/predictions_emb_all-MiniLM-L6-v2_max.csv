@@ -9,14 +9,14 @@ E007,What place did Ocon come in at Hungary in 2021?,driver_performance,reworded
 E008,How many wins did Piastri have in 2025?,driver_performance,no_data,(rephrase),low confidence: podium_prediction=0.626 vs driver_performance=0.589,False
 E009,How many wins did Schumacher get in 2002?,driver_performance,ambiguous,(rephrase),low confidence: driver_performance=0.763 vs head_to_head=0.709,False
 E010,Did Norris get a podium at Miami 2024?,driver_performance,near_miss,driver_performance,driver_performance=0.774 vs podium_prediction=0.661,True
-E011,Red Bull's total points in the 2011 season,constructor_performance,reworded,(rephrase),low confidence: driver_performance=0.582 vs season_history=0.533,False
+E011,Red Bull's total points in the 2011 season,constructor_performance,reworded,(rephrase),low confidence: driver_performance=0.582 vs constructor_profile=0.545,False
 E012,mercedes amg wins in 2019,constructor_performance,alias,(rephrase),low confidence: constructor_performance=0.691 vs race_circuit_facts=0.636,False
 E013,how many times did the alpines break down in 2022,constructor_performance,alias,(rephrase),low confidence: qualifying_grid=0.381 vs head_to_head=0.301,False
-E014,DNF count for Sauber from 2010 to 2015,constructor_performance,reworded,(rephrase),low confidence: constructor_performance=0.414 vs driver_performance=0.403,False
-E015,Name the 2012 Lotus drivers,constructor_performance,alias,(rephrase),low confidence: driver_profile=0.472 vs season_history=0.447,False
-E016,Has Mercedes ever won in Singapore?,constructor_performance,alias,constructor_performance,constructor_performance=0.687 vs race_circuit_facts=0.592,True
+E014,DNF count for Sauber from 2010 to 2015,constructor_performance,reworded,(rephrase),low confidence: constructor_performance=0.414 vs constructor_profile=0.406,False
+E015,Name the 2012 Lotus drivers,constructor_performance,alias,constructor_profile,constructor_profile=0.588 vs driver_profile=0.472,False
+E016,Has Mercedes ever won in Singapore?,constructor_performance,alias,(rephrase),low confidence: constructor_performance=0.687 vs constructor_profile=0.665,False
 E017,Ferrari all time victories,constructor_performance,reworded,(rephrase),low confidence: constructor_performance=0.784 vs driver_performance=0.741,False
-E018,Who were the drivers at Haas?,constructor_performance,missing_entity,(rephrase),low confidence: season_history=0.662 vs constructor_performance=0.642,False
+E018,Who were the drivers at Haas?,constructor_performance,missing_entity,constructor_profile,constructor_profile=0.728 vs season_history=0.662,False
 E019,"Between Leclerc and Sainz, who came out on top in races they both finished?",head_to_head,reworded,(rephrase),low confidence: head_to_head=0.637 vs pit_stops=0.592,False
 E020,rosberg or hamilton more points in 2014,head_to_head,casual,head_to_head,head_to_head=0.823 vs driver_performance=0.608,True
 E021,Raikkonen against Massa - who won more Grands Prix overall?,head_to_head,reworded,(rephrase),low confidence: driver_performance=0.694 vs driver_profile=0.666,False
@@ -39,31 +39,31 @@ E037,What share of Hamilton's pole positions ended in victory?,qualifying_grid,r
 E038,Was Hamilton in the final qualifying session often during 2005?,qualifying_grid,no_data,(rephrase),low confidence: home_advantage=0.597 vs podium_prediction=0.584,False
 E039,Which crew turned their car around fastest in Jeddah in 2023?,pit_stops,reworded,(rephrase),low confidence: pit_stops=0.570 vs race_circuit_facts=0.546,False
 E040,How many pit visits per GP did Max make in 2021 on average?,pit_stops,alias,pit_stops,pit_stops=0.666 vs driver_performance=0.465,True
-E041,Was McLaren's pit crew faster than Ferrari's in 2023?,pit_stops,near_miss,(rephrase),low confidence: pit_stops=0.637 vs head_to_head=0.616,False
+E041,Was McLaren's pit crew faster than Ferrari's in 2023?,pit_stops,near_miss,(rephrase),low confidence: pit_stops=0.637 vs constructor_profile=0.617,False
 E042,Did anyone do a one-stop at Monaco 2022?,pit_stops,casual,(rephrase),low confidence: qualifying_grid=0.601 vs race_circuit_facts=0.568,False
 E043,Average pit duration Williams 2015,pit_stops,casual,pit_stops,pit_stops=0.561 vs constructor_performance=0.450,True
 E044,Fastest pit stop at the 2005 French GP,pit_stops,no_data,pit_stops,pit_stops=0.708 vs race_circuit_facts=0.521,True
 E045,who had the most points at the end of 2003,season_history,casual,season_history,season_history=0.621 vs driver_performance=0.475,True
-E046,Which constructor led the points in 1998?,season_history,reworded,season_history,season_history=0.627 vs constructor_performance=0.455,True
+E046,Which constructor led the points in 1998?,season_history,reworded,season_history,season_history=0.627 vs constructor_profile=0.521,True
 E047,How big was the field in 1953 in terms of drivers?,season_history,reworded,(rephrase),low confidence: season_history=0.485 vs driver_profile=0.478,False
 E048,Who moved to a new team for the 2017 season?,season_history,reworded,season_history,season_history=0.585 vs out_of_scope=0.400,True
 E049,Nico Hulkenberg's teams over the years,season_history,reworded,(rephrase),low confidence: qualifying_grid=0.501 vs constructor_performance=0.484,False
 E050,Who won the 2021 championship?,season_history,near_miss,(rephrase),low confidence: out_of_scope=0.587 vs season_history=0.541,False
-E051,Which drivers left Red Bull after 2018?,season_history,near_miss,(rephrase),low confidence: season_history=0.597 vs head_to_head=0.586,False
+E051,Which drivers left Red Bull after 2018?,season_history,near_miss,(rephrase),low confidence: constructor_profile=0.657 vs season_history=0.597,False
 E052,How old is Oscar Piastri?,driver_profile,reworded,(rephrase),low confidence: driver_profile=0.463 vs podium_prediction=0.448,False
 E053,Where does Valtteri Bottas come from?,driver_profile,near_miss,driver_profile,driver_profile=0.768 vs head_to_head=0.375,True
 E054,What number is on Pierre Gasly's car?,driver_profile,reworded,(rephrase),low confidence: driver_profile=0.569 vs out_of_scope=0.525,False
 E055,Kevin Magnussen's permanent race number,driver_profile,reworded,(rephrase),low confidence: driver_performance=0.505 vs season_history=0.468,False
-E056,How young was Jenson Button when he made his F1 debut?,driver_profile,reworded,driver_profile,driver_profile=0.661 vs driver_performance=0.537,True
-E057,Name the oldest driver who competed in 1951,driver_profile,reworded,driver_profile,driver_profile=0.764 vs season_history=0.539,True
+E056,How young was Jenson Button when he made his F1 debut?,driver_profile,reworded,driver_profile,driver_profile=0.661 vs constructor_profile=0.581,True
+E057,Name the oldest driver who competed in 1951,driver_profile,reworded,driver_profile,driver_profile=0.764 vs constructor_profile=0.543,True
 E058,Any F1 drivers from Thailand?,driver_profile,alias,driver_profile,driver_profile=0.650 vs season_history=0.516,True
 E059,What nationality is Sebastian Vettel?,driver_profile,near_miss,driver_performance,driver_performance=0.656 vs driver_profile=0.551,False
 E060,Has racing at home helped Fernando Alonso's results?,home_advantage,reworded,(rephrase),low confidence: home_advantage=0.692 vs season_history=0.672,False
 E061,How did Sainz do in Spain compared to the rest of the calendar?,home_advantage,near_miss,(rephrase),low confidence: pit_stops=0.494 vs podium_prediction=0.442,False
 E062,Winners of the Singapore Grand Prix grouped by country of origin,home_advantage,reworded,qualifying_grid,qualifying_grid=0.775 vs home_advantage=0.671,False
 E063,Who has triumphed in front of his own crowd the most times?,home_advantage,reworded,(rephrase),low confidence: constructor_performance=0.470 vs race_circuit_facts=0.459,False
-E064,When was the last time a Frenchman won the French Grand Prix?,home_advantage,alias,home_advantage,home_advantage=0.717 vs constructor_performance=0.638,True
-E065,Have American drivers ever won the United States Grand Prix?,home_advantage,reworded,home_advantage,home_advantage=0.796 vs constructor_performance=0.643,True
+E064,When was the last time a Frenchman won the French Grand Prix?,home_advantage,alias,(rephrase),low confidence: home_advantage=0.717 vs constructor_profile=0.673,False
+E065,Have American drivers ever won the United States Grand Prix?,home_advantage,reworded,home_advantage,home_advantage=0.796 vs constructor_profile=0.678,True
 E066,Brazilian drivers' podium record at Interlagos between 1990 and 2010,home_advantage,reworded,(rephrase),low confidence: constructor_performance=0.606 vs race_circuit_facts=0.594,False
 E067,Which German drivers won at home?,home_advantage,near_miss,home_advantage,home_advantage=0.791 vs race_circuit_facts=0.678,True
 E068,Do you think Russell can finish top 3 at Las Vegas 2024?,podium_prediction,reworded,(rephrase),low confidence: head_to_head=0.562 vs podium_prediction=0.550,False
@@ -83,3 +83,9 @@ E081,Who won the Indy 500 in 2016?,out_of_scope,near_miss,out_of_scope,"guard: a
 E082,Which NBA team has the most titles?,out_of_scope,reworded,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
 E083,translate good morning into French,out_of_scope,casual,out_of_scope,"guard: no Formula 1 driver, team, circuit, race or term found",True
 E084,what's the weather in Cairo today,out_of_scope,casual,out_of_scope,"guard: asks for weather, which the knowledge graph does not contain",True
+E085,What country does the Sauber team come from?,constructor_profile,reworded,constructor_profile,constructor_profile=0.676 vs out_of_scope=0.567,True
+E086,first ever grand prix for the haas team?,constructor_profile,casual,constructor_profile,constructor_profile=0.931 vs home_advantage=0.737,True
+E087,When did Ferrari last win a race?,constructor_profile,reworded,(rephrase),low confidence: constructor_profile=0.833 vs constructor_performance=0.805,False
+E088,Who won races for Brabham between 1960 and 1970?,constructor_profile,near_miss,(rephrase),low confidence: constructor_profile=0.695 vs season_history=0.670,False
+E089,Are there any Japanese constructors in F1?,constructor_profile,reworded,driver_profile,driver_profile=0.574 vs constructor_profile=0.495,False
+E090,When did Toyota enter Formula 1?,constructor_profile,reworded,(rephrase),low confidence: constructor_profile=0.625 vs driver_profile=0.569,False

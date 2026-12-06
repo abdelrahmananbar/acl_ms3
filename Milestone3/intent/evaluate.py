@@ -33,15 +33,18 @@ def load(eval_file="labelled_eval.csv"):
 def score(name, ev, preds, details, seconds, raw=None):
     """an API error is no answer of the classifier: counted apart, left out of every accuracy"""
     pred = [p if p else API_ERROR if str(d).startswith("API connection error") else REPHRASE for p, d in zip(preds, details)]
-    gold = ev["intent"].tolist()
+    # gold "rephrase" (data/labelled_rephrase.csv): a vague message the classifier SHOULD ask about. Asking is then
+    # correct; giving an intent is a guess. On the other sets every rephrase is unnecessary (not correct).
+    gold = [REPHRASE if g == "rephrase" else g for g in ev["intent"]]
     df = ev[["id", "text", "intent", "tag"]].assign(pred=pred, detail=details, correct=[p == g for p, g in zip(pred, gold)])
     errors = sum(p == API_ERROR for p in pred)
     if errors:
         print(f"WARNING: {name}: {errors} API error(s), left out of the accuracy")
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", name)
     df.to_csv(OUT / f"predictions_{safe}.csv", index=False)
-    labels = sorted(set(gold))
-    cm = pd.crosstab(pd.Categorical(gold, labels), pd.Categorical(pred, labels + [REPHRASE]), dropna=False,
+    labels = sorted(set(gold) - {REPHRASE})
+    rows = labels + ([REPHRASE] if REPHRASE in gold else [])
+    cm = pd.crosstab(pd.Categorical(gold, rows), pd.Categorical(pred, labels + [REPHRASE]), dropna=False,
                      rownames=["gold"], colnames=["predicted"])
     cm.to_csv(OUT / f"confusion_{safe}.csv")
     plot_confusion(cm, name, OUT / f"confusion_{safe}.png")
@@ -50,9 +53,15 @@ def score(name, ev, preds, details, seconds, raw=None):
     rephrase = sum(p == REPHRASE for p in pred)
     acc = df["correct"].mean()
     answered = n - rephrase
-    return {"method": name, "accuracy": round(acc, 3), "wrong": int(n - df["correct"].sum() - rephrase),
+    should = int((df.intent == "rephrase").sum())                       # gold: should ask to rephrase
+    justified = int(((df.intent == "rephrase") & (df.pred == REPHRASE)).sum())
+    answered_ok = int((df["correct"] & (df.pred != REPHRASE)).sum())
+    return {"method": name, "accuracy": round(acc, 3), "wrong": int(answered - answered_ok),
             "rephrase": rephrase, "api_errors": errors,
-            "acc_when_answered": round(df["correct"].sum() / max(answered, 1), 3),
+            "acc_when_answered": round(answered_ok / max(answered, 1), 3),
+            # rephrase as a decision: precision = asked when it should; recall = caught the vague messages
+            "rephrase_justified": justified, "rephrase_should": should,
+            "rephrase_recall": round(justified / should, 3) if should else None,
             "near_miss_acc": round(df[df.tag == "near_miss"]["correct"].mean(), 3),
             "raw_top1_acc": round(np.mean([r == g for r, g in zip(raw, gold)]), 3) if raw else None,
             "ms_per_question": round(1000 * seconds / n, 1)}

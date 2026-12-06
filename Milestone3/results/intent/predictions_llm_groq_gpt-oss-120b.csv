@@ -16,16 +16,16 @@ E014,DNF count for Sauber from 2010 to 2015,constructor_performance,reworded,con
 E015,Name the 2012 Lotus drivers,constructor_performance,alias,constructor_performance,llm said 'constructor_performance',True
 E016,Has Mercedes ever won in Singapore?,constructor_performance,alias,constructor_performance,llm said 'constructor_performance',True
 E017,Ferrari all time victories,constructor_performance,reworded,constructor_performance,llm said 'constructor_performance',True
-E018,Who were the drivers at Haas?,constructor_performance,missing_entity,(rephrase),API connection error (GroqError),False
+E018,Who were the drivers at Haas?,constructor_performance,missing_entity,constructor_performance,llm said 'constructor_performance',True
 E019,"Between Leclerc and Sainz, who came out on top in races they both finished?",head_to_head,reworded,head_to_head,llm said 'head_to_head',True
 E020,rosberg or hamilton more points in 2014,head_to_head,casual,head_to_head,llm said 'head_to_head',True
-E021,Raikkonen against Massa - who won more Grands Prix overall?,head_to_head,reworded,(rephrase),API connection error (GroqError),False
+E021,Raikkonen against Massa - who won more Grands Prix overall?,head_to_head,reworded,head_to_head,llm said 'head_to_head',True
 E022,"In qualifying, who was faster across 2019: Bottas or Hamilton?",head_to_head,near_miss,head_to_head,llm said 'head_to_head',True
 E023,"Which scored more in 2017, Ferrari or Red Bull?",head_to_head,reworded,head_to_head,llm said 'head_to_head',True
 E024,How did Gasly do against Tsunoda at AlphaTauri?,head_to_head,reworded,head_to_head,llm said 'head_to_head',True
 E025,Senna vs Prost at McLaren in 1989,head_to_head,casual,head_to_head,llm said 'head_to_head',True
 E026,Who took the chequered flag first in Baku in 2018?,race_circuit_facts,alias,driver_performance,llm said 'driver_performance',False
-E027,Who finished second and third at the 2012 European Grand Prix?,race_circuit_facts,reworded,(rephrase),API connection error (GroqError),False
+E027,Who finished second and third at the 2012 European Grand Prix?,race_circuit_facts,reworded,race_circuit_facts,llm said 'race_circuit_facts',True
 E028,How many Grands Prix have taken place at the Red Bull Ring?,race_circuit_facts,near_miss,race_circuit_facts,llm said 'race_circuit_facts',True
 E029,which country hosts the Marina Bay track,race_circuit_facts,casual,race_circuit_facts,llm said 'race_circuit_facts',True
 E030,Most wins at Spa by any driver?,race_circuit_facts,reworded,race_circuit_facts,llm said 'race_circuit_facts',True
@@ -41,8 +41,8 @@ E039,Which crew turned their car around fastest in Jeddah in 2023?,pit_stops,rew
 E040,How many pit visits per GP did Max make in 2021 on average?,pit_stops,alias,pit_stops,llm said 'pit_stops',True
 E041,Was McLaren's pit crew faster than Ferrari's in 2023?,pit_stops,near_miss,pit_stops,llm said 'pit_stops',True
 E042,Did anyone do a one-stop at Monaco 2022?,pit_stops,casual,pit_stops,llm said 'pit_stops',True
-E043,Average pit duration Williams 2015,pit_stops,casual,(rephrase),API connection error (GroqError),False
-E044,Fastest pit stop at the 2005 French GP,pit_stops,no_data,pit_stops,llm said 'pit_stops',True
+E043,Average pit duration Williams 2015,pit_stops,casual,pit_stops,llm said 'pit_stops',True
+E044,Fastest pit stop at the 2005 French GP,pit_stops,no_data,out_of_scope,llm said 'out_of_scope',False
 E045,who had the most points at the end of 2003,season_history,casual,season_history,llm said 'season_history',True
 E046,Which constructor led the points in 1998?,season_history,reworded,season_history,llm said 'season_history',True
 E047,How big was the field in 1953 in terms of drivers?,season_history,reworded,season_history,llm said 'season_history',True
@@ -62,7 +62,7 @@ E060,Has racing at home helped Fernando Alonso's results?,home_advantage,reworde
 E061,How did Sainz do in Spain compared to the rest of the calendar?,home_advantage,near_miss,driver_performance,llm said 'driver_performance',False
 E062,Winners of the Singapore Grand Prix grouped by country of origin,home_advantage,reworded,out_of_scope,llm said 'out_of_scope',False
 E063,Who has triumphed in front of his own crowd the most times?,home_advantage,reworded,home_advantage,llm said 'home_advantage',True
-E064,When was the last time a Frenchman won the French Grand Prix?,home_advantage,alias,race_circuit_facts,llm said 'race_circuit_facts',False
+E064,When was the last time a Frenchman won the French Grand Prix?,home_advantage,alias,home_advantage,llm said 'home_advantage',True
 E065,Have American drivers ever won the United States Grand Prix?,home_advantage,reworded,home_advantage,llm said 'home_advantage',True
 E066,Brazilian drivers' podium record at Interlagos between 1990 and 2010,home_advantage,reworded,home_advantage,llm said 'home_advantage',True
 E067,Which German drivers won at home?,home_advantage,near_miss,home_advantage,llm said 'home_advantage',True
@@ -83,3 +83,9 @@ E081,Who won the Indy 500 in 2016?,out_of_scope,near_miss,out_of_scope,"guard: a
 E082,Which NBA team has the most titles?,out_of_scope,reworded,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
 E083,translate good morning into French,out_of_scope,casual,out_of_scope,"guard: no Formula 1 driver, team, circuit, race or term found",True
 E084,what's the weather in Cairo today,out_of_scope,casual,out_of_scope,"guard: asks for weather, which the knowledge graph does not contain",True
+E085,What country does the Sauber team come from?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True
+E086,first ever grand prix for the haas team?,constructor_profile,casual,constructor_profile,llm said 'constructor_profile',True
+E087,When did Ferrari last win a race?,constructor_profile,reworded,constructor_performance,llm said 'constructor_performance',False
+E088,Who won races for Brabham between 1960 and 1970?,constructor_profile,near_miss,constructor_performance,llm said 'constructor_performance',False
+E089,Are there any Japanese constructors in F1?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True
+E090,When did Toyota enter Formula 1?,constructor_profile,reworded,constructor_profile,llm said 'constructor_profile',True

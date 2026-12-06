@@ -576,6 +576,68 @@
       ]
     },
     {
+      "name": "constructor_profile",
+      "description": "Who a team IS, not how it raced: its nationality and active seasons, its debut, its first and latest win, the drivers who raced for it most, teams of a nationality.",
+      "question_types": [
+        {
+          "id": "cf_bio",
+          "desc": "nationality and active seasons of a team",
+          "required": [
+            "constructor"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "Where is McLaren from and since when has it raced in Formula 1?"
+        },
+        {
+          "id": "cf_debut",
+          "desc": "first Grand Prix of a team and its drivers that day",
+          "required": [
+            "constructor"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "When did Red Bull make its Formula 1 debut?"
+        },
+        {
+          "id": "cf_first_win",
+          "desc": "first and latest Grand Prix win of a team",
+          "required": [
+            "constructor"
+          ],
+          "optional": [],
+          "hops": 2,
+          "example": "When did Mercedes win its first Grand Prix?"
+        },
+        {
+          "id": "cf_winning_drivers",
+          "desc": "drivers who won races for a team",
+          "required": [
+            "constructor"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "Which drivers have won races for Williams?"
+        },
+        {
+          "id": "cf_by_nationality",
+          "desc": "teams of a nationality",
+          "required": [
+            "nationality"
+          ],
+          "optional": [
+            "season_from",
+            "season_to"
+          ],
+          "hops": 3,
+          "example": "Which Italian teams have raced in Formula 1?"
+        }
+      ]
+    },
+    {
       "name": "podium_prediction",
       "description": "Asks the MS1 model for a podium chance of a driver at a race, usually with pre-race info such as grid slot or a pit-lane start. Future / hypothetical wording: predict, chances, will, would, if he starts.",
       "question_types": [

@@ -8,18 +8,59 @@ The labels are the generator's: a human must review them (column `reviewed`) bef
 Caveat for the report: the generator model is also one of the LLM classifiers compared.
 
   python generate_eval2.py [--model openai/gpt-oss-120b] [--per-intent 10]
+  python generate_eval2.py --model gemini-2.5-flash --out labelled_eval4 --id-prefix D    # Google Gemini
+
+A model name starting with "gemini" is called through the Gemini API (key: GEMINI_API_KEY in Milestone3/.env or the
+environment); every other name through Groq.
 """
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "llm"))
-from groq_client import GroqError, pool  # noqa: E402
+from groq_client import GroqError, load_env, pool  # noqa: E402
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+
+
+def gemini_keys():
+    """GEMINI_API_KEY / GOOGLE_API_KEY and numbered GEMINI_API_KEY_1, _2, ... (values never printed)"""
+    load_env()
+    names = ["GEMINI_API_KEY", "GOOGLE_API_KEY"] + sorted(k for k in os.environ if re.fullmatch(r"(GEMINI|GOOGLE)_API_KEY_\d+", k))
+    return [os.environ[n] for n in names if os.environ.get(n)]
+
+
+def gemini_chat(model, system, user, temperature=0.9):
+    """One Gemini call (REST, no SDK), trying each key in turn on a rate limit or server error. Errors are raised as
+    GroqError so the retry loop treats them the same."""
+    keys = gemini_keys()
+    if not keys:
+        raise SystemExit("no Gemini key: add GEMINI_API_KEY (or GEMINI_API_KEY_1, _2) to Milestone3/.env")
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": 8192, "responseMimeType": "application/json"}}
+    last = ""
+    for i, key in enumerate(keys, 1):
+        req = urllib.request.Request(GEMINI_URL.format(model), data=json.dumps(body).encode("utf-8"), method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                out = json.load(r)
+            return "".join(part.get("text", "") for part in out["candidates"][0]["content"]["parts"])
+        except urllib.error.HTTPError as e:
+            last = f"Gemini key#{i}: HTTP {e.code}: {e.read()[:300]!r}"
+            if e.code not in (429, 500, 503):
+                break
+    raise GroqError(last)
+
 
 STYLE = """Vary the style a lot, like real fans typing into a chat box:
 - some short and casual (lower case, no question mark, slang, abbreviations like GP, quali, P1, DNF), some long and formal
@@ -53,6 +94,8 @@ def ask(p, model, intents, it, n):
             + 'Return JSON only: {"questions": [{"text": "...", "qtype": "<question type id>", "entities": "key=value;...", '
               '"style": "casual|formal|typo|nickname|command|tricky"}]}. Entities use keys driver, driver2, constructor, '
               'constructor2, circuit, race, season, season_from, season_to, nationality, grid, pit_lane (empty for out_of_scope).')
+    if model.startswith("gemini"):
+        return json.loads(gemini_chat(model, system, user))["questions"]
     out = p.chat(model, [{"role": "system", "content": system}, {"role": "user", "content": user}], temperature=0.9,
                  max_tokens=4000, response_format={"type": "json_object"},
                  **({"reasoning_effort": "medium", "include_reasoning": False} if "gpt-oss" in model else
@@ -74,7 +117,8 @@ def main():
     intents = json.loads((HERE / "intents.json").read_text(encoding="utf-8"))["intents"]
     qtypes = {i["name"]: {q["id"] for q in i["question_types"]} for i in intents}
     seen = []
-    for f in ("classifier_examples.csv", "labelled_eval.csv", "labelled_eval2.csv", "labelled_eval3.csv"):
+    for f in ("classifier_examples.csv", "labelled_eval.csv", "labelled_eval2.csv", "labelled_eval3.csv",
+              "labelled_eval4.csv", "labelled_constructor_profile.csv", "labelled_rephrase.csv"):
         if f == args.out + ".csv" or not (HERE / f).exists():
             continue
         with open(HERE / f, encoding="utf-8") as fh:
@@ -82,7 +126,7 @@ def main():
 
     raw_file = HERE / f"{args.out}_raw.json"          # generated questions per intent, kept between runs
     raw = json.loads(raw_file.read_text(encoding="utf-8")) if raw_file.exists() else {}
-    p, rows, dropped = pool(), [], 0
+    p, rows, dropped = (None if args.model.startswith("gemini") else pool()), [], 0
     for it in intents:
         for attempt in range(6):
             if it["name"] in raw:

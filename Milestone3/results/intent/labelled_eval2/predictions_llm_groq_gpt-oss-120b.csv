@@ -44,7 +44,7 @@ B042,list all poles Sebastian Vettel earned in 2013,qualifying_grid,formal,quali
 B043,show the biggest grid jump in the 2005 United States Grand Prix,qualifying_grid,command,qualifying_grid,llm said 'qualifying_grid',True
 B044,how many Q3s did Checo get in 2022?,qualifying_grid,nickname,qualifying_grid,llm said 'qualifying_grid',True
 B045,tell me the overall pole‑to‑win conversion rate in F1 history,qualifying_grid,formal,out_of_scope,llm said 'out_of_scope',False
-B046,what’s Max Verstappen’s total career pole count?,qualifying_grid,casual,qualifying_grid,llm said 'qualifying_grid',True
+B046,what’s Max Verstappen’s total career pole count?,qualifying_grid,casual,driver_performance,llm said 'driver_performance',False
 B047,find the driver who lost the most positions from grid to finish at Silverstone 2008,qualifying_grid,tricky,qualifying_grid,llm said 'qualifying_grid',True
 B048,give me the Q3 appearance numbers for Ayrton Senna in 1991,qualifying_grid,no_data,qualifying_grid,llm said 'qualifying_grid',True
 B049,pls show who started P1 at the 1967 Italian GP in Monza,qualifying_grid,typo,qualifying_grid,llm said 'qualifying_grid',True
@@ -80,7 +80,7 @@ B078,Tell me the age at debut for Juan Manuel Fangio.,driver_profile,command,dri
 B079,Provide the date of birth and nationality of the 2020 champion.,driver_profile,formal,driver_profile,llm said 'driver_profile',True
 B080,"hey, what's Hamilton's podium rate at his home GP compared to away races?",home_advantage,casual,home_advantage,llm said 'home_advantage',True
 B081,Please provide the nationality that has secured the most victories at the Monaco circuit throughout history.,home_advantage,formal,race_circuit_facts,llm said 'race_circuit_facts',False
-B082,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,home_advantage,command,home_advantage,llm said 'home_advantage',True
+B082,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,home_advantage,command,driver_performance,llm said 'driver_performance',False
 B083,when did a Britsh driver last clinch a win at his home race?,home_advantage,typo,home_advantage,llm said 'home_advantage',True
 B084,list all Italian home podiums and wins across all circuits.,home_advantage,nickname,home_advantage,llm said 'home_advantage',True
 B085,Could you tell me Ascari's win percentage at his native Italian circuits versus other tracks?,home_advantage,formal,driver_performance,llm said 'driver_performance',False
@@ -92,7 +92,7 @@ B090,hey can you tell me the podium chance for Jim Clark at the 1965 Monaco GP?,
 B091,Could you estimate the probability that Lando Norris will finish on the podium if he starts from P4 at the 2023 Singapore Grand Prix?,podium_prediction,formal,podium_prediction,llm said 'podium_prediction',True
 B092,what's the podiumm chance for George Russel if he has to start from the pit lane at the 2024 Las Vegas GP?,podium_prediction,typo,podium_prediction,llm said 'podium_prediction',True
 B093,show me the podium odds for Checo if he were to line up in P2 at the 2022 Austin race.,podium_prediction,nickname,podium_prediction,llm said 'podium_prediction',True
-B094,Predict the podium likelihood for Alberto Ascari at the 1952 British Grand Prix.,podium_prediction,command,(rephrase),API connection error (GroqError),False
+B094,Predict the podium likelihood for Alberto Ascari at the 1952 British Grand Prix.,podium_prediction,command,podium_prediction,llm said 'podium_prediction',True
 B095,i wanna know if the new rookie Oscar Piastri can hit the podium starting from P10 in the 2023 Australian GP.,podium_prediction,casual,podium_prediction,llm said 'podium_prediction',True
 B096,Anyone able to provide the podium probability for Fernando Alonso when starting from the pit lane at the 2021 Saudi Arabian Grand Prix?,podium_prediction,formal,podium_prediction,llm said 'podium_prediction',True
 B097,"Please calculate the chance of a debutant driver, the 'Bulls' rookie, finishing on the podium if he qualifies P3 at the 2024 Hungarian Grand Prix.",podium_prediction,tricky,podium_prediction,llm said 'podium_prediction',True

@@ -67,6 +67,10 @@ SCOPE = {
     "pf_youngest_in_season": "Ages are measured at the driver's first race of that season.",
     "home_advantage": "Home means a race in the country matching the driver's nationality; the Indianapolis 500 is "
                       "excluded; non-starters are excluded from starts.",
+    "constructor_profile": "Active seasons and races count Grand Prix entries stored for the team name in the data; a "
+                           "team that changed its name (Toleman to Benetton, Jordan to Midland) counts as separate teams; "
+                           "the Indianapolis 500 of 1950-1960 counts as a race.",
+    "cf_by_nationality": "Nationality is the team's registered nationality as stored, not where its drivers come from.",
 }
 POINTS_TYPES = {"dp_season_stats", "dp_career_totals", "dp_with_constructor", "cp_season_stats", "hh_season_points",
                 "hh_career", "hh_constructors"}
@@ -163,10 +167,12 @@ def generate(model, messages, max_tokens=500, temperature=0.2, budget=None):
     try:
         out = pool().chat(model, messages, budget=budget, **params)
         u = out["usage"]
+        # latency_s = wall time the user waits (rate-limit waits included); request_s = the successful request alone
         return {"answer": out["content"].strip(), "latency_s": round(time.perf_counter() - t0, 3),
+                "request_s": out["latency_s"],
                 "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": u.get("completion_tokens"), "error": None}
     except (GroqError, Exception) as e:                       # missing key, rate limit, network, bad model ...
-        return {"answer": None, "latency_s": round(time.perf_counter() - t0, 3), "prompt_tokens": None,
+        return {"answer": None, "latency_s": round(time.perf_counter() - t0, 3), "request_s": None, "prompt_tokens": None,
                 "completion_tokens": None, "error": f"API connection error ({type(e).__name__})"}
 
 
@@ -184,7 +190,19 @@ def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=Non
               "answer": shown, "llm_answer": gen["answer"], "error": gen["error"], "latency_s": gen["latency_s"],
               "prompt_tokens": gen["prompt_tokens"], "completion_tokens": gen["completion_tokens"]}
     if log:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(LOG_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+        write_log(record)
     return record
+
+
+def write_log(record):
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+
+
+def log_turn(question, nlu):
+    """a turn with no answer from a model (clarify, out of scope, rephrase, no data, opening the prediction view):
+    logged too ("log every turn"), with what the session decided and the message the user saw"""
+    write_log({"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": question, "action": nlu["action"],
+               "intent": nlu.get("intent"), "question_type": nlu.get("qtype"), "entities": nlu.get("slots", {}),
+               "params": nlu.get("params"), "reply": nlu.get("message"), "trace": nlu.get("trace")})
