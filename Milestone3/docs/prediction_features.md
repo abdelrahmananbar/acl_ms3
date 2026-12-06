@@ -16,9 +16,10 @@ every decade) also matched 155/155.
 | `pit_lane` | 1 if the car starts from the pit lane | 0 or 1 |
 | `drv_pod_20` | the driver's podium rate over his previous 20 races | 0–1, or empty for a first race |
 | `team_pod_3` | the team's podium rate over its previous 3 race days (team podiums / cars; a gap of more than one season restarts the team) | 0–1, or empty for a new team |
-| `log_prior_starts` | experience: log(1 + previous starts) | 0 to 5.86 (350 starts) |
+| `log_prior_starts` | experience: log(1 + previous starts) | 0 to 6.00 (403 starts, Alonso in 2024) |
 
-The ranges come from `artifacts/feature_ranges.json`. The manual form (`validate`) refuses any value outside them, a
+The ranges come from `artifacts/feature_ranges.json`: the smallest and largest value of each input over every car in
+the data (1950–2024), so any real driver and race can be entered. The manual form (`validate`) refuses any value outside them, a
 missing grid position or experience, and a grid position that does not fit the race's field. A refused input gets no
 probability.
 

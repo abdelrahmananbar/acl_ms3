@@ -192,8 +192,10 @@ def messages(ctx, few_shot=False):
 
 
 def fallback(ex):
-    say = lambda cs: " and ".join(f"{c['label']} ({pp(c['shap'])} percentage points)" for c in cs) or "nothing"  # noqa: E731
-    return (f"API connection error. Model estimate: {pct(ex['probability'])} chance of a podium ({ex['prediction']}). "
+    """direct reading of the model's numbers, shown when the language-model call fails (the view adds the error box)"""
+    say = lambda cs: " and ".join(f"{c['label']} ({pp(c['shap'])} percentage points)"  # noqa: E731
+                                  for c in cs if round(100 * c["shap"], 1)) or "nothing"   # ~0 inputs left out
+    return (f"Model estimate: {pct(ex['probability'])} chance of a podium ({ex['prediction']}). "
             f"Pushed the estimate up: {say(ex['up'])}; pushed it down: {say(ex['down'])}.")
 
 
@@ -211,7 +213,8 @@ def explain_row(ff, ex, ctx, model=MODELS[0], few_shot=True, log=True, case=None
     else:
         msgs = messages(ctx, few_shot)
         g = generate(model, msgs, budget=budget)
-        rec |= {"prompt": msgs, "answer": g["answer"] or fallback(ex), "llm_answer": g["answer"], **g}
+        # **g first: its "answer" is None when the call failed, and must not overwrite the fallback reading
+        rec |= {"prompt": msgs, **g, "answer": g["answer"] or fallback(ex), "llm_answer": g["answer"]}
     if log:
         LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
         with open(LOG_FILE, "a", encoding="utf-8") as f:

@@ -215,6 +215,9 @@ class Session:
             out = self._answer_pending(message, t)
             if out is not None:
                 return out
+            out = self._followup_during_clarify(message, t)   # "And in 2020?" instead of yes / a name
+            if out is not None:
+                return out
             self.pending = None                         # not an answer: treat it as a new message
             self._after_clarify = True                  # ... but a vague one ("no I mean ...") is asked to rephrase
         elif set(re.findall(r"[a-z0-9]+", t)) <= REPLY_WORDS | set(ORDINAL_PICK) | FILLER and \
@@ -373,6 +376,42 @@ class Session:
         if qt["id"] == "cp_all_time":                # an all-time ranking is sorted by the statistic the question names
             res["params"]["rank_by"] = rank_by(t)
         return res
+
+    def _followup_during_clarify(self, message, t):
+        """A bare follow-up ("And in 2020?") sent instead of answering the open clarifying question. Without this it
+        was handled as a new message with no F1 word and refused as out of scope. A yes/no confirmation ("Do you mean
+        Lewis Hamilton?") counts as yes: the confirmed question is settled, then the follow-up runs on it. Any other
+        open question (several namesakes, a missing slot) is asked again and stays open.
+        None = not a bare follow-up: the caller treats the message as a new one, as before."""
+        p = self.pending
+        if p["kind"] not in ("choice", "confirm_all", "missing"):
+            return None
+        raw = extract(message)
+        if raw["drivers"] or raw["constructors"]:          # names someone: a new question
+            return None
+        saved = self.query_slots
+        self.query_slots = dict(p.get("slots") or {})      # judge the reply against the question that is waiting
+        try:
+            bare = self._is_followup(raw, t, [])
+        finally:
+            self.query_slots = saved
+        if not bare:
+            return None
+        if p["kind"] == "confirm_all" or (p["kind"] == "choice" and p.get("confirm")):
+            settled = self._answer_pending("yes", "yes")
+            note = f"Taking that as a yes to \"{p['question']}\""
+            if settled is None or settled["action"] != "answer":   # still something to ask: show that question
+                if settled is not None:
+                    settled["notes"].insert(0, note)
+                    return settled
+                return None
+            out = self._handle(message)                    # now a follow-up of the confirmed question
+            out["notes"].insert(0, note)
+            out["trace"].insert(0, "follow-up sent during a confirmation: taken as yes")
+            return out
+        return self._result("clarify", message="Please answer this first: " + p["question"], intent=p.get("intent"),
+                            slots=p.get("slots") or {}, trace=["follow-up sent during a clarifying question: asked again",
+                                                               "cache kept"])
 
     def _answer_pending(self, message, t):
         p = self.pending
