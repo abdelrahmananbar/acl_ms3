@@ -230,6 +230,7 @@ class Session:
             out = self._handle(two.group(1))
             note = {"type": "assumed", "slot": "text", "note": f"Please ask the second part separately: '{two.group(2).strip()}'"}
             out["notes"].append(note["note"])
+            out["question"] = two.group(1).strip()      # what was answered: the models get this part, not both
             if self.pending:                            # still said with the answer after a clarifying question
                 self.pending.setdefault("issues", []).append(note)
             return out

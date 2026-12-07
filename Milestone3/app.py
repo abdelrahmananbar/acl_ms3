@@ -59,7 +59,15 @@ if "sess" not in ss:
 def ask(q, models, few, status):
     before = ss.sess.snapshot()["entities"]
     status.update(label="Lights out: reading the question (intent and entities) ...")
+    replying = bool(ss.sess.pending)
     r = ss.sess.handle(q)
+    # a reply to a clarifying question ("yes", "Monza") completes the question asked before it: the models get both,
+    # not "yes" alone; a new message (not a reply) starts a new question. A follow-up sent instead of a reply ("And in
+    # 2020?") is not glued on either: taken as yes, it is its own question; asked again, the open question stays
+    during = next((x for x in r["trace"] if x.startswith("follow-up sent during")), "")
+    if not during.endswith("asked again"):
+        ss.asked = f"{ss.asked} (clarified: {q})" if replying and not during and not ss.sess._after_clarify \
+            and ss.get("asked") else r.get("question", q)
     carried = next((x.split(": ", 1)[1].split(", ") for x in r["trace"] if x.startswith("carried from cache")), [])
     t = {"q": q, "r": r, "cache": {k: v for k, v in r["slots"].items() if k in carried and before.get(k) == v}}
     if r["action"] == "answer":
@@ -68,7 +76,8 @@ def ask(q, models, few, status):
         status.update(label=f"Pit wall to {' and '.join(m.split('/')[-1] for m in models)}: writing the answers ...")
         # a failed call keeps answer()'s wording taken from the retrieved rows (brief 5.2), in its own column;
         # both models failed before: no API call (budget 0, rows shown) until the user changes Model A / B
-        recs = [answer(q, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET) for m in models]
+        recs = [answer(ss.asked, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET, message=q)
+                for m in models]
         ss.stopped = None if any(not x["error"] for x in recs) else models
         t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"]) if graphical(ret["rows"]) else None}
     else:
@@ -78,6 +87,9 @@ def ask(q, models, few, status):
         ss.pred = {"case": {"driver": p.get("driver_id"), "race": p.get("race_id"), "grid": p.get("grid"),
                             "pit_lane": p.get("pit_lane"), "team": (p.get("constructor_ids") or [None])[0],
                             "season": p.get("season")}}
+        # grid / pit lane taken from the previous question ("what about Sainz?"): kept, but marked on the form
+        ss.pred["carried"] = {f: (int(p[s]) if s == "grid" else bool(p[s]), before.get("driver") or "another driver")
+                              for s, f in (("grid", "grid_eff"), ("pit_lane", "pit_lane")) if s in carried and p.get(s)}
         ss.goto = "Prediction"                       # the view switch happens on the next run
     ss.turns.append(t)
 
@@ -220,7 +232,7 @@ def chat():
 # ------------------------------------------------------------------------------------------------ prediction view
 def load(case):
     ff = features_for(**case)
-    ss.pred = {"case": case, "ff": ff}
+    ss.pred = {"case": case, "ff": ff, "carried": ss.pred.get("carried", {})}
     ss.sel_driver, ss.sel_race = case.get("driver"), case.get("race")
     shown = ff.get("shown") or {"grid_eff": case.get("grid"), "pit_lane": case.get("pit_lane")}  # race not in the data:
     for k in FEATURES:                                                                      # keep the chat's grid
@@ -254,7 +266,10 @@ def field(col, k, ff, errors):
     else:
         v = col.number_input(f"{label} ({unit})", float(RANGES[k]["min"]), float(RANGES[k]["max"]),
                              step=1.0 if k == "grid_eff" else 0.05, key=f"in_{k}", help=help_)
-    if ff and ff["source"][k] == "default" and v == ff["shown"][k]:
+    was, who = ss.pred.get("carried", {}).get(k, (None, None))
+    if was is not None and ss.get(f"in_{k}") == was:
+        col.caption(f":orange[from your previous question ({who}): check it]")
+    elif ff and ff["source"][k] == "default" and v == ff["shown"][k]:
         col.caption(":gray[default]")
         v = ff["features"][k]                              # the model keeps the exact (unrounded) value
     elif ff and ff["source"][k] == "graph" and v == ff["shown"][k]:
@@ -277,7 +292,14 @@ def prediction():
     d = a.selectbox("Driver", [None, *drivers], key="sel_driver", format_func=lambda k: drivers.get(k, "hypothetical"))
     r = b.selectbox("Race", [None, *races], key="sel_race", format_func=lambda k: races.get(k, "not given (manual)"))
     if c.button("Load from graph", disabled=r is None, width="stretch"):
-        ss.pred = {"case": {"driver": d, "race": r, "team": (ss.pred.get("case") or {}).get("team")}}
+        # keep the grid / pit lane the user entered (typed, or given in the chat): only a grey default is recomputed
+        # for the new driver / race, with experience and the form rates (brief 4a: the user can edit any value)
+        src, shown = (ff or {}).get("source", {}), (ff or {}).get("shown", {})
+        given = {k: v for k in ("grid_eff", "pit_lane") if (v := ss.get(f"in_{k}")) is not None
+                 and not (src.get(k) == "default" and v == shown.get(k))}
+        ss.pred = {"case": {"driver": d, "race": r, "team": (ss.pred.get("case") or {}).get("team"),
+                            "grid": given.get("grid_eff"), "pit_lane": given.get("pit_lane")},
+                   "carried": ss.pred.get("carried", {})}       # still marked until the user changes it
         st.rerun()
     if ff and "message" in ff:
         st.warning(ff["message"])
@@ -290,7 +312,9 @@ def prediction():
     row = {k: row[k] for k in FEATURES}
     st.markdown('<div class="legend"><span><b>from the graph</b> computed from races before this one</span>'
                 '<span><b>default</b> not given: the model\'s estimate, edit it if you know better</span>'
-                '<span><b>no mark</b> your value</span></div>', unsafe_allow_html=True)
+                '<span><b>no mark</b> your value</span>'
+                + ('<span><b>orange</b> carried from your previous question, not given for this driver</span>'
+                   if ss.pred.get("carried") else '') + '</div>', unsafe_allow_html=True)
     for m in errors:                                 # a message about no single field (e.g. the grid of this race)
         if not any(m.lower().startswith(META[k][0].lower()) for k in FEATURES):
             st.error(m)

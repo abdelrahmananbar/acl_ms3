@@ -176,14 +176,16 @@ def generate(model, messages, max_tokens=500, temperature=0.2, budget=None):
                 "completion_tokens": None, "error": f"API connection error ({type(e).__name__})"}
 
 
-def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=None):
-    """nlu = Session.handle(...) result; retrieval = templates.retrieve(...) result. Returns a full turn record."""
+def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=None, message=None):
+    """nlu = Session.handle(...) result; retrieval = templates.retrieve(...) result. Returns a full turn record.
+    message = what the user typed, when the question is longer (a reply to a clarifying question); logged as is."""
     entities = nlu.get("slots", {})
     notes = list(nlu.get("notes", ())) + ([retrieval["order"]] if retrieval.get("order") else [])
     msgs = build_messages(question, nlu["intent"], nlu["qtype"], entities, retrieval["rows"], notes, few_shot)
     gen = generate(model, msgs, budget=budget)
     shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
-    record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": question, "intent": nlu["intent"],
+    record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": message or question, "question": question,
+              "intent": nlu["intent"],
               "question_type": nlu["qtype"], "entities": entities, "template": retrieval["template"],
               "cypher": retrieval["cypher"], "params": retrieval["params"], "results": retrieval["rows"],
               "graph_seconds": retrieval["seconds"], "prompt": msgs, "model": model, "few_shot": few_shot,
