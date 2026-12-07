@@ -1,6 +1,7 @@
 """App tests with Streamlit's AppTest (needs Neo4j).
-  python Milestone3/test_app.py                               # single-node trace + prediction view (1 Groq call)
-  GROQ_KEYS=none python Milestone3/test_app.py api_failure    # no working key: wording from the rows, error text
+  python Milestone3/test_app.py                               # single-node trace + prediction view + experience range
+                                                              # (needs a working Groq key: see test_single_node_answer)
+  GROQ_KEYS=none python Milestone3/test_app.py api_failure prediction_nokey   # no working key: fallback wording + error
 """
 import sys
 from pathlib import Path
@@ -11,7 +12,9 @@ APP = str(Path(__file__).resolve().parent / "app.py")
 
 
 def test_single_node_answer():
-    """driver profile (pf_bio): the subgraph is one Driver node, no edges; the trace renders without a crash"""
+    """driver profile (pf_bio): the subgraph is one Driver node, no edges; the trace renders without a crash.
+    Needs a working Groq key: the deployed LLM classifier reads "Tell me about ..." as driver_profile, while the rules
+    fallback (no key) reads it as driver_performance (career totals)."""
     at = AppTest.from_file(APP, default_timeout=300)
     at.run()
     at.chat_input[0].set_value("Tell me about Lewis Hamilton").run()
@@ -64,8 +67,40 @@ def test_prediction_view():
     print(m, "|", rec["model"], "|", rec["answer"][:120])
 
 
+def test_prediction_nokey():
+    """brief 3a / 5.2 in the prediction view: when the language-model call fails, the explanation falls back to a
+    direct reading of the model's numbers (it used to be None) and the failure shows only "API connection error".
+    Run with GROQ_KEYS=none."""
+    at = AppTest.from_file(APP, default_timeout=600)
+    at.run()
+    at.chat_input[0].set_value("Will Lando Norris get a podium at the 2023 Monaco Grand Prix?").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    ex, rec, fin = at.session_state.pred["out"]
+    assert rec["error"] and rec["llm_answer"] is None, rec
+    assert rec["answer"] and rec["answer"].startswith("Model estimate:"), rec["answer"]
+    assert [e.value for e in at.error] == ["API connection error"], [e.value for e in at.error]
+
+
+def test_experience_range():
+    """a driver with more previous starts than the training seasons had (Alonso, 403 before the 2024 Abu Dhabi GP)
+    keeps his real value from the graph to the model: the form used to cap it at 350 and Streamlit reset it to 0"""
+    import math
+    at = AppTest.from_file(APP, default_timeout=600)
+    at.run()
+    at.chat_input[0].set_value("Predict Alonso at the 2024 Abu Dhabi Grand Prix from P10").run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state.in_log_prior_starts == 403, at.session_state.in_log_prior_starts
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    ex, rec, fin = at.session_state.pred["out"]
+    sent = rec["features"]["features"]["log_prior_starts"]
+    assert abs(sent - math.log1p(403)) < 1e-9 and rec["features"]["source"]["log_prior_starts"] == "graph", rec["features"]
+
+
 if __name__ == "__main__":
-    tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view}
-    for name in sys.argv[1:] or ["single", "prediction"]:
+    tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view,
+             "prediction_nokey": test_prediction_nokey, "experience": test_experience_range}
+    for name in sys.argv[1:] or ["single", "prediction", "experience"]:
         tests[name]()
         print(f"{tests[name].__name__} passed")

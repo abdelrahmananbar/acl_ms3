@@ -209,10 +209,12 @@ def main():
     cols = ["raceId", "driverId", "constructorId", "year", "round", "date", "name", "circuitId", "grid", "grid_eff", "pit_lane",
             "drv_pod_20", "team_pod_3", "log_prior_starts", "prev_races", "positionOrder", "podium"]
     r[cols].to_csv(OUT / "feature_table.csv", index=False)
-    trn = r[yr <= 2021]
-    ranges = {f: {"min": float(trn[f].min()), "max": float(trn[f].max())} for f in FEATURES}
-    ranges["grid_eff"]["max_field"] = int(trn["field"].max())
-    ranges["prev_races"] = {"min": 0, "max": int(trn["prev_races"].max())}
+    # valid form inputs = every value a real car had in the data (1950-2024), not only the training seasons: with
+    # 1950-2021 alone the experience cap was 350 starts, and Alonso (2022-24, up to 403) or Hamilton (late 2024) were
+    # refused by the form (the model itself accepts any value; nothing is refit)
+    ranges = {f: {"min": float(r[f].min()), "max": float(r[f].max())} for f in FEATURES}
+    ranges["grid_eff"]["max_field"] = int(r["field"].max())
+    ranges["prev_races"] = {"min": 0, "max": int(r["prev_races"].max())}
     (OUT / "feature_ranges.json").write_text(json.dumps(ranges, indent=2), encoding="utf-8")
     print(f"saved to {OUT}: podium_model.joblib, explainer_data.npz, global_importance.json, feature_table.csv, feature_ranges.json")
     print("global SHAP (mean |SHAP|):", mean_abs)

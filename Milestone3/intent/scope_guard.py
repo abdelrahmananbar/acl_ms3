@@ -51,8 +51,11 @@ def example_words():
     with open(Path(__file__).resolve().parent.parent / "data" / "classifier_examples.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     words = lambda oos: {w for r in rows if (r["intent"] == "out_of_scope") == oos for w in re.findall(r"[a-z]+", normalize(r["text"]))}
-    return frozenset(w for w in words(False) - words(True) - FILLER if rank and rank.get(w, COMMON_RANK) >= COMMON_RANK
-                     and not mention_types(w))
+    # 3+ letters: the English list has no shorter words, so fragments ("s" of "what's" / "Hamilton's", "f", "p", "by",
+    # "up") would count as F1 words and let "What's the capital of France?" past the guard. Short F1 terms
+    # (f1, gp, q3) are in F1_WORDS.
+    return frozenset(w for w in words(False) - words(True) - FILLER if len(w) >= 3 and rank
+                     and rank.get(w, COMMON_RANK) >= COMMON_RANK and not mention_types(w))
 
 
 def f1_signal(text):

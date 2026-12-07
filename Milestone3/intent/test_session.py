@@ -235,6 +235,26 @@ CONVERSATIONS = {
         ("How many podiums did Leclerc get in 2022?", "answer", "driver_performance",
          {"driver": "Charles Leclerc", "season": "2022"}, [], NO_NOTES),
     ],
+    # audit H1: a follow-up typed instead of answering the open question was refused as out of scope
+    "follow-up during a yes/no confirmation: taken as yes (Hamilton)": [
+        ("How many wins did Hamilton get in 2019?", "clarify", "driver_performance", {"season": "2019"}, ["driver"]),
+        ("And in 2020?", "answer", "driver_performance", {"driver": "Lewis Hamilton", "season": "2020"}, [],
+         "Taking that as a yes"),
+    ],
+    "follow-up during a yes/no confirmation: taken as yes (Hill)": [
+        ("Hill wins in 1996", "clarify", "driver_performance", {"season": "1996"}, ["driver"]),
+        ("And in 1995?", "answer", "driver_performance", {"driver": "Damon Hill", "season": "1995"}, []),
+    ],
+    "follow-up during a choice between namesakes: asked again, then answered": [
+        ("How many wins did Schumacher get in 2002?", "clarify", "driver_performance", {"season": "2002"}, ["driver"]),
+        ("And in 2003?", "clarify", "driver_performance", {"season": "2002"}, ["driver"], "Please answer this first"),
+        ("Michael", "answer", "driver_performance", {"driver": "Michael Schumacher", "season": "2002"}, []),
+    ],
+    # audit M1: "s" of "What's" (and other 1-2 letter fragments) counted as an F1 word
+    "contractions and short words are not F1 words": [
+        ("What's the capital of France?", "refuse", None, {}, []),
+        ("What's the tallest mountain in Europe?", "refuse", None, {}, []),
+    ],
 }
 
 
