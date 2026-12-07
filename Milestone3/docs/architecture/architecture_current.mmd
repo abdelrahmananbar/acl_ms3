@@ -1,0 +1,89 @@
+%% Milestone 3 system architecture: current implementation (branch wahba @ 4457964)
+%% Editable source. The report figure (architecture_current.svg / .png) is drawn by build_architecture_svg.py
+%% with the same blocks and arrows. Every block and arrow is traced to code in ARCHITECTURE.md, section D3.
+flowchart TB
+    USER([User])
+
+    subgraph UIIN["① Streamlit interface: input · app.py, ui.py"]
+        CHAT["<b>Chat view: user message</b><br/>follow-ups, replies to clarifying questions"]
+        FORM["<b>Prediction view: input form</b><br/>pre-filled from the chat or filled by hand<br/>driver / race lists read from ④"]
+    end
+
+    subgraph PRE["② Input preprocessing · intent/session.py → Session.handle()"]
+        CLS["<b>Intent classification</b><br/>scope guard (rules) → LLM qwen3.8-27b on ⑥<br/>→ rule classifier if the API fails · 12 intents"]
+        ENT["<b>Entity extraction and resolution</b><br/>drivers · teams · circuits · races · seasons"]
+        SES["<b>Session state</b><br/>entity cache · follow-ups · clarifying questions"]
+        ROUTE{"<b>Route</b><br/>by action"}
+        CSV[("Kaggle CSVs · Data/<br/>name ↔ ID lookup only")]
+    end
+
+    subgraph QA["③ Question answering · graph retrieval → language models"]
+        TPL["<b>Template retrieval</b><br/>graph/templates.py → retrieve()<br/>49 parameterised Cypher templates"]
+        SUB["<b>Subgraph for the trace</b><br/>graph/subgraph.py"]
+        PROMPT["<b>Grounded prompt</b> · llm/answer.py<br/>persona · rows · task · scope notes<br/>zero- or few-shot · same for every model"]
+        MA["<b>Model A</b> (sidebar)"]
+        MB["<b>Model B</b> (sidebar)"]
+        FB["<b>Fallback when a call fails</b><br/>'API connection error' + answer worded from the rows"]
+    end
+
+    KG[("<b>④ Shared Neo4j knowledge graph</b><br/>Milestone 2 schema, read only<br/>one connection: graph/db.py<br/>used by ③ and ⑤")]
+
+    subgraph PP["⑤ Podium prediction · prediction/"]
+        FEAT["<b>Pre-race features</b> · features.py<br/>one query: results before the race<br/>(race's own finish masked) → M1 feature code"]
+        VAL["<b>Validation</b> · validate()<br/>data-derived ranges"]
+        MODEL["<b>Saved Milestone 1 model</b> · podium_model.py<br/>MICE → scaler → logistic regression<br/>threshold 0.3337 · never refit"]
+        XAI["<b>Live local explanation</b><br/>SHAP permutation + LIME"]
+        FACTS["<b>Pre-race graph facts</b><br/>circuit history · last 5 results · team reliability<br/>date &lt; scored race"]
+        CTX["<b>Explanation context</b> · explain.py"]
+        EXPL["<b>LLM explanation</b><br/>model chosen in the sidebar · fallback text"]
+        ART[("artifacts/<br/>ranges · model · SHAP/LIME data<br/>global importance · built offline")]
+    end
+
+    GROQ["<b>⑥ Groq API (external)</b><br/>qwen3.8-27b · gpt-oss-120b · gpt-oss-20b · allam-2-7b<br/>keys from .env, round-robin · llm/groq_client.py"]
+
+    subgraph UIOUT["① Streamlit interface: output"]
+        OUTQA["<b>Chat view: answers side by side</b><br/>trace: intent · entities · Cypher · rows · subgraph"]
+        OUTPP["<b>Prediction view: result</b><br/>probability · class · actual finish · SHAP/LIME chart · explanation"]
+        LOG[("logs/turns.jsonl")]
+    end
+
+    USER -->|question| CHAT
+    USER -->|feature values| FORM
+    CHAT --> CLS --> ENT --> SES --> ROUTE
+    CSV -.-> ENT
+    ROUTE ==>|clarify · refuse · rephrase · no data| CHAT
+    ROUTE ==>|"answer: question type + parameters"| TPL
+    ROUTE ==>|"predict: driver · race · grid"| FORM
+
+    TPL <==>|Cypher| KG
+    SUB <==>|paths| KG
+    TPL -->|rows| PROMPT --> MA & MB
+    MA & MB -.->|LLM calls| GROQ
+    MA & MB --> FB
+    MA & MB -->|answers + rows| OUTQA
+    SUB -->|subgraph| OUTQA
+
+    FORM -->|driver + race| FEAT
+    FORM -->|manual values| VAL
+    FEAT <==>|results| KG
+    FEAT --> VAL --> MODEL -->|probability · class| XAI --> CTX
+    FACTS <==>|history| KG
+    FACTS --> CTX --> EXPL
+    EXPL -.->|LLM call| GROQ
+    EXPL --> OUTPP
+    VAL & MODEL & XAI & CTX -.- ART
+
+    classDef ui fill:#eef2f7,stroke:#5b6b82,color:#1d2633
+    classDef pre fill:#f1ecfb,stroke:#7356b8,color:#22163f
+    classDef qa fill:#e7f1fb,stroke:#2f6db5,color:#0f2a47
+    classDef pp fill:#e7f5eb,stroke:#2e8b57,color:#113d24
+    classDef kg fill:#fff1c7,stroke:#b8860b,stroke-width:3px,color:#3d2c00
+    classDef ext fill:#ffffff,stroke:#7a7a7a,color:#2b2b2b
+    classDef fail fill:#fdecea,stroke:#c0392b,color:#5a1a12
+    class USER,CHAT,FORM,OUTQA,OUTPP ui
+    class CLS,ENT,SES,ROUTE pre
+    class TPL,SUB,PROMPT,MA,MB qa
+    class FEAT,VAL,MODEL,XAI,FACTS,CTX,EXPL pp
+    class KG kg
+    class GROQ,CSV,ART,LOG ext
+    class FB fail

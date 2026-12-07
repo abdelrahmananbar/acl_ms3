@@ -102,7 +102,7 @@ The same check runs again inside `predict_and_explain`, so no code path can scor
 | the feature values | each input in words, with its source: given by the user, from the graph, default, or filled by the model |
 | the strongest positive and negative local contributions | every input with a non-zero SHAP contribution, in percentage points from the average car (12.5%), largest first |
 | the SHAP global importance findings from MS1 | the mean contribution size of each input on the MS1 test seasons 2022–2024 (grid 10.4, driver form 3.7, team form 2.4, experience 0.2, pit lane 0.04 percentage points) |
-| pre-race graph facts, dated strictly before the race | one Cypher query (`explain.FACTS`): the driver's record at the circuit, his last 5 finishes, and the team's finish rate over its last 20 cars (reliability), all with `date < race date` |
+| pre-race graph facts, dated strictly before the race | one Cypher query (`explain.FACTS_Q`): the driver's record at the circuit, his last 5 finishes, and the team's finish rate over its last 20 cars (reliability), all with `date < race date` |
 | | plus the probability, the class, the threshold and whether LIME agrees |
 
 ### 4.2 What the explanation must do, and how

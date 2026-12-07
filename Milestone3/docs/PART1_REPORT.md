@@ -11,7 +11,7 @@ everything was evaluated, and which classifier is deployed and why. Paths are re
 The brief asks for at least 10 question types (at least one per row of the table in Section 2), plus an
 out-of-scope intent and a podium-prediction intent. We use **12 intents**: the 7 table rows, 3 extra
 in-scope intents, `podium_prediction` and `out_of_scope`. Each intent is a family of questions split into
-**58 question types** (49 answerable by a Cypher template, 4 prediction types, 4 out-of-scope types). The
+**57 question types** (49 answerable by a Cypher template, 4 prediction types, 4 out-of-scope types). The
 alternatives considered for the extra intents are compared in `docs/10th_intent_candidates.pdf`.
 
 The full definition is in `data/intents.json`: for each question type, a description, the required and optional
