@@ -17,7 +17,7 @@ from db import run  # noqa: E402
 from explain import context, explain_row, predict_and_explain  # noqa: E402
 from features import FEATURES, META, RANGES, features_for, validate  # noqa: E402
 from groq_client import APP_BUDGET  # noqa: E402
-from session import Session, deployed_classifier  # noqa: E402
+from session import QTYPES, Session, deployed_classifier  # noqa: E402
 from subgraph import graphical, subgraph  # noqa: E402
 from templates import retrieve  # noqa: E402
 
@@ -110,7 +110,9 @@ def draw(g, key):
 def trace(t, i):
     r, ret = t["r"], t["ret"]
     with st.expander("Retrieval trace"):
-        st.markdown(f"Intent **{r['intent']}** · question type `{r['qtype']}`")
+        desc = QTYPES.get(r["qtype"], {}).get("desc")
+        st.markdown(f"**{(r['intent'] or '').replace('_', ' ').capitalize()}**" + (f" · {desc}" if desc else "")
+                    + f"  \nintent `{r['intent']}` · question type `{r['qtype']}`")
         if r["slots"]:
             st.dataframe(pd.DataFrame(r["slots"].items(), columns=["entity", "value"]), hide_index=True)
         g_tab, q_tab, r_tab = st.tabs(["Graph", "Cypher", f"Results ({len(ret['rows'])})"])
@@ -172,13 +174,14 @@ def show(t, i, last):
                         st.rerun()
             return
         for col, rec in zip(st.columns(2, gap="large"), t["answers"]):
-            ui.chip(rec["model"], col)
-            col.write(rec["answer"])
+            card = col.container(border=True)
+            ui.chip(rec["model"], card)
             if rec["error"]:
-                col.error("API connection error")
-            elif rec.get("latency_s") is not None:
+                card.error("API connection error")
+            card.write(rec["answer"])
+            if not rec["error"] and rec.get("latency_s") is not None:
                 ui.meta(f"{rec['latency_s']:.1f} s · {rec['prompt_tokens'] or 0:,} tokens in · "
-                        f"{rec['completion_tokens'] or 0:,} out", col)
+                        f"{rec['completion_tokens'] or 0:,} out", card)
         trace(t, i)
 
 
@@ -210,6 +213,7 @@ def welcome():
 
 def chat():
     sb = st.sidebar
+    sb.subheader("Models")
     models = [sb.selectbox("Model A", MODELS, 0), sb.selectbox("Model B", MODELS, 1)]
     few = sb.toggle("Few-shot prompt", True)
     if ss.get("stopped") == models:
@@ -318,6 +322,7 @@ def prediction():
     for m in errors:                                 # a message about no single field (e.g. the grid of this race)
         if not any(m.lower().startswith(META[k][0].lower()) for k in FEATURES):
             st.error(m)
+    st.sidebar.subheader("Model")
     model = st.sidebar.selectbox("Explanation model", MODELS, 0)
     few = st.sidebar.toggle("Few-shot prompt", True)
     if st.button("Predict", type="primary"):
@@ -357,9 +362,9 @@ def prediction():
         with right:
             st.markdown("**Explanation**")
             ui.chip(rec["model"])
-            st.write(rec["answer"])
             if rec.get("error"):
                 st.error("API connection error")
+            st.write(rec["answer"])
 
 
 if "goto" in ss:

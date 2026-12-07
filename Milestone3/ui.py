@@ -23,6 +23,7 @@ warnings.filterwarnings("ignore", message="Paramter `labeled` is deprecated")
 
 THEME = {"bg": "#15151E", "card": "#1F1F2B", "raised": "#2C2C3A", "border": "rgba(255,255,255,0.08)",
          "text": "#F3F3F5", "muted": "#9C9CAB", "faint": "#6B6B7B", "accent": "#E10600",
+         "faint_text": "#8E8E9D", "accent_text": "#FF5A4F",   # text versions: 5.6:1 and 5.9:1 on bg (WCAG AA)
          "up": "#338CED", "down": "#E76624"}
 
 # node label -> (colour, icon); categorical slots in a fixed order, Status as a neutral (it is metadata). Icons are
@@ -39,7 +40,7 @@ CSS = f"""
 /* numbers line up in tables and metrics */
 [data-testid="stMetricValue"], [data-testid="stDataFrame"], .tnum {{ font-variant-numeric: tabular-nums; }}
 /* header: eyebrow, title, kerb stripe */
-.hdr-eyebrow {{ color: {THEME['accent']}; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.16em;
+.hdr-eyebrow {{ color: {THEME['accent_text']}; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.16em;
                text-transform: uppercase; margin-bottom: 0.25rem; }}
 .hdr-title {{ font-size: 2.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; margin: 0; }}
 .hdr-sub {{ color: {THEME['muted']}; font-size: 1rem; margin: 0.375rem 0 0.75rem; }}
@@ -53,7 +54,7 @@ CSS = f"""
 /* model id chip above each answer */
 .chip {{ display: inline-block; background: {THEME['raised']}; color: {THEME['text']}; border-radius: 0.25rem;
         padding: 0.125rem 0.5rem; font: 600 0.75rem monospace; letter-spacing: 0.02em; margin-bottom: 0.5rem; }}
-.meta {{ color: {THEME['faint']}; font-size: 0.8rem; font-variant-numeric: tabular-nums; }}
+.meta {{ color: {THEME['faint_text']}; font-size: 0.8rem; font-variant-numeric: tabular-nums; }}
 /* probability bar: track, fill, threshold tick */
 .pbar {{ position: relative; height: 12px; background: {THEME['raised']}; border-radius: 4px; margin: 0.5rem 0 1.75rem; }}
 .pbar-fill {{ height: 100%; border-radius: 4px; }}
