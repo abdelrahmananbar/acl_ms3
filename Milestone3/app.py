@@ -5,6 +5,8 @@ Look and shared components: ui.py.
 import sys
 from pathlib import Path
 
+import html
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -15,10 +17,10 @@ import ui  # noqa: E402
 from answer import MODELS, answer, log_turn  # noqa: E402
 from db import run  # noqa: E402
 from explain import context, explain_row, predict_and_explain  # noqa: E402
-from features import FEATURES, META, RANGES, features_for, validate  # noqa: E402
+from features import FEATURES, META, RANGES, features_for, ordinal, validate  # noqa: E402
 from groq_client import APP_BUDGET  # noqa: E402
 from session import QTYPES, Session, deployed_classifier  # noqa: E402
-from subgraph import graphical, subgraph  # noqa: E402
+from subgraph import FULL_CAP, FULL_PATHS, graphical, subgraph  # noqa: E402
 from templates import retrieve  # noqa: E402
 
 WHOLE = {"grid_eff": ("grid slot", RANGES["grid_eff"], float),                    # form label, range, form -> model
@@ -79,7 +81,13 @@ def ask(q, models, few, status):
         recs = [answer(ss.asked, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET, message=q)
                 for m in models]
         ss.stopped = None if any(not x["error"] for x in recs) else models
-        t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"], ret["rows"]) if graphical(ret["rows"], r["qtype"]) else None}
+        drawn = graphical(ret["rows"], r["qtype"])
+        # a computed value (a count, a total) is shown as the value (brief 5.3); the nodes it was computed over are
+        # still fetched, to show where the number comes from. Only names are ringed then: a count's digits ("22")
+        # would ring unrelated nodes that happen to hold that number
+        hl = ret["rows"] if drawn else [{k: v for k, v in row.items() if isinstance(v, str)} for row in ret["rows"]]
+        t |= {"ret": ret, "answers": recs, "value_only": not drawn, "hl_rows": hl,
+              "graph": subgraph(r["qtype"], r["params"], hl) if ret["rows"] else None}
     else:
         log_turn(q, r)                               # clarify / refuse / rephrase / no data / predict
     if r["action"] == "predict":
@@ -94,22 +102,64 @@ def ask(q, models, few, status):
     ss.turns.append(t)
 
 
-def draw(g, key):
-    n = len(g["nodes"])
-    st.caption(f"Subgraph: showing {n} of {g['total']} nodes" if g["total"] > n else f"Subgraph: {n} nodes")
-    ui.graph(g, key)
+def tables(g):
     for col, (name, rows) in zip(st.columns(2), (("Nodes", g["nodes"]), ("Edges", g["edges"]))):
         if rows:                                     # an empty table (a lone node) is skipped
-            col.markdown(f"**{name}**")
-            col.dataframe(pd.DataFrame(rows).drop(columns=["id", "_s", "_e"], errors="ignore"), hide_index=True)
+            col.markdown(f"**{name}** · {len(rows)}")
+            df = pd.DataFrame(rows).drop(columns=["id", "_s", "_e"], errors="ignore")
+            if "detail" in df:                       # position, points, lap ... as one readable column
+                df["detail"] = df["detail"].map(lambda d: ", ".join(f"{k} {v}" for k, v in (d or {}).items()))
+            if "answer" in df:
+                df["answer"] = df["answer"].map({True: "✓", False: ""})
+                df = df.rename(columns={"answer": "in answer"})
+            col.dataframe(df, hide_index=True)
     if g["statements"]:
         st.markdown("**Relationships**")
         st.code("\n".join(f"{s}   x{c}" for s, c in g["statements"].items()), language="cypher")
 
 
+def draw(g, key, kind="Subgraph"):
+    """one graph view. The brief's minimum (5.3), always on screen: the drawing, the node table, the edge table and
+    the relationship statements. Extras below them, folded: the graph written out fact by fact, and the query that
+    fetched it"""
+    n = len(g["nodes"])
+    st.caption(f"{kind}: showing {n} of {g['total']} nodes" if g["total"] > n else f"{kind}: all {n} nodes")
+    ui.story(g, full=kind != "Subgraph")
+    ui.legend(g)
+    ui.graph(g, key)
+    st.caption("Big circles are drivers and teams, small ones single race records (\"Leclerc · P3\" = Leclerc "
+               "finished 3rd). Ringed circles hold a value from the answer. Each arrow is labelled with its relationship "
+               "(FOR_RACE, BY_DRIVER, ...). Scroll to zoom, drag to move, click a circle for its details.")
+    tables(g)                                        # node table, edge table, relationship statements
+    with st.expander("Written out, fact by fact", icon=":material/article:"):
+        ui.written(g)
+    with st.expander("The query that fetched this graph", icon=":material/code:"):
+        st.caption("The template's own MATCH clauses and filters, each pattern returned as a path; paths that "
+                   "show the answer's values come first.")
+        st.code(g["cypher"], language="cypher")
+
+
+def graph_views(t, i):
+    """the answer subgraph (the nodes behind the answer, capped at 40) or the full graph (every node and edge the
+    template matched, up to FULL_CAP); the full graph is queried the first time it is opened, then kept in the turn"""
+    r, g = t["r"], t["graph"]
+    pick = st.segmented_control("Graph view", ["Answer subgraph", "Full graph"], default="Answer subgraph",
+                                key=f"gv{i}", label_visibility="collapsed")
+    if pick == "Full graph":
+        if "full" not in t:
+            with st.spinner("Loading every node and edge the query matched ..."):
+                t["full"] = subgraph(r["qtype"], r["params"], t.get("hl_rows", t["ret"]["rows"]), FULL_CAP,
+                                     FULL_PATHS)
+        draw(t["full"], f"full{i}", "Full graph")
+    else:
+        draw(g, f"graph{i}")
+
+
 def trace(t, i):
     r, ret = t["r"], t["ret"]
-    with st.expander("Retrieval trace"):
+    n = len(ret["rows"])
+    what = (r["intent"] or "").replace("_", " ")
+    with st.expander(f"Retrieval trace · {what} · {n} row{'' if n == 1 else 's'} from the graph", icon=":material/route:"):
         desc = QTYPES.get(r["qtype"], {}).get("desc")
         st.markdown(f"**{(r['intent'] or '').replace('_', ' ').capitalize()}**" + (f" · {desc}" if desc else "")
                     + f"  \nintent `{r['intent']}` · question type `{r['qtype']}`")
@@ -117,13 +167,22 @@ def trace(t, i):
             st.dataframe(pd.DataFrame(r["slots"].items(), columns=["entity", "value"]), hide_index=True)
         g_tab, q_tab, r_tab = st.tabs(["Graph", "Cypher", f"Results ({len(ret['rows'])})"])
         with g_tab:
-            if t["graph"] and t["graph"]["nodes"]:
-                draw(t["graph"], f"graph{i}")
-            elif ret["rows"] and not graphical(ret["rows"], r["qtype"]):
+            value_only = t.get("value_only", ret["rows"] and not graphical(ret["rows"], r["qtype"]))
+            if ret["rows"] and value_only:                        # the value first (brief 5.3) ...
                 cells = [{k: v if isinstance(v, (int, float, str)) or v is None else str(v) for k, v in row.items()}
                          for row in ret["rows"]]                  # a list / map cell shown as text
-                st.dataframe(pd.DataFrame([(k, str(v)) for k, v in cells[0].items()], columns=["field", "value"])
-                             if len(cells) == 1 else pd.DataFrame(cells), hide_index=True)   # one row: field / value
+                if len(cells) == 1:                               # one row: a timing board of its values
+                    ui.board(cells[0])
+                else:
+                    st.dataframe(pd.DataFrame(cells), hide_index=True)
+                if t.get("graph") and t["graph"]["nodes"]:        # ... the nodes it was computed over: an extra,
+                    with st.expander("Where this value comes from (the nodes it was computed over)",   # folded
+                                     icon=":material/hub:"):
+                        st.caption("The value above was computed by the query (a count or a total), so it is not "
+                                   "a node itself. These are the nodes and links it was computed over.")
+                        graph_views(t, i)
+            elif t.get("graph") and t["graph"]["nodes"]:
+                graph_views(t, i)
             elif ret["rows"]:
                 st.caption("No subgraph to draw for these rows: see Results.")
             else:
@@ -135,6 +194,8 @@ def trace(t, i):
             if ret["rows"]:
                 df = pd.DataFrame(ret["rows"])
                 st.dataframe(df, hide_index=True)
+                with st.expander("Raw JSON", icon=":material/data_object:"):
+                    st.json(ret["rows"])
                 st.download_button("Download CSV", df.to_csv(index=False), f"results_{i + 1}.csv", "text/csv",
                                    key=f"csv{i}")
             else:
@@ -162,10 +223,8 @@ def show(t, i, last):
     st.chat_message("user").write(t["q"])
     r = t["r"]
     with st.chat_message("assistant"):
-        for x in r["notes"]:
-            st.caption(x)
-        if t["cache"]:
-            st.caption("from cache: " + ", ".join(f"{k} = {v}" for k, v in t["cache"].items()))
+        ui.tags([("note", x) for x in r["notes"]]
+                + [("from cache", f"{k} = {v}") for k, v in t["cache"].items()])
         if "answers" not in t:                       # clarify / refuse / rephrase / no_data / predict: no trace
             st.write(r["message"] or "Opening the prediction view with: "
                      + ", ".join(f"{k} = {v}" for k, v in r["slots"].items()))
@@ -176,15 +235,14 @@ def show(t, i, last):
                         ss.queued = reply
                         st.rerun()
             return
-        for col, rec in zip(st.columns(2, gap="large"), t["answers"]):
+        for col, slot, rec in zip(st.columns(2, gap="large"), "AB", t["answers"]):
             card = col.container(border=True)
-            ui.chip(rec["model"], card)
             if rec["error"]:
                 card.error("API connection error")
-            card.write(rec["answer"])
-            if not rec["error"] and rec.get("latency_s") is not None:
-                ui.meta(f"{rec['latency_s']:.1f} s · {rec['prompt_tokens'] or 0:,} tokens in · "
-                        f"{rec['completion_tokens'] or 0:,} out", card)
+            meta = "" if rec["error"] or rec.get("latency_s") is None else (
+                f"{rec['latency_s']:.1f} s · {rec['prompt_tokens'] or 0:,} tokens in · {rec['completion_tokens'] or 0:,} out")
+            ctx = (rec.get("prompt") or [{}])[-1].get("content", "")    # what the model was given: rows + notes
+            ui.answer_card(slot, rec["model"], rec["answer"], ctx, meta, card)
         trace(t, i)
 
 
@@ -262,6 +320,7 @@ def actual(ff):
 def field(col, k, ff, errors):
     """one input of the form; its own validation messages appear under it"""
     label, unit, help_ = META[k]
+    label = label[:1].upper() + label[1:]
     ss.setdefault(f"in_{k}", False if k == "pit_lane" else None)
     if k == "pit_lane":
         v = float(col.checkbox(label, key=f"in_{k}", help=help_))
@@ -313,9 +372,16 @@ def prediction():
         ff = None
     errors = ss.pred.get("errors", [])
     row = {}
-    top, bottom = st.columns(3), st.columns(3)       # two rows: grid / pit lane / experience, then the form rates
-    for col, k in zip([*top, *bottom], ["grid_eff", "pit_lane", "log_prior_starts", "drv_pod_20", "team_pod_3"]):
-        row[k] = field(col, k, ff, errors)
+    left, right = st.columns([2, 3], gap="medium")   # the start (grid, pit lane) | the driver's and team's form
+    with left.container(border=True):
+        st.markdown('<span class="slant">Lights out</span> &nbsp;**Where the car starts**', unsafe_allow_html=True)
+        a, b = st.columns([3, 2], vertical_alignment="center")
+        row["grid_eff"], row["pit_lane"] = field(a, "grid_eff", ff, errors), field(b, "pit_lane", ff, errors)
+    with right.container(border=True):
+        st.markdown('<span class="slant">Form guide</span> &nbsp;**Driver and team coming into the race**',
+                    unsafe_allow_html=True)
+        for col, k in zip(st.columns(3), ["drv_pod_20", "team_pod_3", "log_prior_starts"]):
+            row[k] = field(col, k, ff, errors)
     row = {k: row[k] for k in FEATURES}
     st.markdown('<div class="legend"><span><b>from the graph</b> computed from races before this one</span>'
                 '<span><b>default</b> not given: the model\'s estimate, edit it if you know better</span>'
@@ -328,7 +394,7 @@ def prediction():
     st.sidebar.subheader("Model")
     model = st.sidebar.selectbox("Explanation model", MODELS, 0)
     few = st.sidebar.toggle("Few-shot prompt", True)
-    if st.button("Predict", type="primary"):
+    if st.button("Predict", type="primary", icon=":material/sports_score:", width="stretch"):
         fld = ff["field"] if ff else None
         ok, msgs = validate(row, fld)
         if not ok:                                   # refused: no probability; messages under the fields
@@ -341,38 +407,201 @@ def prediction():
             f2 = {**(ff or {"race": None, "team": None, "driver": None, "field": None}), "features": row, "source": src}
             ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few, budget=APP_BUDGET), actual(ff))
     if ss.pred.get("out"):
-        ex, rec, fin = ss.pred["out"]
-        st.divider()
-        a, b, c = st.columns(3)
-        a.metric("Podium probability", f"{ex['probability']:.1%}")
-        b.metric("Predicted", ex["prediction"], help=f"podium from {ex['threshold']:.1%} up (MS1 threshold)")
-        c.metric("Actual finish", fin)
-        ui.prob_bar(ex["probability"], ex["threshold"])
+        results(*ss.pred["out"], drivers.get(d) or "A hypothetical driver", races.get(r))
+
+
+SHORT = {"grid_eff": "Starting grid position", "pit_lane": "Pit-lane start", "drv_pod_20": "Driver's recent form",
+         "team_pod_3": "Team's recent form", "log_prior_starts": "Driver's experience",
+         "drv_pod_20 (filled)": "Driver's form was missing", "team_pod_3 (filled)": "Team's form was missing"}
+
+
+def value_words(c, ex):
+    """what this input is for this car, in words (the value the model used, after filling a missing one)"""
+    k, v = c["feature"], c["value"]
+    filled = k in ex["filled"]
+    if k == "grid_eff":
+        return f"starts P{int(v + 0.5)}" if v == int(v) else f"about P{int(v + 0.5)} (estimated: no grid given)"
+    if k == "pit_lane":
+        return "starts from the pit lane" if v else "starts from the grid, not the pit lane"
+    if k == "drv_pod_20":
+        return f"podium in {v:.0%} of the driver's last 20 races" + (" (unknown: filled in by the model)" if filled else "")
+    if k == "team_pod_3":
+        return f"podium with {v:.0%} of its cars in the last 3 races" + (" (unknown: filled in by the model)" if filled else "")
+    if k == "log_prior_starts":
+        n = round(np.expm1(v))
+        return "first start" if n == 0 else f"{n} previous start{'s' if n != 1 else ''}"
+    return "yes: the model filled it in" if v else "no"
+
+
+def subject(c, ex):
+    """the start of a plain sentence about one input: "Starting around 14th" + " lowered the chance ..." """
+    k, v = c["feature"], c["value"]
+    if k == "grid_eff":
+        n = int(v + 0.5)
+        return f"starting {ordinal(n)} on the grid" if v == int(v) else f"starting around {ordinal(n)} (a guess: no grid given)"
+    if k == "pit_lane":
+        return "starting from the pit lane" if v else "starting from the grid rather than the pit lane"
+    if k == "drv_pod_20":
+        return (f"a podium in {v:.0%} of the driver's last 20 races" if k not in ex["filled"]
+                else f"an unknown recent record (the model assumed {v:.0%} podiums)")
+    if k == "team_pod_3":
+        return (f"the team putting {v:.0%} of its cars on the podium in the last 3 races" if k not in ex["filled"]
+                else f"an unknown team record (the model assumed {v:.0%})")
+    if k == "log_prior_starts":
+        n = round(np.expm1(v))
+        return "this being the driver's first race" if n == 0 else f"having {n} previous race{'s' if n != 1 else ''}"
+    return "the driver's record being unknown" if "drv" in k else "the team's record being unknown"
+
+
+MODEL_CARD = """
+| | |
+|---|---|
+| Model | Milestone 1 final model: logistic regression with z-score scaling (`artifacts/podium_model.joblib`) |
+| Training data | 1950–2021, cars on the grid only |
+| Inputs | 5 pre-race inputs + 2 "(filled)" missing-data markers; empty form rates filled by MICE |
+| Threshold | 0.334 (best F1 on validation in Milestone 1) |
+| Test 2022–2024 | PR-AUC 0.7093 · ROC-AUC 0.9338 · F1 0.6652 |
+| SHAP | permutation explainer, independent masker on 100 background rows, seed 0 |
+| LIME | LimeTabularExplainer on the training matrix, discretised, random_state 42 |
+"""
+
+
+def analyst(ex, rec, shown):
+    """SHAP / LIME for an analyst: every number. Base, threshold, margin; a SHAP waterfall, this car against what the
+    model relies on overall, LIME with its rules and the rank comparison, the inputs and where they came from, and the
+    model card with the exact context the language model was given"""
+    p, th, base, a = ex["probability"], ex["threshold"], ex["base"], ex["agreement"]
+    ff = rec.get("features") or {}
+    c = st.columns(4)
+    c[0].metric("Base value", f"{base:.1%}", help="SHAP expected value: the average prediction on the background rows")
+    c[1].metric("Probability", f"{p:.1%}")
+    c[2].metric("Threshold", f"{th:.1%}")
+    c[3].metric("Margin", f"{100 * (p - th):+.1f} pp", help="probability minus threshold, in percentage points")
+
+    tabs = st.tabs(["SHAP waterfall", "LIME", "Inputs", "Model & context"])
+    with tabs[0]:
+        st.altair_chart(ui.waterfall([(x["label"], x["shap"]) for x in shown], base, p, th), width="stretch")
+        st.caption(f"Base {base:.4f} + Σ SHAP {sum(x['shap'] for x in ex['contributions']):+.4f} = {p:.4f} "
+                   "(additive by construction). Blue raised the probability, orange lowered it.")
+    with tabs[1]:
         left, right = st.columns([3, 2], gap="large")
-        t1, t2 = left.tabs(["SHAP", "LIME"])                   # missing-data markers with ~0 contribution are hidden
-        shown = [x for x in ex["contributions"] if "(filled)" not in x["feature"] or round(100 * x["shap"], 1)]
-        t1.altair_chart(ui.bars({x["label"]: 100 * x["shap"] for x in shown},
-                                f"What moved the estimate: percentage points vs the average car ({ex['base']:.1%})",
-                                1, "percentage points"), width="stretch")
-        t1.caption("Blue pushed the estimate up, orange pushed it down. The model relies on these inputs; they are "
-                   "not causes.")
-        t2.altair_chart(ui.bars({x["label"]: x["lime"] for x in shown}, "LIME weights towards a podium (no unit)", 3),
-                        width="stretch")
-        t2.caption("LIME is a second opinion; SHAP is what the explanation uses.")
-        if not ex["agreement"]["top2"]:
-            left.caption(f"SHAP and LIME rank the two biggest inputs differently here (rank agreement "
-                         f"{ex['agreement']['spearman']:.2f}).")
-        with right:
-            st.markdown("**Explanation**")
-            ui.chip(rec["model"])
-            if rec.get("error"):
-                st.error("API connection error")
-            st.write(rec["answer"])
+        left.altair_chart(ui.bars({x["label"]: x["lime"] for x in shown}, "LIME weights towards a podium (no unit)", 3),
+                          width="stretch")
+        rank_s = {x["feature"]: i + 1 for i, x in enumerate(sorted(shown, key=lambda x: -abs(x["shap"])))}
+        rank_l = {x["feature"]: i + 1 for i, x in enumerate(sorted(shown, key=lambda x: -abs(x["lime"])))}
+        right.dataframe(pd.DataFrame([{"input": x["label"], "SHAP rank": rank_s[x["feature"]],
+                                       "LIME rank": rank_l[x["feature"]]} for x in shown]), hide_index=True)
+        right.metric("Spearman rank agreement", f"{a['spearman']:.2f}")
+        right.metric("Same top-2 inputs", "yes" if a["top2"] else "no")
+        st.dataframe(pd.DataFrame([{"input": x["feature"], "LIME rule (this car's bracket)": x["rule"],
+                                    "LIME weight": round(x["lime"], 4)} for x in ex["contributions"]]),
+                     hide_index=True)
+    with tabs[2]:
+        src = ff.get("source", {})
+        st.dataframe(pd.DataFrame([{"input": x["feature"], "meaning": x["label"], "value used": round(x["value"], 4),
+                                    "in words": value_words(x, ex), "source": src.get(x["feature"].replace(" (filled)", ""), ""),
+                                    "SHAP (pp)": round(100 * x["shap"], 2), "LIME weight": round(x["lime"], 4)}
+                                   for x in ex["contributions"]]), hide_index=True)
+        st.caption("source: graph = computed from races before this one · default = not given, estimated by the "
+                   "model · user = typed in the form. Filled inputs: " + (", ".join(ex["filled"]) or "none") + ".")
+        ctx = (rec.get("prompt") or [{}])[-1].get("content", "")
+        facts = next((l.split(":", 1)[1].strip() for l in ctx.splitlines() if l.startswith("PRE-RACE FACTS")), "")
+        if facts:
+            st.markdown("**Pre-race facts from the knowledge graph** (background for the explanation, not model inputs)")
+            st.info(facts)
+    with tabs[3]:
+        st.markdown(MODEL_CARD)
+        ctx = (rec.get("prompt") or [{}])[-1].get("content", "")
+        if ctx:
+            st.markdown("**The exact context the language model was given**")
+            st.code(ctx, language="text")
+
+
+def results(ex, rec, fin, who, race):
+    p, th, base = ex["probability"], ex["threshold"], ex["base"]
+    shown = [x for x in ex["contributions"] if "(filled)" not in x["feature"] or round(100 * x["shap"], 1)]
+    place = fin.split(" (")[0]
+    right = None if "podium)" not in fin else (("(podium)" in fin) == (ex["prediction"] == "podium"))
+    st.divider()
+    ui.verdict(p, th, ex["prediction"], f"{who}" + (f" · {race}" if race else ""),
+               (f"P{place}" if place.isdigit() else place) if "podium)" in fin else (fin if race else None), right)
+
+    ui.section("In words", "What the model sees",
+               "Written by a language model from the numbers below, and nothing else.")
+    with st.container(border=True):
+        if rec.get("error"):
+            st.error("API connection error")
+        ui.tags([("explained by", rec["model"])])
+        st.write(rec["answer"])
+
+    head, switch = st.columns([3, 2], vertical_alignment="bottom")
+    head.markdown('<div class="sec-title"><span class="slant">SHAP · LIME</span><h3>What moved the estimate</h3></div>',
+                  unsafe_allow_html=True)
+    reader = switch.segmented_control("Explain for", ["Plain", "Analyst"], default="Plain", key="reader",
+                                      width="stretch", help="Plain: sentences and a chance meter, no statistics "
+                                      "needed. Analyst: every SHAP and LIME number, chart and table.")
+    if reader == "Analyst":
+        return analyst(ex, rec, shown)
+    lead = max(shown, key=lambda x: abs(x["shap"]))
+    name = who if who != "A hypothetical driver" else "this car"
+    t1, t2, t3 = st.tabs([":material/leaderboard: Why this chance? (SHAP)", ":material/science: A second check (LIME)",
+                          ":material/help: How to read this"])
+    with t1:
+        down_up = "pulled it down" if lead["shap"] < 0 else "pushed it up"
+        ui.section("SHAP", "Why this chance?",
+                   f"The model starts from a typical car (<b>{base:.1%}</b>) and looks at one thing at a time. "
+                   f"Each thing makes a podium more likely (▲ blue) or less likely (▼ orange). Read it top to bottom: "
+                   f"the last row is {html.escape(name)}'s chance. What {down_up} most: "
+                   f"<b>{SHORT[lead['feature']].lower()}</b>.")
+        ui.tower([(SHORT[c["feature"]], value_words(c, ex), subject(c, ex), c["shap"]) for c in shown],
+                 base, p, th, name)
+        after = base + lead["shap"] if lead is shown[0] else None
+        example = (f" ({base:.1%} → {after:.1%} is {abs(100 * lead['shap']):.1f} points)" if after is not None else "")
+        st.caption(f"\"Points\" here means percentage points of chance{example}, not championship "
+                   "points. The model finds patterns, not causes: starting near the front does not win you a podium, "
+                   "it is just where podium finishers usually start.")
+    with t2:
+        rules = sorted([c for c in shown if c["rule"]], key=lambda c: -abs(c["lime"]))
+        ui.section("LIME", "A second check, as simple rules",
+                   "A different method asks the model about thousands of made-up cars that look like this one, and "
+                   "writes down simple rules that describe its answers. Every rule below is true for this car. "
+                   "The bar shows how much the rule matters, compared with the most important one.")
+        ui.lime_rules([(c["rule"], value_words(c, ex), c["lime"]) for c in rules])
+        agree = f"rank agreement {ex['agreement']['spearman']:.2f} out of 1"
+        top_s = [SHORT[c["feature"]].lower() for c in sorted(shown, key=lambda c: -abs(c["shap"]))[:2]]
+        top_l = [SHORT[c["feature"]].lower() for c in rules[:2]]
+        if ex["agreement"]["top2"]:
+            ui.callout(f"✓ <b>Both checks agree</b>: {top_s[0]} and {top_s[1]} matter most for this car. "
+                       f"When two different methods say the same thing, you can trust the picture more. <small>({agree})</small>")
+        else:
+            ui.callout(f"! <b>The two checks do not fully agree.</b> The first one picks {' and '.join(top_s)}; this "
+                       f"one picks {' and '.join(top_l)}. Go with the first one (\"Why this chance?\"): its numbers "
+                       f"add up exactly to the final chance, these rules only describe it roughly. <small>({agree})</small>", ok=False)
+    with t3:
+        st.markdown(
+            f"""
+**What is this number?** The Milestone 1 model gives {html.escape(name)} a **{p:.1%}** chance ({ui.odds(p)}) of
+finishing in the top 3. It says "podium" once the chance reaches **{th:.1%}** ({ui.odds(th)}). That line was picked
+on the 2014–2019 seasons as the best balance between missed podiums and false alarms, which is why it is well under 50%.
+
+**Why this chance? (SHAP)** Think of it as a bank balance. Every car starts with the same {base:.1%}. Each input then
+pays in (▲ blue) or takes out (▼ orange) some chance. After the last input you have the final chance. The amounts
+always add up exactly, so nothing is hidden.
+
+**A second check (LIME)** works differently. It invents thousands of cars just like this one but slightly changed
+(a few places further back, a better podium record...), asks the model about each, and sums up what it saw as a few
+simple rules such as "cars that start in the top 6 are much more likely to get a podium". It gives no exact amounts,
+only which rules matter more.
+
+**What it is not.** These are patterns the model learned from races between 1950 and 2021, not causes. The model only
+knows these five inputs: no weather, no car upgrades, no crashes, no strategy. In 2022–2024 the starting position was,
+by far, what it relied on most.""")
 
 
 if "goto" in ss:
     ss.view = ss.pop("goto")
 view = st.sidebar.radio("View", ["Chat", "Prediction"], key="view", horizontal=True)
+
 if view == "Chat":
     ui.header("Graph-RAG · Formula 1 · 1950–2024", "F1 Graph-RAG assistant",
               "Questions answered from the knowledge graph, by two language models side by side.")

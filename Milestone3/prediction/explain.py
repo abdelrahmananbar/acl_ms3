@@ -3,6 +3,7 @@
   explain({"driver": 1, "race": 1010, "grid": 2})   -> the full turn (features, prediction, SHAP/LIME, text), logged
 """
 import json
+import re
 import sys
 import time
 from functools import lru_cache
@@ -64,7 +65,8 @@ FEW_SHOT = [  # real rows, not used in data/prediction_cases.csv: 2019 Australia
 
 
 def lime_weights(art, Ztr, z):
-    """MS1 LIME setup; weights turned to the podium direction when the explained (top) label is 'no podium'"""
+    """MS1 LIME setup; weights turned to the podium direction when the explained (top) label is 'no podium'.
+    -> (weights, rules): rules[j] is LIME's bracket for this car's value of feature j, e.g. "grid_eff <= 6.00\""""
     from lime.lime_tabular import LimeTabularExplainer
 
     def proba(Z):
@@ -73,10 +75,47 @@ def lime_weights(art, Ztr, z):
     ex = LimeTabularExplainer(Ztr, feature_names=NAMES, class_names=["no podium", "podium"], discretize_continuous=True,
                               mode="classification", random_state=42)
     e = ex.explain_instance(z, proba, num_features=len(NAMES), top_labels=1)
-    w, label = np.zeros(len(NAMES)), e.top_labels[0]
-    for j, v in e.as_map()[label]:
-        w[j] = v if label == 1 else -v
-    return w
+    w, rules, label = np.zeros(len(NAMES)), [""] * len(NAMES), e.top_labels[0]
+    for (j, v), (rule, _) in zip(e.as_map()[label], e.as_list(label)):     # same order: largest |weight| first
+        w[j], rules[j] = (v if label == 1 else -v), rule
+    return w, rules
+
+
+def _bounds(rule, feature):
+    """"4.00 < grid_eff <= 9.00" -> (4.0, 9.0); "grid_eff <= 6.00" -> (None, 6.0); "x > 0.20" -> (0.2, None)"""
+    r, num = rule.replace(feature, "X"), r"(-?\d+(?:\.\d+)?)"
+    if m := re.fullmatch(rf"\s*{num}\s*<=?\s*X\s*<=?\s*{num}\s*", r):
+        return float(m[1]), float(m[2])
+    if m := re.fullmatch(rf"\s*X\s*(<=?|>=?)\s*{num}\s*", r):
+        return (float(m[2]), None) if m[1].startswith(">") else (None, float(m[2]))
+    return None, None
+
+
+def rule_text(feature, rule):
+    """LIME's bracket in words for a fan: "grid_eff <= 6.00" -> "starts in the top 6\""""
+    if not rule:
+        return ""
+    base = feature.replace(" (filled)", "")
+    lo, hi = _bounds(rule, feature)
+    if feature.endswith("(filled)"):
+        who = "driver's" if base == "drv_pod_20" else "team's"
+        return f"the {who} recent form is known" if hi is not None and hi <= 0.5 else \
+               f"the {who} recent form is missing (filled in by the model)"
+    if base == "pit_lane":
+        return "does not start from the pit lane" if hi is not None and hi < 1 else "starts from the pit lane"
+    if base == "grid_eff":
+        a, b = (None if lo is None else int(lo) + 1), (None if hi is None else int(hi))
+        return f"starts in the top {b}" if a is None else f"starts P{a} or further back" if b is None else \
+               f"starts between P{a} and P{b}"
+    if base == "log_prior_starts":
+        a, b = (None if lo is None else round(np.expm1(lo))), (None if hi is None else round(np.expm1(hi)))
+        return f"{b} or fewer previous starts" if a is None else f"more than {a} previous starts" if b is None else \
+               f"between {a} and {b} previous starts"
+    what = "driver's podium rate (last 20 races)" if base == "drv_pod_20" else "team's podium rate (last 3 races)"
+    a, b = (None if lo is None else f"{100 * lo:.0f}%"), (None if hi is None else f"{100 * hi:.0f}%")
+    if lo is None and hi is not None and hi <= 0:
+        return f"{what} of 0%"
+    return f"{what} {b} or lower" if a is None else f"{what} above {a}" if b is None else f"{what} between {a} and {b}"
 
 
 @lru_cache(None)
@@ -100,9 +139,9 @@ def predict_and_explain(row, field=None):
     sv = explainer(z[None, :], max_evals=2 * len(z) + 1, silent=True)
     s, base = sv.values[0], float(sv.base_values[0])
     assert abs(base + s.sum() - pr["probability"]) < 1e-9, "SHAP values do not add up to the probability"
-    lw = lime_weights(art, Ztr, z)
-    contrib = [{"feature": NAMES[j], "label": READABLE[NAMES[j]], "shap": float(s[j]), "lime": float(lw[j])}
-               for j in np.argsort(-np.abs(s))]
+    lw, rules = lime_weights(art, Ztr, z)
+    contrib = [{"feature": NAMES[j], "label": READABLE[NAMES[j]], "shap": float(s[j]), "lime": float(lw[j]),
+                "rule": rule_text(NAMES[j], rules[j]), "value": float(z[j])} for j in np.argsort(-np.abs(s))]
     top2 = lambda v: set(np.argsort(-np.abs(v))[:2])                    # noqa: E731
     return {"ok": True, **{k: pr[k] for k in ("probability", "prediction", "threshold", "filled")}, "base": base,
             "contributions": contrib, "up": [c for c in contrib if c["shap"] > 0][:2],

@@ -6,7 +6,10 @@ from collections import Counter
 from db import driver, settings
 from templates import LISTS_ENTITIES, T, prepare
 
-CAP, PATHS = 40, 300
+CAP, PATHS = 40, 300                 # answer subgraph: small enough to read
+FULL_CAP, FULL_PATHS = 1000, 6000    # full graph: everything the template matched (up to 1000 nodes)
+DETAIL = {"Result": ("positionText", "position", "points", "grid", "laps"), "Qualifying": ("position", "q1", "q2", "q3"),
+          "PitStop": ("stop", "lap", "duration"), "Race": ("year", "round", "date")}   # kept for captions and sentences
 CLAUSE = re.compile(r"(OPTIONAL MATCH|MATCH)\s+(.*?)(?=\s(?:WHERE|OPTIONAL MATCH|MATCH)\s|$)", re.S)
 NAMES = ("forename", "surname", "constructor_name", "circuit_name", "name", "status", "year", "positionText")
 
@@ -66,8 +69,10 @@ def query(qtype):
 def label(n):
     p = dict(n)
     key = next((k for k in p if k.endswith("Id")), None)
-    return {"id": n.element_id, "label": next(iter(n.labels)), "key": f"{key}={p[key]}" if key else "",
-            "name": " ".join(str(p[k]) for k in NAMES if k in p)}
+    lab = next(iter(n.labels))
+    return {"id": n.element_id, "label": lab, "key": f"{key}={p[key]}" if key else "",
+            "name": " ".join(str(p[k]) for k in NAMES if k in p),
+            "detail": {k: str(p[k]) for k in DETAIL.get(lab, ()) if p.get(k) is not None}}
 
 
 def _values(rows):
@@ -96,15 +101,25 @@ def _shows(p, values):
     return texts & values
 
 
-def subgraph(qtype, params, rows=None):
+def _shows_node(n, values):
+    props = dict(n)
+    texts = {str(x).lower() for x in props.values()}
+    if "forename" in props:
+        texts.add(f"{props['forename']} {props.get('surname', '')}".lower())
+    return bool(texts & values)
+
+
+def subgraph(qtype, params, rows=None, cap=CAP, paths=PATHS):
     """-> {"nodes", "edges", "statements", "total", "cypher"} or None when the template starts otherwise.
     rows = the template's result: the paths that show most of the answer are kept first, so a cut subgraph still
-    draws the answer (the debut race, the seasons and teams) rather than the first CAP nodes the query returns"""
+    draws the answer (the debut race, the seasons and teams) rather than the first CAP nodes the query returns.
+    cap / paths: FULL_CAP / FULL_PATHS give the full graph (every node the template matched, up to FULL_CAP).
+    Each node carries "answer": True when it holds a value of the result rows (it is highlighted in the drawing)"""
     q = query(qtype)
     if q is None:
         return None
     values = _values(rows or [])
-    recs = driver().execute_query(q, {**prepare(qtype, params), "paths": PATHS, "values": sorted(values)},
+    recs = driver().execute_query(q, {**prepare(qtype, params), "paths": paths, "values": sorted(values)},
                                   database_=settings()[3]).records
     if not recs:
         return {"nodes": [], "edges": [], "statements": {}, "total": 0, "cypher": q}
@@ -123,11 +138,12 @@ def subgraph(qtype, params, rows=None):
     nodes, rels = {}, {}
     for p in order:                                  # whole paths, until the next one would pass CAP nodes
         new = {n.element_id: n for n in p.nodes if n.element_id not in nodes}
-        if len(nodes) + len(new) > CAP:
+        if len(nodes) + len(new) > cap:
             break
         nodes |= new
         rels |= {r.element_id: r for r in p.relationships}
-    nodes = {k: label(n) for k, n in nodes.items()}
+    hits = {n.element_id for p in order for n in p.nodes if _shows_node(n, values)}
+    nodes = {k: {**label(n), "answer": k in hits} for k, n in nodes.items()}
     edges = [{"from": nodes[r.start_node.element_id]["name"] or nodes[r.start_node.element_id]["label"],
               "relationship": r.type, "to": nodes[r.end_node.element_id]["name"] or nodes[r.end_node.element_id]["label"],
               "_s": r.start_node.element_id, "_e": r.end_node.element_id} for r in rels.values()]
