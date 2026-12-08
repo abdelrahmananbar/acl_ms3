@@ -79,7 +79,7 @@ def ask(q, models, few, status):
         recs = [answer(ss.asked, r, ret, m, few, budget=0 if ss.get("stopped") == models else APP_BUDGET, message=q)
                 for m in models]
         ss.stopped = None if any(not x["error"] for x in recs) else models
-        t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"]) if graphical(ret["rows"]) else None}
+        t |= {"ret": ret, "answers": recs, "graph": subgraph(r["qtype"], r["params"], ret["rows"]) if graphical(ret["rows"], r["qtype"]) else None}
     else:
         log_turn(q, r)                               # clarify / refuse / rephrase / no data / predict
     if r["action"] == "predict":
@@ -119,8 +119,11 @@ def trace(t, i):
         with g_tab:
             if t["graph"] and t["graph"]["nodes"]:
                 draw(t["graph"], f"graph{i}")
-            elif ret["rows"] and not graphical(ret["rows"]):
-                st.markdown("Value: " + ", ".join(f"**{k}** = {v}" for row in ret["rows"] for k, v in row.items()))
+            elif ret["rows"] and not graphical(ret["rows"], r["qtype"]):
+                cells = [{k: v if isinstance(v, (int, float, str)) or v is None else str(v) for k, v in row.items()}
+                         for row in ret["rows"]]                  # a list / map cell shown as text
+                st.dataframe(pd.DataFrame([(k, str(v)) for k, v in cells[0].items()], columns=["field", "value"])
+                             if len(cells) == 1 else pd.DataFrame(cells), hide_index=True)   # one row: field / value
             elif ret["rows"]:
                 st.caption("No subgraph to draw for these rows: see Results.")
             else:

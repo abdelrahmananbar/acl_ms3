@@ -4,15 +4,25 @@ import re
 from collections import Counter
 
 from db import driver, settings
-from templates import T, prepare
+from templates import LISTS_ENTITIES, T, prepare
 
 CAP, PATHS = 40, 300
 CLAUSE = re.compile(r"(OPTIONAL MATCH|MATCH)\s+(.*?)(?=\s(?:WHERE|OPTIONAL MATCH|MATCH)\s|$)", re.S)
 NAMES = ("forename", "surname", "constructor_name", "circuit_name", "name", "status", "year", "positionText")
 
 
-def graphical(rows):
-    """rows that name entities (drivers, teams, races, ...) are graphical; numbers only (a count, an average) are not"""
+AGGREGATE = re.compile(r"\b(?:count|sum|avg|max|min|percentileCont|stDev)\s*\(", re.I)
+
+
+def graphical(rows, qtype=None):
+    """rows that name entities (drivers, teams, races, ...) are graphical; numbers only (a count, an average) are not.
+    A template that computes its answer (count / sum / avg / max / min in its own Cypher) returns a value, not nodes and
+    edges: the brief (5.3) shows such a result as the value ("a maximum or an average"), not as a drawing. The types in
+    LISTS_ENTITIES answer with nodes (a lineup, a debut, a bio) even though they also count, so they are drawn"""
+    if qtype in LISTS_ENTITIES:
+        return bool(rows)
+    if qtype in T and AGGREGATE.search(T[qtype]):
+        return False
     return any(isinstance(v, str) for r in rows for v in r.values())
 
 
@@ -43,8 +53,12 @@ def query(qtype):
         return m.group(1) + " " + ", ".join(f"{p} = {x}" for p, x in zip(names, parts))
     head = CLAUSE.sub(name, head)
     return (f"{head}\nWITH [x IN [{', '.join(paths)}] WHERE x IS NOT NULL] AS ps UNWIND ps AS p\n"
-            f"WITH nodes(p)[0] AS s, collect(p) AS g UNWIND range(0, size(g) - 1) AS i\n"   # round-robin over the
-            f"WITH g[i] AS p, i ORDER BY i WITH collect(p) AS ps\n"                           # start nodes (A, B, ...)
+            f"WITH p, reduce(h = 0, n IN nodes(p) | h + size([k IN keys(n) WHERE "        # hit = answer values the
+            f"toLower(toString(n[k])) IN $values])) AS hit ORDER BY hit DESC\n"           # path shows (most first)
+            f"WITH last(nodes(p)) AS e, collect([p, hit]) AS c UNWIND range(0, size(c) - 1) AS j\n"  # j = rank among
+            f"WITH c[j][0] AS p, c[j][1] AS hit, j ORDER BY hit DESC, j\n"                 # paths with the same end
+            f"WITH nodes(p)[0] AS s, collect([p, hit, j]) AS g UNWIND range(0, size(g) - 1) AS i\n"  # round-robin
+            f"WITH g[i][0] AS p, i ORDER BY i, g[i][2], g[i][1] DESC WITH collect(p) AS ps\n"  # over start nodes
             f"UNWIND ps AS p UNWIND nodes(p) AS n\n"
             f"WITH ps, count(DISTINCT n) AS total RETURN ps[..$paths] AS paths, total")
 
@@ -56,16 +70,58 @@ def label(n):
             "name": " ".join(str(p[k]) for k in NAMES if k in p)}
 
 
-def subgraph(qtype, params):
-    """-> {"nodes", "edges", "statements", "total", "cypher"} or None when the template starts otherwise"""
+def _values(rows):
+    """every name / number / date in the answer rows, lower-case (nested lists and maps included)"""
+    out = set()
+
+    def walk(v):
+        if isinstance(v, dict):
+            [walk(x) for x in v.values()]
+        elif isinstance(v, (list, tuple)):
+            [walk(x) for x in v]
+        elif v is not None and not isinstance(v, bool):
+            out.add(str(v).lower())
+    walk(rows)
+    return out
+
+
+def _shows(p, values):
+    """the answer values a path's nodes carry (a property, or a driver's full name)"""
+    texts = set()
+    for n in p.nodes:
+        props = dict(n)
+        texts |= {str(x).lower() for x in props.values()}
+        if "forename" in props:
+            texts.add(f"{props['forename']} {props.get('surname', '')}".lower())
+    return texts & values
+
+
+def subgraph(qtype, params, rows=None):
+    """-> {"nodes", "edges", "statements", "total", "cypher"} or None when the template starts otherwise.
+    rows = the template's result: the paths that show most of the answer are kept first, so a cut subgraph still
+    draws the answer (the debut race, the seasons and teams) rather than the first CAP nodes the query returns"""
     q = query(qtype)
     if q is None:
         return None
-    recs = driver().execute_query(q, {**prepare(qtype, params), "paths": PATHS}, database_=settings()[3]).records
+    values = _values(rows or [])
+    recs = driver().execute_query(q, {**prepare(qtype, params), "paths": PATHS, "values": sorted(values)},
+                                  database_=settings()[3]).records
     if not recs:
         return {"nodes": [], "edges": [], "statements": {}, "total": 0, "cypher": q}
+    pool = list(recs[0]["paths"])
+    shows = [_shows(p, values) for p in pool]
+    ids = [{n.element_id for n in p.nodes} for p in pool]
+    starts = [p.nodes[0].element_id for p in pool]
+    order, covered, drawn = [], set(), set()
+    while pool:      # next: the path showing most answer values not yet drawn, then one growing from a drawn node
+        i = max(range(len(pool)),   # (a result's race, then its driver: whole rows), then one touching the drawing
+                key=lambda j: (len(shows[j] - covered), starts[j] in drawn, bool(ids[j] & drawn)))  # ties: query order
+        covered |= shows.pop(i)
+        drawn |= ids.pop(i)
+        starts.pop(i)
+        order.append(pool.pop(i))
     nodes, rels = {}, {}
-    for p in recs[0]["paths"]:                       # whole paths, until the next one would pass CAP nodes
+    for p in order:                                  # whole paths, until the next one would pass CAP nodes
         new = {n.element_id: n for n in p.nodes if n.element_id not in nodes}
         if len(nodes) + len(new) > CAP:
             break

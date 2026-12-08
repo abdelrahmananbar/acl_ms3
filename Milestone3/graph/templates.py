@@ -38,6 +38,12 @@ NATIONALITY_VARIANTS = {"Argentine": ["Argentine", "Argentinian", "Argentine-Ita
 
 T = {}
 
+# Templates whose answer is nodes, though their Cypher also counts: the answer is a node picked by a stored property
+# (birth date, race date, nationality, team) or listed as a set, so the trace draws it (brief 5.3). Any other template
+# that aggregates (count / sum / avg / max / min) answers with a computed number, a value, even when a name comes with it.
+LISTS_ENTITIES = {"cp_driver_lineup", "cf_winning_drivers", "pf_by_nationality", "cf_by_nationality", "sh_team_changes",
+                  "pf_youngest_in_season", "cf_first_win", "ha_last_home_win", "cf_bio"}
+
 # ------------------------------------------------------------------------------------------- driver performance
 T["dp_season_stats"] = T["dp_career_totals"] = f"""
 MATCH (d:Driver {{driverId: $driver_id}})<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
