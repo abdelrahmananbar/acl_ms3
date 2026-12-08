@@ -472,7 +472,7 @@ def analyst(ex, rec, shown):
     model card with the exact context the language model was given"""
     p, th, base, a = ex["probability"], ex["threshold"], ex["base"], ex["agreement"]
     ff = rec.get("features") or {}
-    c = st.columns(4)
+    c = st.columns(2) + st.columns(2)
     c[0].metric("Base value", f"{base:.1%}", help="SHAP expected value: the average prediction on the background rows")
     c[1].metric("Probability", f"{p:.1%}")
     c[2].metric("Threshold", f"{th:.1%}")
@@ -521,81 +521,85 @@ def results(ex, rec, fin, who, race):
     p, th, base = ex["probability"], ex["threshold"], ex["base"]
     shown = [x for x in ex["contributions"] if "(filled)" not in x["feature"] or round(100 * x["shap"], 1)]
     place = fin.split(" (")[0]
+    place = {"R": "Retired", "D": "Disqualified", "N": "Not classified", "W": "Withdrew", "F": "Did not qualify",
+             "E": "Excluded"}.get(place, place)
     right = None if "podium)" not in fin else (("(podium)" in fin) == (ex["prediction"] == "podium"))
     st.divider()
     ui.verdict(p, th, ex["prediction"], f"{who}" + (f" · {race}" if race else ""),
                (f"P{place}" if place.isdigit() else place) if "podium)" in fin else (fin if race else None), right)
 
-    ui.section("In words", "What the model sees",
-               "Written by a language model from the numbers below, and nothing else.")
-    with st.container(border=True):
-        if rec.get("error"):
-            st.error("API connection error")
-        ui.tags([("explained by", rec["model"])])
-        st.write(rec["answer"])
+    # brief 5, prediction view 3: the local explanation plot (SHAP or LIME) BESIDE the language-model explanation
+    plot, words = st.columns([3, 2], gap="large")
+    with words:
+        ui.section("In words", "What the model sees",
+                   "Written by a language model from the SHAP / LIME numbers beside it, and nothing else.")
+        with st.container(border=True):
+            if rec.get("error"):
+                st.error("API connection error")
+            ui.tags([("explained by", rec["model"])])
+            st.write(rec["answer"])
+    with plot:
+        st.markdown('<div class="sec-title"><span class="slant">SHAP · LIME</span><h3>What moved the estimate</h3>'
+                    '</div>', unsafe_allow_html=True)
+        reader = st.segmented_control("Explain for", ["Plain", "Analyst"], default="Plain", key="reader",
+                                      help="Plain: sentences and a chance meter, no statistics needed. Analyst: every "
+                                      "SHAP and LIME number, chart and table.")
+        if reader == "Analyst":
+            return analyst(ex, rec, shown)
+        lead = max(shown, key=lambda x: abs(x["shap"]))
+        name = who if who != "A hypothetical driver" else "this car"
+        t1, t2, t3 = st.tabs([":material/leaderboard: Why this chance? (SHAP)", ":material/science: A second check (LIME)",
+                              ":material/help: How to read this"])
+        with t1:
+            down_up = "pulled it down" if lead["shap"] < 0 else "pushed it up"
+            ui.section("SHAP", "Why this chance?",
+                       f"The model starts from a typical car (<b>{base:.1%}</b>) and looks at one thing at a time. "
+                       f"Each thing makes a podium more likely (▲ blue) or less likely (▼ orange). Read it top to bottom: "
+                       f"the last row is {html.escape(name)}'s chance. What {down_up} most: "
+                       f"<b>{SHORT[lead['feature']].lower()}</b>.")
+            ui.tower([(SHORT[c["feature"]], value_words(c, ex), subject(c, ex), c["shap"]) for c in shown],
+                     base, p, th, name)
+            after = base + lead["shap"] if lead is shown[0] else None
+            example = (f" ({base:.1%} → {after:.1%} is {abs(100 * lead['shap']):.1f} points)" if after is not None else "")
+            st.caption(f"\"Points\" here means percentage points of chance{example}, not championship "
+                       "points. The model finds patterns, not causes: starting near the front does not win you a podium, "
+                       "it is just where podium finishers usually start.")
+        with t2:
+            rules = sorted([c for c in shown if c["rule"]], key=lambda c: -abs(c["lime"]))
+            ui.section("LIME", "A second check, as simple rules",
+                       "A different method asks the model about thousands of made-up cars that look like this one, and "
+                       "writes down simple rules that describe its answers. Every rule below is true for this car. "
+                       "The bar shows how much the rule matters, compared with the most important one.")
+            ui.lime_rules([(c["rule"], value_words(c, ex), c["lime"]) for c in rules])
+            agree = f"rank agreement {ex['agreement']['spearman']:.2f} out of 1"
+            top_s = [SHORT[c["feature"]].lower() for c in sorted(shown, key=lambda c: -abs(c["shap"]))[:2]]
+            top_l = [SHORT[c["feature"]].lower() for c in rules[:2]]
+            if ex["agreement"]["top2"]:
+                ui.callout(f"✓ <b>Both checks agree</b>: {top_s[0]} and {top_s[1]} matter most for this car. "
+                           f"When two different methods say the same thing, you can trust the picture more. <small>({agree})</small>")
+            else:
+                ui.callout(f"! <b>The two checks do not fully agree.</b> The first one picks {' and '.join(top_s)}; this "
+                           f"one picks {' and '.join(top_l)}. Go with the first one (\"Why this chance?\"): its numbers "
+                           f"add up exactly to the final chance, these rules only describe it roughly. <small>({agree})</small>", ok=False)
+        with t3:
+            st.markdown(
+                f"""
+    **What is this number?** The Milestone 1 model gives {html.escape(name)} a **{p:.1%}** chance ({ui.odds(p)}) of
+    finishing in the top 3. It says "podium" once the chance reaches **{th:.1%}** ({ui.odds(th)}). That line was picked
+    on the 2014–2019 seasons as the best balance between missed podiums and false alarms, which is why it is well under 50%.
 
-    head, switch = st.columns([3, 2], vertical_alignment="bottom")
-    head.markdown('<div class="sec-title"><span class="slant">SHAP · LIME</span><h3>What moved the estimate</h3></div>',
-                  unsafe_allow_html=True)
-    reader = switch.segmented_control("Explain for", ["Plain", "Analyst"], default="Plain", key="reader",
-                                      width="stretch", help="Plain: sentences and a chance meter, no statistics "
-                                      "needed. Analyst: every SHAP and LIME number, chart and table.")
-    if reader == "Analyst":
-        return analyst(ex, rec, shown)
-    lead = max(shown, key=lambda x: abs(x["shap"]))
-    name = who if who != "A hypothetical driver" else "this car"
-    t1, t2, t3 = st.tabs([":material/leaderboard: Why this chance? (SHAP)", ":material/science: A second check (LIME)",
-                          ":material/help: How to read this"])
-    with t1:
-        down_up = "pulled it down" if lead["shap"] < 0 else "pushed it up"
-        ui.section("SHAP", "Why this chance?",
-                   f"The model starts from a typical car (<b>{base:.1%}</b>) and looks at one thing at a time. "
-                   f"Each thing makes a podium more likely (▲ blue) or less likely (▼ orange). Read it top to bottom: "
-                   f"the last row is {html.escape(name)}'s chance. What {down_up} most: "
-                   f"<b>{SHORT[lead['feature']].lower()}</b>.")
-        ui.tower([(SHORT[c["feature"]], value_words(c, ex), subject(c, ex), c["shap"]) for c in shown],
-                 base, p, th, name)
-        after = base + lead["shap"] if lead is shown[0] else None
-        example = (f" ({base:.1%} → {after:.1%} is {abs(100 * lead['shap']):.1f} points)" if after is not None else "")
-        st.caption(f"\"Points\" here means percentage points of chance{example}, not championship "
-                   "points. The model finds patterns, not causes: starting near the front does not win you a podium, "
-                   "it is just where podium finishers usually start.")
-    with t2:
-        rules = sorted([c for c in shown if c["rule"]], key=lambda c: -abs(c["lime"]))
-        ui.section("LIME", "A second check, as simple rules",
-                   "A different method asks the model about thousands of made-up cars that look like this one, and "
-                   "writes down simple rules that describe its answers. Every rule below is true for this car. "
-                   "The bar shows how much the rule matters, compared with the most important one.")
-        ui.lime_rules([(c["rule"], value_words(c, ex), c["lime"]) for c in rules])
-        agree = f"rank agreement {ex['agreement']['spearman']:.2f} out of 1"
-        top_s = [SHORT[c["feature"]].lower() for c in sorted(shown, key=lambda c: -abs(c["shap"]))[:2]]
-        top_l = [SHORT[c["feature"]].lower() for c in rules[:2]]
-        if ex["agreement"]["top2"]:
-            ui.callout(f"✓ <b>Both checks agree</b>: {top_s[0]} and {top_s[1]} matter most for this car. "
-                       f"When two different methods say the same thing, you can trust the picture more. <small>({agree})</small>")
-        else:
-            ui.callout(f"! <b>The two checks do not fully agree.</b> The first one picks {' and '.join(top_s)}; this "
-                       f"one picks {' and '.join(top_l)}. Go with the first one (\"Why this chance?\"): its numbers "
-                       f"add up exactly to the final chance, these rules only describe it roughly. <small>({agree})</small>", ok=False)
-    with t3:
-        st.markdown(
-            f"""
-**What is this number?** The Milestone 1 model gives {html.escape(name)} a **{p:.1%}** chance ({ui.odds(p)}) of
-finishing in the top 3. It says "podium" once the chance reaches **{th:.1%}** ({ui.odds(th)}). That line was picked
-on the 2014–2019 seasons as the best balance between missed podiums and false alarms, which is why it is well under 50%.
+    **Why this chance? (SHAP)** Think of it as a bank balance. Every car starts with the same {base:.1%}. Each input then
+    pays in (▲ blue) or takes out (▼ orange) some chance. After the last input you have the final chance. The amounts
+    always add up exactly, so nothing is hidden.
 
-**Why this chance? (SHAP)** Think of it as a bank balance. Every car starts with the same {base:.1%}. Each input then
-pays in (▲ blue) or takes out (▼ orange) some chance. After the last input you have the final chance. The amounts
-always add up exactly, so nothing is hidden.
+    **A second check (LIME)** works differently. It invents thousands of cars just like this one but slightly changed
+    (a few places further back, a better podium record...), asks the model about each, and sums up what it saw as a few
+    simple rules such as "cars that start in the top 6 are much more likely to get a podium". It gives no exact amounts,
+    only which rules matter more.
 
-**A second check (LIME)** works differently. It invents thousands of cars just like this one but slightly changed
-(a few places further back, a better podium record...), asks the model about each, and sums up what it saw as a few
-simple rules such as "cars that start in the top 6 are much more likely to get a podium". It gives no exact amounts,
-only which rules matter more.
-
-**What it is not.** These are patterns the model learned from races between 1950 and 2021, not causes. The model only
-knows these five inputs: no weather, no car upgrades, no crashes, no strategy. In 2022–2024 the starting position was,
-by far, what it relied on most.""")
+    **What it is not.** These are patterns the model learned from races between 1950 and 2021, not causes. The model only
+    knows these five inputs: no weather, no car upgrades, no crashes, no strategy. In 2022–2024 the starting position was,
+    by far, what it relied on most.""")
 
 
 if "goto" in ss:

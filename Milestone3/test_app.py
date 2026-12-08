@@ -239,11 +239,47 @@ def test_trace_minimum():
     assert turn["value_only"] and 'class="board"' in md and ">11<" in md, "2. the value (11 podiums) is not shown"
 
 
+def test_chat_requirements():
+    """brief 5, chat view: (1) the history stays in one thread, clarifying questions included; (4) an out-of-domain
+    question, or one the graph cannot answer, gets a refusal and no retrieval trace; (5) the entity cache is shown, and
+    a follow-up ("And in 2020?") visibly uses the previous driver"""
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    at.chat_input[0].set_value("How many wins did Schumacher have in 2001?").run()        # 1. clarifying question
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state.turns[-1]["r"]["action"] == "clarify"
+    assert {b.label for b in at.button} >= {"Michael Schumacher", "Ralf Schumacher"}, [b.label for b in at.button]
+    next(b for b in at.button if b.label == "Michael Schumacher").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(at.chat_message) == 4, len(at.chat_message)       # question, clarification, reply, answer: one thread
+    assert at.session_state.turns[-1]["r"]["action"] == "answer"
+
+    for q in ("What is the capital of France?", "What was Lewis Hamilton's salary in 2020?"):   # 4. refusals
+        n = len(at.expander)
+        at.chat_input[0].set_value(q).run()
+        assert not at.exception, [e.value for e in at.exception]
+        t = at.session_state.turns[-1]
+        assert t["r"]["action"] in ("refuse", "no_data", "rephrase") and "ret" not in t, (q, t["r"]["action"])
+        assert not any(e.label.startswith("Retrieval trace") for e in at.expander[n:]), f"trace shown for {q!r}"
+
+    at = AppTest.from_file(APP, default_timeout=300)                                         # 5. entity cache
+    at.run()
+    at.chat_input[0].set_value("How many podiums did Leclerc get in 2022?").run()
+    at.chat_input[0].set_value("And in 2020?").run()
+    assert not at.exception, [e.value for e in at.exception]
+    t = at.session_state.turns[-1]
+    assert t["cache"].get("driver") == "Charles Leclerc", t["cache"]
+    assert "<b>from cache</b> driver = Charles Leclerc" in " ".join(m.value for m in at.markdown), "cache use not shown"
+    side = " ".join(m.value for m in at.sidebar.markdown)
+    assert "Charles Leclerc" in side and "2020" in side, "the entity cache is not in the sidebar"
+
+
 if __name__ == "__main__":
     tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view,
              "prediction_nokey": test_prediction_nokey, "experience": test_experience_range,
              "graphs": test_subgraph_and_full_graph, "graph_views": test_graph_views_in_app,
-             "value_only": test_value_only_answer, "minimum": test_trace_minimum}
-    for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum"]:
+             "value_only": test_value_only_answer, "minimum": test_trace_minimum,
+             "chat": test_chat_requirements}
+    for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum", "chat"]:
         tests[name]()
         print(f"{tests[name].__name__} passed")
