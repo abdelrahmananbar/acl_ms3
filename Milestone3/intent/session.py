@@ -58,10 +58,11 @@ NOTED = {"nationality", "circuit", "race", "country"}     # typo fixes into thes
 # keyword hints that choose the question type inside an intent (the filled slots do the rest)
 QTYPE_HINTS = {k: re.compile(v) for k, v in {
     "dp_career_totals": r"\b(career|all[- ]time|ever|in total|overall|starts)\b",
-    "dp_at_circuit": r"\b(average finish\w*|record at|at (the )?circuit|(won|wins?|winning|podiums?|finish\w*) (in|at) (?!(19|20)\d\d))",
+    "dp_season_stats": r"\b(podium count|top (three|3)|(in|for|during) [a-z]+ ((19|20)\d\d )?season)\b",  # no "the": _finish matches types by hint words
+    "dp_at_circuit": r"\b(average finish\w*|record at|at (the )?circuit|(won|wins?|winning|podiums?|finish\w*) (in|at) (?!(19|20)\d\d|the top))",
     "dp_with_constructor": r"\b(with|for|while (at|driving for)|as a)\b",
     "dp_race_result": r"\b(finish(ed)? (in|at)|place|position|result)\b",
-    "cp_reliability": r"\b(reliab\w*|retire\w*|dnfs?|finish(ing)? rate|break\w* down|broke|failures?)\b",
+    "cp_reliability": r"\b(reliab\w*|retire\w*|dnfs?|finish(ing)? rate|break\w* down|broke|failures?|finish\w* (most|all|every|half)|manage\w* to finish)\b",
     "cp_driver_lineup": r"\b(who (drove|raced|were)|drivers|line-?up|sat in the car)\b",
     "cp_all_time": r"\b(all[- ]time|ever|in history|ranking|standings)\b",
     "cp_at_circuit": r"\b(won|wins?|winning|podiums?) (in|at) (?!(19|20)\d\d)",
@@ -72,7 +73,7 @@ QTYPE_HINTS = {k: re.compile(v) for k, v in {
     "rc_winner_podium": r"\b(won|win|winner|podium|top three|finishers?|second|third|chequered|checkered)\b",
     "rc_races_at_circuit": r"\b(hosted|held|how many (races|grands prix)|taken place|which (grands prix|races)|years)\b",
     "rc_circuit_location": r"\b(where|located|location|which country|what city|city)\b",
-    "rc_circuit_top_winners": r"\b(most (wins|victories|successful)|top (three |3 )?winners)\b",
+    "rc_circuit_top_winners": r"\b(most (wins|victories|successful)|top (three |3 )?winners|won the most( races)?|most race wins)\b",
     "rc_fastest_lap": r"\b(fastest lap|lap time|top speed|quickest lap)\b",
     "qg_race_pole": r"\b(pole|polesitter|started (first|p1|at the front))\b",
     "qg_driver_poles": r"\b(poles?|pole positions?)\b",
@@ -113,6 +114,9 @@ NOT_FOUND = {"driver": "I couldn't find a driver called {}.", "constructor": "I 
              "circuit": "I couldn't find a circuit called {}.", "race": "There is no {} Grand Prix in my data."}
 
 # required / optional names in intents.json -> slot keys present in the session
+RANGE_OK = {"dp_season_stats", "cp_season_stats"}     # templates that filter season_from..season_to
+
+
 def _has(slots, need):
     return {"circuit": "circuit_id" in slots,
             "race": "race_name" in slots or "race_id" in slots,
@@ -143,6 +147,12 @@ PRESENT_GROUPS = {"driver": ["driver"], "driver2": ["driver2"], "constructor": [
                   "grid": ["grid"], "pit_lane": ["pit_lane"]}
 
 
+def _missing(qid, have):
+    """Required slots of a question type that `have` does not fill (a season range fills 'season' in RANGE_OK)."""
+    return [r for r in needs(qid) if not _has(have, r)
+            and not (r == "season" and qid in RANGE_OK and "season_from" in have)]
+
+
 def pick_qtype(intent, slots, t, prefer=None, cached=None):
     """Choose the question type: keyword hint (+5), all required slots present (+2), each missing required (-2),
     each present slot the type cannot use (-5: never silently drop something the user named). Ties keep the
@@ -157,7 +167,7 @@ def pick_qtype(intent, slots, t, prefer=None, cached=None):
         usable = set(q["required"]) | set(q["optional"])
         usable |= {"season"} if usable & {"season_from", "season_to"} else set()
         usable |= {"circuit", "season"} if "race" in usable else set()        # circuit + season = a race
-        missing = [r for r in needs(q["id"]) if not _has(have, r)]
+        missing = _missing(q["id"], have)
         # a required slot only the cache supplies (not the message, not a name being asked = True) costs 1: on a tie
         # a new question goes to the type its own words fill ("pole turn into a win at Barcelona" after a 2010
         # question = pole conversion, not the 2010 pole)
@@ -281,7 +291,7 @@ class Session:
         if not followup:      # a new question takes from the cache only what its question type needs and lacks
             have = merge(carried, new, intent)
             qt = pick_qtype(intent, have, t, cached={**self.query_slots, **_asked(issues)})
-            lack = [r for r in needs(qt["id"]) if not _has({**have, **_asked(issues)}, r)]
+            lack = _missing(qt["id"], {**have, **_asked(issues)})
             need = {k: v for k, v in self.query_slots.items() if k not in have and any(_fills(r, k) for r in lack)}
             if need:
                 carried.update(need)
@@ -354,7 +364,7 @@ class Session:
                             "issues": blocking[1:] + kept, "text": t, "followup": followup, "qtype": qt["id"], "question": q}
             return self._result("clarify", message=q, intent=intent, qtype=qt["id"], slots=slots, notes=notes,
                                 trace=trace + [f"ambiguous {issue['slot']}: '{issue['term']}'"], followup=followup)
-        missing = [r for r in needs(qt["id"]) if not _has(slots, r)]
+        missing = _missing(qt["id"], slots)
         if missing and intent != "podium_prediction":     # prediction: the form fills defaults instead
             need = "race" if "race" in missing and "season" in missing else missing[0]
             if need == "season" and "race_name" in slots:
@@ -438,6 +448,11 @@ class Session:
                 self.pending = {**p, "kind": "missing", "question": CLARIFY.get(p["slot"], "Which one?")}
                 return self._result("clarify", message="Okay. " + self.pending["question"], intent=p["intent"],
                                     slots=slots, trace=["confirmation declined"])
+            if pick is None and not p["confirm"] and set(re.findall(r"[a-z]+", t)) and \
+                    set(re.findall(r"[a-z]+", t)) <= YES | {"no", "nope", "ok", "okay", "please"}:
+                # "yes" / "no" to "Duncan or Lewis Hamilton?" names no option: ask the same choice again
+                return self._result("clarify", message="Please pick one: " + p["question"], intent=p["intent"],
+                                    slots=slots, trace=["yes/no reply to a choice: asked again", "cache kept"])
             if pick is None:
                 return None
             slots[p["slot"]] = pick

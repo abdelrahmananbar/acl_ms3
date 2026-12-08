@@ -250,6 +250,34 @@ CONVERSATIONS = {
         ("And in 2003?", "clarify", "driver_performance", {"season": "2002"}, ["driver"], "Please answer this first"),
         ("Michael", "answer", "driver_performance", {"driver": "Michael Schumacher", "season": "2002"}, []),
     ],
+    # Section 1 audit F-01: a name that is both drivers and a circuit is the drivers (asked), unless a place is meant
+    "driver or circuit name: Villeneuve": [
+        ("How many wins did Villeneuve get in his career?", "clarify", None, {}, ["circuit_id"],
+         "Gilles Villeneuve or Jacques Villeneuve"),
+        ("Jacques", "answer", None, {"driver": "Jacques Villeneuve"}, ["circuit_id"]),
+        ("Who has won the most races at Villeneuve?", "answer", "race_circuit_facts",
+         {"circuit_id": "Circuit Gilles Villeneuve"}, ["driver"]),
+        ("How many Grands Prix has Montreal hosted?", "answer", "race_circuit_facts",
+         {"circuit_id": "Circuit Gilles Villeneuve"}, []),
+    ],
+    # F-02: "from X into Y" is a range; F-03: a range answers season stats (not reliability) unless reliability is asked
+    "season ranges": [
+        ("Which drivers switched teams going from 2018 into 2019?", "answer", "season_history",
+         {"season_from": "2018", "season_to": "2019"}, []),
+        ("How many wins has Ferrari had since 2010?", "answer", "constructor_performance",
+         {"constructor": "Ferrari", "season_from": "2010", "season_to": "2024"}, []),
+    ],
+    # F-05: the full name users type for Fangio (the data has "Juan Fangio")
+    "full name not in the data's spelling: Juan Manuel Fangio": [
+        ("How old was Juan Manuel Fangio when he started his first Grand Prix?", "answer", "driver_profile",
+         {"driver": "Juan Fangio"}, ["driver2"]),
+    ],
+    # F-07: "yes" to a choice between namesakes names no one: the same choice is asked again, nothing is lost
+    "yes to a choice between namesakes: asked again": [
+        ("How many wins did Hamilton have at Silverstone before 2020?", "clarify", None, {"season_to": "2019"}, ["driver"]),
+        ("yes", "clarify", None, {}, ["driver"], "Please pick one"),
+        ("Lewis Hamilton", "answer", "driver_performance", {"driver": "Lewis Hamilton", "season_to": "2019"}, []),
+    ],
     # audit M1: "s" of "What's" (and other 1-2 letter fragments) counted as an F1 word
     "contractions and short words are not F1 words": [
         ("What's the capital of France?", "refuse", None, {}, []),

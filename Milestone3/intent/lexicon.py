@@ -25,7 +25,8 @@ DRIVER_ALIASES = {"checo": "perez", "max": "max_verstappen", "verstappen": "max_
                   "lando": "norris", "charles": "leclerc", "danny ric": "ricciardo", "hulk": "hulkenberg",
                   # first names that point to one well-known driver
                   "jenson": "button", "rubens": "barrichello", "ayrton": "senna", "fernando": "alonso",
-                  "sebastian": "vettel", "valtteri": "bottas", "mika": "hakkinen", "juan manuel": "fangio"}
+                  "sebastian": "vettel", "valtteri": "bottas", "mika": "hakkinen", "juan manuel": "fangio",
+                  "juan manuel fangio": "fangio"}
 CONSTRUCTOR_ALIASES = {"redbull": "red_bull", "red bull racing": "red_bull", "rbr": "red_bull", "mercedes amg": "mercedes",
                        "merc": "mercedes", "amg": "mercedes", "scuderia": "ferrari", "alpines": "alpine",
                        "aston": "aston_martin", "toro rosso": "toro_rosso", "alpha tauri": "alphatauri",

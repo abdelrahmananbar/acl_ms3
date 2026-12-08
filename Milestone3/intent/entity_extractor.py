@@ -36,6 +36,10 @@ TEAM_WORDS = re.compile(r"\b(teams?|constructors?|reliab\w*|cars?(?!\s*(number|#
 DRIVER_SUBJECT = r"\s+(drove|drive|drives|driving|raced|race|races|racing)\s+for\b"
 # a team marker right before a name: "with Brabham", "for McLaren", "at Williams", "drove for Prost"
 TEAM_BEFORE = r"\b(at|for|with|drove for|raced for|driving for)\s+(the\s+)?$"
+# a name that is both a driver and a circuit (Villeneuve, Rodriguez, Galvez) is the place only after a place marker
+# ("at Villeneuve", "in Rodriguez") or with a place word in the message; otherwise it is the driver(s)
+PLACE_BEFORE = r"\b(at|in|around|to|circuit|autodromo|autodromo hermanos)\s+(the\s+)?$"
+PLACE_WORDS = re.compile(r"\b(circuits?|tracks?|hosted|held|located|venue|where)\b")
 
 BACK_OF_GRID = 20         # "starts last / from the back" (a typical modern field; the form shows it and lets the user edit)
 
@@ -54,7 +58,7 @@ def parse_seasons(t):
     """-> {"season": y} or {"season_from": a, "season_to": b} or {} (text already normalised)."""
     lo, hi = kg().min_year, kg().max_year
     yr = r"(19[5-9]\d|20[0-4]\d)"
-    m = re.search(rf"\b(between|from)\s+{yr}\s+(and|to|until|-)\s+{yr}\b", t) or re.search(rf"\b{yr}\s*(-|to|until)\s*{yr}\b", t)
+    m = re.search(rf"\b(between|from)\s+{yr}\s+(and|to|until|into|-)\s+{yr}\b", t) or re.search(rf"\b{yr}\s*(-|to|until|into)\s*{yr}\b", t)
     if m:
         ys = [int(g) for g in m.groups() if g and g.isdigit()]
         return {"season_from": min(ys), "season_to": max(ys)}
@@ -118,6 +122,9 @@ def extract(text):
         keys = lambda typ: sorted({k for ty, k in senses if ty == typ})
         if "race" in types:
             raw["races"].append(keys("race")[0])
+        elif "circuit" in types and "driver" in types and not re.search(PLACE_BEFORE, t[:start]) \
+                and not PLACE_WORDS.search(t):                    # "Villeneuve's wins" = the drivers (asked: Gilles
+            raw["drivers"].append({"term": term, "refs": keys("driver"), "kind": "name", "pos": start})  # or Jacques)
         elif "circuit" in types:
             raw["circuits"].append({"term": term, "refs": keys("circuit")})
         elif "driver" in types and "constructor" in types:       # McLaren, Williams, Brabham, Prost ...

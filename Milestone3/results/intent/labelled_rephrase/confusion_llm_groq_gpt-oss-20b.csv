@@ -1,2 +1,3 @@
-gold,(rephrase)
-(rephrase),2
+gold,out_of_scope,(rephrase)
+out_of_scope,0,0
+(rephrase),14,2
