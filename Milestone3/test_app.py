@@ -2,6 +2,7 @@
   python Milestone3/test_app.py                               # single-node trace + prediction view + experience range
                                                               # (needs a working Groq key: see test_single_node_answer)
   GROQ_KEYS=none python Milestone3/test_app.py api_failure prediction_nokey   # no working key: fallback wording + error
+  python Milestone3/test_app.py no_rows graph_down             # no rows -> fixed "no data" answer; Neo4j down -> message
 """
 import sys
 from pathlib import Path
@@ -274,12 +275,56 @@ def test_chat_requirements():
     assert "Charles Leclerc" in side and "2020" in side, "the entity cache is not in the sidebar"
 
 
+def test_no_rows():
+    """brief 2b: a template that returns no rows gets the fixed "no data" answer in both columns; the language model is
+    not called (it cannot fill the gap), and nothing is reported as an API error"""
+    import re
+    sys.path[:0] = [str(Path(APP).parent / "llm")]
+    from answer import NO_DATA
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    at.chat_input[0].set_value("Who set the fastest lap at the 1998 Monaco Grand Prix?").run()   # fastest laps: 2004+
+    assert not at.exception, [e.value for e in at.exception]
+    turn = at.session_state.turns[-1]
+    assert turn["r"]["action"] == "answer" and turn["ret"]["rows"] == [], (turn["r"]["action"], turn.get("ret"))
+    for rec in turn["answers"]:
+        assert rec["no_rows"] and rec["llm_answer"] is None and not rec["error"], rec
+        assert rec["answer"].startswith(NO_DATA), rec["answer"]
+    assert not [e.value for e in at.error], [e.value for e in at.error]
+    used = set(re.findall(r"\$(\w+)", turn["ret"]["cypher"]))           # brief 5.3: every parameter is shown
+    assert used == set(turn["ret"]["params"]) | set(turn["ret"]["fixed_params"]), (used, turn["ret"]["params"])
+
+
+def test_graph_down():
+    """Neo4j unreachable after start-up: the question gets a message, not a traceback, and no retrieval trace"""
+    sys.path[:0] = [str(Path(APP).parent / "graph")]
+    import db
+    from neo4j.exceptions import ServiceUnavailable
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    real = db.driver
+
+    def down():
+        raise ServiceUnavailable("test: Neo4j stopped")
+    db.driver = down
+    try:
+        at.chat_input[0].set_value("How many podiums did Leclerc get in 2022?").run()
+    finally:
+        db.driver = real
+    assert not at.exception, [e.value for e in at.exception]
+    turn = at.session_state.turns[-1]
+    assert turn["r"]["action"] == "graph_error" and "answers" not in turn, turn["r"]["action"]
+    assert any("not reachable" in m.value for m in at.markdown), "no message shown"
+    assert not any(e.label.startswith("Retrieval trace") for e in at.expander), "trace shown without a retrieval"
+
+
 if __name__ == "__main__":
     tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view,
              "prediction_nokey": test_prediction_nokey, "experience": test_experience_range,
              "graphs": test_subgraph_and_full_graph, "graph_views": test_graph_views_in_app,
              "value_only": test_value_only_answer, "minimum": test_trace_minimum,
-             "chat": test_chat_requirements}
-    for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum", "chat"]:
+             "chat": test_chat_requirements, "no_rows": test_no_rows, "graph_down": test_graph_down}
+    for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum", "chat",
+                                 "no_rows", "graph_down"]:
         tests[name]()
         print(f"{tests[name].__name__} passed")

@@ -48,7 +48,9 @@ SCOPE = {
     "cp_reliability": "Starts exclude cars that did not qualify, did not pre-qualify, failed the 107% rule or withdrew; "
                       "a car is a finisher if classified as Finished or a number of laps down.",
     "cp_driver_lineup": "Lists every driver with at least one race entry for the team in that period.",
-    "hh_finish_ahead": "Only races both drivers entered are compared; 'ahead' counts races where both were classified.",
+    "hh_finish_ahead": "Only races both drivers entered are compared. 'Finished ahead' counts races where both were "
+                       "classified; 'ahead in finishing order' also counts races where the other driver retired "
+                       "(official finishing order, the Milestone 2 convention).",
     "hh_qualifying": "Qualifying positions are recorded from 1994 onwards.",
     "rc_fastest_lap": "Fastest-lap data is recorded from 2004 onwards.",
     "qualifying_grid": "Pole means starting from grid slot 1 (after any penalties); qualifying sessions are recorded "
@@ -149,6 +151,19 @@ def build_messages(question, intent, qtype, entities, rows, notes=(), few_shot=F
     return msgs
 
 
+def no_rows_answer(intent, qtype, entities):
+    """brief 2b: the template returned no rows -> say the graph has no data; the language model is not asked, so it
+    cannot fill the gap. Fixed wording: what was searched, then the scope of the data."""
+    ents = dict(entities or {})
+    if ents.get("race_name"):                   # "race id 1998 Monaco Grand Prix" repeats season + race name
+        ents.pop("race_id", None)
+    label = {"race_name": "race", "race_id": "race", "circuit_id": "circuit"}
+    searched = ", ".join(f"{label.get(k, k.replace('_', ' '))} {', '.join(map(str, v)) if isinstance(v, (list, tuple)) else v}"
+                         for k, v in ents.items() if v not in (None, "", [], ()))
+    note = " ".join(scope_notes(intent, qtype).split())
+    return f"{NO_DATA}{f' I searched for: {searched}.' if searched else ''}{' ' + note if note else ''}"
+
+
 def fallback_answer(question, rows):
     """Wording taken straight from the retrieved rows, shown when the model call fails (no language model used)."""
     if not rows:
@@ -182,15 +197,21 @@ def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=Non
     entities = nlu.get("slots", {})
     notes = list(nlu.get("notes", ())) + ([retrieval["order"]] if retrieval.get("order") else [])
     msgs = build_messages(question, nlu["intent"], nlu["qtype"], entities, retrieval["rows"], notes, few_shot)
-    gen = generate(model, msgs, budget=budget)
-    shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
+    if not retrieval["rows"]:                   # no rows: fixed "no data" answer, the model is not called (brief 2b)
+        gen = {"answer": None, "latency_s": None, "request_s": None, "prompt_tokens": None, "completion_tokens": None,
+               "error": None}
+        shown = no_rows_answer(nlu["intent"], nlu["qtype"], entities)
+    else:
+        gen = generate(model, msgs, budget=budget)
+        shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
     record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": message or question, "question": question,
               "intent": nlu["intent"],
               "question_type": nlu["qtype"], "entities": entities, "template": retrieval["template"],
               "cypher": retrieval["cypher"], "params": retrieval["params"], "results": retrieval["rows"],
               "graph_seconds": retrieval["seconds"], "prompt": msgs, "model": model, "few_shot": few_shot,
               "answer": shown, "llm_answer": gen["answer"], "error": gen["error"], "latency_s": gen["latency_s"],
-              "prompt_tokens": gen["prompt_tokens"], "completion_tokens": gen["completion_tokens"]}
+              "prompt_tokens": gen["prompt_tokens"], "completion_tokens": gen["completion_tokens"],
+              "no_rows": not retrieval["rows"]}
     if log:
         write_log(record)
     return record

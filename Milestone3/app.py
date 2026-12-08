@@ -10,6 +10,7 @@ import html
 import numpy as np
 import pandas as pd
 import streamlit as st
+from neo4j.exceptions import DriverError, Neo4jError
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), *(str(HERE / d) for d in ("intent", "graph", "llm", "prediction"))]
@@ -27,6 +28,10 @@ WHOLE = {"grid_eff": ("grid slot", RANGES["grid_eff"], float),                  
          "log_prior_starts": ("previous starts", RANGES["prev_races"], np.log1p)}
 FINISH = """MATCH (:Driver {driverId: $driver})<-[:BY_DRIVER]-(r:Result)-[:FOR_RACE]->(:Race {raceId: $race})
 RETURN r.positionText AS finish, r.position AS position"""
+GRAPH_DOWN = ("The knowledge graph is not reachable right now (Neo4j did not answer), so I cannot look that up. "
+              "Please try again in a moment.")
+GRAPH_ERRORS = (DriverError, Neo4jError, RuntimeError, OSError)   # Neo4j down / timeout / no settings
+
 EXAMPLES = ["How many podiums did Leclerc get in 2022?", "Who won the 2019 German Grand Prix?",
             "Who finished ahead more often, Norris or Ricciardo at McLaren?",
             "What was the fastest pit stop at the 2023 Qatar Grand Prix?",
@@ -74,7 +79,13 @@ def ask(q, models, few, status):
     t = {"q": q, "r": r, "cache": {k: v for k, v in r["slots"].items() if k in carried and before.get(k) == v}}
     if r["action"] == "answer":
         status.update(label="Box, box: pulling the data from the knowledge graph ...")
-        ret = retrieve(r["qtype"], r["params"])
+        try:
+            ret = retrieve(r["qtype"], r["params"])
+        except GRAPH_ERRORS:                     # Neo4j unreachable: a message, not a traceback; no model call
+            t["r"] = {**r, "action": "graph_error", "message": GRAPH_DOWN}
+            log_turn(q, t["r"])
+            ss.turns.append(t)
+            return
         status.update(label=f"Pit wall to {' and '.join(m.split('/')[-1] for m in models)}: writing the answers ...")
         # a failed call keeps answer()'s wording taken from the retrieved rows (brief 5.2), in its own column;
         # both models failed before: no API call (budget 0, rows shown) until the user changes Model A / B
@@ -86,8 +97,11 @@ def ask(q, models, few, status):
         # still fetched, to show where the number comes from. Only names are ringed then: a count's digits ("22")
         # would ring unrelated nodes that happen to hold that number
         hl = ret["rows"] if drawn else [{k: v for k, v in row.items() if isinstance(v, str)} for row in ret["rows"]]
-        t |= {"ret": ret, "answers": recs, "value_only": not drawn, "hl_rows": hl,
-              "graph": subgraph(r["qtype"], r["params"], hl) if ret["rows"] else None}
+        try:
+            graph = subgraph(r["qtype"], r["params"], hl) if ret["rows"] else None
+        except GRAPH_ERRORS:                     # the rows are in; only the drawing is missing
+            graph = None
+        t |= {"ret": ret, "answers": recs, "value_only": not drawn, "hl_rows": hl, "graph": graph}
     else:
         log_turn(q, r)                               # clarify / refuse / rephrase / no data / predict
     if r["action"] == "predict":
@@ -148,8 +162,12 @@ def graph_views(t, i):
     if pick == "Full graph":
         if "full" not in t:
             with st.spinner("Loading every node and edge the query matched ..."):
-                t["full"] = subgraph(r["qtype"], r["params"], t.get("hl_rows", t["ret"]["rows"]), FULL_CAP,
-                                     FULL_PATHS)
+                try:
+                    t["full"] = subgraph(r["qtype"], r["params"], t.get("hl_rows", t["ret"]["rows"]), FULL_CAP,
+                                         FULL_PATHS)
+                except GRAPH_ERRORS:
+                    st.warning(GRAPH_DOWN)
+                    return
         draw(t["full"], f"full{i}", "Full graph")
     else:
         draw(g, f"graph{i}")
@@ -189,7 +207,11 @@ def trace(t, i):
                 st.caption("No rows returned.")
         with q_tab:
             st.code(ret["cypher"], language="cypher")
-            st.json(ret["params"])
+            st.json(ret["params"])                             # every $parameter the query reads (null = not used)
+            if ret.get("fixed_params"):                        # the conventions' constants, also passed as $params
+                st.caption("Fixed parameters (the same for every question): non-starters, home countries, "
+                           "the 60 s pit-stop cap")
+                st.json(ret["fixed_params"], expanded=False)
         with r_tab:
             if ret["rows"]:
                 df = pd.DataFrame(ret["rows"])
@@ -239,9 +261,11 @@ def show(t, i, last):
             card = col.container(border=True)
             if rec["error"]:
                 card.error("API connection error")
-            meta = "" if rec["error"] or rec.get("latency_s") is None else (
+            meta = "no rows returned: fixed answer, the model was not asked" if rec.get("no_rows") else \
+                "" if rec["error"] or rec.get("latency_s") is None else (
                 f"{rec['latency_s']:.1f} s · {rec['prompt_tokens'] or 0:,} tokens in · {rec['completion_tokens'] or 0:,} out")
-            ctx = (rec.get("prompt") or [{}])[-1].get("content", "")    # what the model was given: rows + notes
+            ctx = "" if rec.get("no_rows") else \
+                (rec.get("prompt") or [{}])[-1].get("content", "")    # what the model was given: rows + notes
             ui.answer_card(slot, rec["model"], rec["answer"], ctx, meta, card)
         trace(t, i)
 

@@ -1,7 +1,7 @@
 {
   "_notes": {
     "entities": "driver, driver2 (driverRef); constructor, constructor2 (constructorRef); circuit (circuitRef); race (Grand Prix name); season, season_from, season_to (year); nationality (demonym, e.g. British); grid (1-34); pit_lane (true)",
-    "hops": "longest relationship path the main template walks, e.g. Result->Race->Season = 2",
+    "hops": "longest chain of relationships in the template's MATCH patterns, e.g. Driver<-Result->Race->Season = 3 (computed from graph/templates.py)",
     "ms2": "true when the question type repeats one of the five Milestone 2 verification queries",
     "coverage": "data 1950-2024; qualifying 1994+, Q3 2006+, pit stops 2011+, fastest laps 2004+; points are Grand Prix points only (no sprints, no dropped scores)"
   },
@@ -18,7 +18,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "How many podiums did Leclerc get in 2022?"
         },
         {
@@ -28,7 +28,7 @@
             "driver"
           ],
           "optional": [],
-          "hops": 1,
+          "hops": 3,
           "example": "How many career wins does Fernando Alonso have?"
         },
         {
@@ -56,7 +56,7 @@
             "season_from",
             "season_to"
           ],
-          "hops": 2,
+          "hops": 3,
           "example": "How many wins did Alonso get with Ferrari?"
         },
         {
@@ -85,7 +85,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "How many points did McLaren score in 2023?"
         },
         {
@@ -135,7 +135,7 @@
             "season_from",
             "season_to"
           ],
-          "hops": 1,
+          "hops": 3,
           "example": "Which constructor has won the most races ever?"
         }
       ]
@@ -155,7 +155,7 @@
             "constructor",
             "season"
           ],
-          "hops": 2,
+          "hops": 4,
           "example": "Who finished ahead more often, Norris or Ricciardo at McLaren?"
         },
         {
@@ -167,7 +167,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Compare Hamilton and Rosberg's points in 2016."
         },
         {
@@ -178,7 +178,7 @@
             "driver2"
           ],
           "optional": [],
-          "hops": 1,
+          "hops": 3,
           "example": "Who has more career podiums, Vettel or Alonso?"
         },
         {
@@ -191,7 +191,7 @@
           "optional": [
             "season"
           ],
-          "hops": 2,
+          "hops": 4,
           "example": "Who out-qualified whom more in 2021, Verstappen or Perez?"
         },
         {
@@ -203,7 +203,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Did Ferrari or Mercedes score more points in 2022?"
         }
       ]
@@ -220,7 +220,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Who won the 2019 German Grand Prix?"
         },
         {
@@ -230,7 +230,7 @@
             "circuit"
           ],
           "optional": [],
-          "hops": 1,
+          "hops": 2,
           "example": "How many races has Suzuka hosted?"
         },
         {
@@ -281,7 +281,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 4,
           "example": "Who was on pole for the 2023 Monaco Grand Prix?"
         },
         {
@@ -293,7 +293,7 @@
           "optional": [
             "season"
           ],
-          "hops": 2,
+          "hops": 3,
           "example": "How many pole positions did Leclerc take in 2022?"
         },
         {
@@ -315,7 +315,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "How many times did Albon reach Q3 in 2023?"
         },
         {
@@ -328,7 +328,7 @@
             "season_from",
             "season_to"
           ],
-          "hops": 2,
+          "hops": 3,
           "example": "How often does pole position turn into a win at Barcelona?"
         }
       ]
@@ -356,7 +356,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "How many stops per race did Sainz average in 2022?"
         },
         {
@@ -370,7 +370,7 @@
             "race",
             "constructor2"
           ],
-          "hops": 3,
+          "hops": 5,
           "example": "Which team had the quickest pit stops in 2019?"
         },
         {
@@ -400,7 +400,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Who scored the most points in 2008?"
         },
         {
@@ -410,7 +410,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Which team scored the most points in 2010?"
         },
         {
@@ -420,7 +420,7 @@
             "season"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "How many drivers raced in 1990?"
         },
         {
@@ -499,7 +499,7 @@
           "optional": [
             "season"
           ],
-          "hops": 0,
+          "hops": 3,
           "example": "Which Finnish drivers have raced in Formula 1?"
         }
       ]
@@ -586,7 +586,7 @@
             "constructor"
           ],
           "optional": [],
-          "hops": 2,
+          "hops": 3,
           "example": "Where is McLaren from and since when has it raced in Formula 1?"
         },
         {
