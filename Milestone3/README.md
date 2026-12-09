@@ -1,5 +1,9 @@
 # Milestone 3: F1 Graph-RAG assistant
 
+**Report:** [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) (architecture, question types, intent and LLM comparison,
+rating sheet, error analysis, before / after, improvements, limitations, test sets). The detailed part reports are
+`docs/PART1_REPORT.md` … `docs/PART4_REPORT.md`.
+
 ## How to run the app
 
 1. **Requirements:** Python 3.12+ and `python -m pip install -r Milestone3/requirements.txt`.
@@ -31,5 +35,7 @@ cannot answer (tyres, weather, sprint races, laps led, overtakes / safety cars /
 off-track topics, car technology, other series, live news) get a short refusal and no retrieval trace.
 Names that are not in the data get a "not in my data" reply or a "Did you mean ...?" question.
 
-How the pre-race features are computed, their valid ranges and how missing values are filled:
+**Pre-race features.** They are computed from the knowledge graph with the same functions that built the Milestone 1
+training table, reading only races dated strictly before the scored race. A rate with no previous race is marked
+"unknown" and filled by the saved MICE imputer, as in Milestone 1. Details, valid ranges and defaults:
 [docs/prediction_features.md](docs/prediction_features.md).
