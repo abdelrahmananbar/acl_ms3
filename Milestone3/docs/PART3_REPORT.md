@@ -1,5 +1,10 @@
 # Milestone 3, Part 3: LLM layer (grounded answers and model comparison)
 
+> **Superseded results.** The numbers in this part come from the first evaluation run (43 items, older code and
+> prompt). The final results are in `docs/FINAL_REPORT.md`: the final prompt v6 on the 83-turn set (§5.4–§5.5), the
+> five prompt versions on that set (§11.1), the rating sheet (§9) and the error analysis (§10). This part keeps the
+> design notes and the first run as history.
+
 The language model turns the rows the Cypher template returned into a short answer. It may use only those rows.
 Code: `llm/answer.py` (prompt, call, fallback, log), `llm/groq_client.py` (Groq keys and rate limits),
 `llm/compare_models.py` (evaluation), `app.py` (side-by-side chat). Results: `results/llm/`.
@@ -43,7 +48,8 @@ so the model always receives a complete context. The model itself sees no chat h
   - the interface shows only "API connection error";
   - the answer falls back to a direct reading of the rows (`fallback_answer`: "From the knowledge graph: driver:
     …, podiums: 4 …"), so the user still sees the facts;
-  - in the app, if one of the two models fails, the other one's answer is shown in its place, marked as such.
+  - in the app, a failed model's column shows "API connection error" and its own direct reading of the rows; the
+    other column is unaffected, and a "Try the models again" button re-asks the failed model(s).
 
 ## 2. What the chat compares and what is logged (brief 3b)
 
@@ -198,7 +204,7 @@ The script generates the sheet; the scores are filled in by hand (`python llm/co
 - **Scoring:** `python llm/compare_models.py --rate` gives the mean fluency per model and the agreement between
   the two raters (Cohen's kappa) once the sheet is filled.
 
-**Status:** the rating columns are still empty.
+**Status (first run):** the rating columns were empty then; both raters have since rated every row (FINAL_REPORT §9).
 
 ## 8. Improvements made
 
@@ -241,9 +247,9 @@ The script generates the sheet; the scores are filled in by hand (`python llm/co
 - **One retrieval gap** (Q13): a two-driver home-advantage question at a circuit that is not either driver's home race
   has no template that answers it as asked.
 - **Not yet covered:**
-  - `constructor_profile` (added after the run) has no items in the QA set or the qualitative sheet. Adding 4 items
-    and rerunning would cost little, because unchanged prompts come from the cache.
-  - The qualitative scores need the two raters.
+  - `constructor_profile` (added after the run) had no items in this first run; the 83-turn set and the rating sheet
+    now cover it (FINAL_REPORT §8, §9).
+  - The qualitative scores were filled in later (FINAL_REPORT §9).
 - **The automatic checks are lexical.** They find extra numbers and names, but not a wrong claim made with correct
   numbers ("finished ahead" for "behind"). The rater sheet is there to catch those.
 

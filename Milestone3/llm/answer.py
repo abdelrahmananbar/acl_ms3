@@ -33,11 +33,11 @@ PERSONA = ("You are Pit Wall, a Formula 1 statistics assistant. You answer fans'
 TASK = """How to answer:
 1. Use ONLY the facts in the CONTEXT. Do not use your own knowledge of Formula 1, even if you think the data is wrong or incomplete.
 2. Quote every number exactly as it appears in the results (same digits, same decimals). You may compare numbers that are in the results, but do not compute new totals, percentages or rankings.
-3. Do not add any name, count, date or record that is not in the results.
+3. Do not add any name, count, date or record that is not in the results. Never count the rows yourself or state a total that is not a value in the results; never add a fact the results do not state (titles, championships, other races).
 4. If the results are empty or do not answer the question, reply exactly: "The knowledge graph has no data for that." and add one short sentence on what was searched.
 5. End with one short sentence on the scope of the figures, using the SCOPE notes (what the data covers or excludes).
 6. Read rankings in the order the NOTES describe. If the NOTES say something was assumed or grouped (for example several team names counted together), say so.
-7. Be conversational but precise: 2 to 4 sentences, plain text, no tables, no bullet points, no markdown."""
+7. Be conversational but precise: 2 to 4 sentences, plain text, no tables, no bullet points, no markdown. Answer in this order: (1) the direct answer, (2) the other rows, if any, (3) a last sentence on the scope from the SCOPE notes."""
 
 # what the figures cover / exclude, per question type (falls back to the intent, then to GENERAL)
 GENERAL = "Data covers World Championship races from 1950 to the end of 2024."
@@ -120,9 +120,10 @@ FEW_SHOT = [
               {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Charles Leclerc", "lap": 27, "stop_number": 1,
                "duration": "21.575", "milliseconds": 21575}],
      "answer": "Max Verstappen made the fastest pit stop of the 2019 Hungarian Grand Prix: 21.164 seconds, on his "
-               "second stop on lap 67. George Russell was next with 21.333 seconds on lap 16, and Lewis Hamilton third "
-               "with 21.390 seconds on lap 48. Pit-stop data covers 2011 to 2024, and a stop's time is the time spent "
-               "in the pit lane, from entry to exit, not the stationary time."},
+               "second stop on lap 67, ahead of George Russell (21.333 seconds, lap 16), Lewis Hamilton (21.390 seconds, "
+               "lap 48), Lance Stroll (21.563 seconds, lap 50) and Charles Leclerc (21.575 seconds, lap 27). Pit-stop "
+               "data covers 2011 to 2024, and a stop's time is the time spent in the pit lane, from entry to exit, not "
+               "the stationary time."},
     {"question": "How many wins did Oscar Piastri have in 2025?",
      "intent": "driver_performance", "qtype": "dp_season_stats", "entities": {"driver": "Oscar Piastri", "season": "2025"},
      "rows": [],
@@ -131,12 +132,17 @@ FEW_SHOT = [
 ]
 
 
+# only for results with more than one row, placed before SCOPE so the scope sentence stays last; "if these rows answer
+# the question" keeps the model free to say "no data" when the rows are about something else
+LIST_LINE = "LIST: if these rows answer the question, name every row, each with the value the question asks about, in the order given."
+
 def context_block(question, intent, qtype, entities, rows, notes=()):
     return (f"CONTEXT\nQuestion: {question}\nDetected intent: {intent} (question type: {qtype})\n"
             f"Entities: {json.dumps(entities, ensure_ascii=False)}\n"
             f"Results ({len(rows)} row{'s' if len(rows) != 1 else ''}): {json.dumps(rows, ensure_ascii=False)}\n"
-            f"SCOPE: {scope_notes(intent, qtype)}\n"
-            f"NOTES: {'; '.join(notes) if notes else 'none'}")
+            + (LIST_LINE + "\n" if len(rows) > 1 else "")
+            + f"SCOPE: {scope_notes(intent, qtype)}\n"
+              f"NOTES: {'; '.join(notes) if notes else 'none'}")
 
 
 def build_messages(question, intent, qtype, entities, rows, notes=(), few_shot=False):
