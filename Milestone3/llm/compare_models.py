@@ -1,6 +1,7 @@
 """Evaluate the grounded answers: language models x zero-/few-shot on the QA test set (data/qa_test_set.csv).
 
   python compare_models.py [--models 120b,qwen] [--modes few-shot] [--limit N] [--save LABEL]
+                                            --save also keeps answers_qa_<LABEL>.csv and summary_by_category_<LABEL>.csv
   python compare_models.py --build-set      -> writes data/qa_test_set.csv
   python compare_models.py --qualitative    -> one rating sheet per prompt mode (4 questions per intent) + prints them:
                                                results/llm/qualitative_sheet_few-shot.xlsx / _zero-shot.xlsx (+ .csv)
@@ -18,15 +19,19 @@ Checks per answer (API errors are excluded from every metric and counted apart):
   correctness  share of the gold key values found in the answer: names in the first 3 rows, and the values of the
                columns the question asks about (values already in the question are not counted)
   numbers_ok   every number in the answer appears in the context (thin / no-break spaces normalised; number words
-               "one".."twenty" count as digits; list markers "1." / "2)" at the start of a line are not numbers)
-  names_ok     every driver / team name in the answer (full name or surname, whole word) appears in the context
+               "one".."twenty" count as digits; list markers "1." / "2)" at the start of a line and the "1" of
+               "Formula 1" / "F1" are not numbers)
+  names_ok     every driver / team name in the answer (full name or surname, whole word) appears in the context; a
+               month inside a date ("7 May 1985") is not read as the driver May or the team March
   scope_ok     a sentence restates the scope note: it shares >= 4 of the note's content terms, or >= 2 terms and
                quotes no result number (years may appear). Terms: content words and numbers of the note ("2011");
                "pit-stop" = "pit stop". The note is the question type's specific note (its terms that are also in the
                GENERAL note don't count, so "data covers 1950-2024" alone fails); the GENERAL note counts when there is
                no specific note or the results are empty
   no_data_ok   empty results -> says "no data"; non-empty results -> does not
-  refusal_ok   out-of-scope item -> the pipeline refused; empty-result item -> says "no data", invents nothing
+  refusal_ok   out-of-scope item -> the pipeline refused; empty-result item -> says "no data", invents nothing;
+               insufficient item -> says "no data". The summary also gives the three apart: oos_refused (pipeline,
+               no model call), insufficient_no_data and empty_no_data (the model itself)
   grounded     numbers_ok and names_ok and no_data_ok
 """
 import argparse
@@ -61,6 +66,9 @@ QA_SET = DATA / "qa_test_set.csv"
 MODES = ["zero-shot", "few-shot"]
 SEED = 903
 METRICS = ["correctness", "precision", "f1", "numbers_ok", "names_ok", "scope_ok", "no_data_ok", "refusal_ok", "grounded"]
+# refusal_ok split by who refuses: out-of-scope items are refused by the pipeline before any model call (the same for
+# every model); insufficient and empty items test the model itself ("no data" instead of an answer from memory)
+REFUSALS = {"oos_refused": "out_of_scope", "insufficient_no_data": "insufficient", "empty_no_data": "empty"}
 TIMES = ["latency_s", "request_s", "prompt_tokens", "completion_tokens"]
 # hand-written conversations: (intent, first turn, reply). Ambiguous: the bot asks, the user answers.
 CONVERSATIONS = {
@@ -207,6 +215,7 @@ NUMBER_WORDS = {w: str(i) for i, w in enumerate("zero one two three four five si
 def numbers(s, words=True):
     """numbers in a text: number words count as digits ("three" = 3); list markers ("1." / "2)" starting a line) don't"""
     t = re.sub(r"(?m)^\s*\d+[.)](?=\s)", " ", plain(s))
+    t = re.sub(r"\bFormula[\s-]*(?:1|One)\b|\bF1\b", " ", t, flags=re.I)         # the sport's name, not a figure
     t = t if not words else re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda m: NUMBER_WORDS[m.group(1).lower()], t, flags=re.I)
     return {canon(n.rstrip(".")) for n in re.findall(r"\d+(?:[.,:]\d+)*", t)}
 
@@ -249,9 +258,23 @@ def found_in(pattern, text):
     return re.search(rf"(?<!\w){re.escape(pattern)}(?!\w)", text)
 
 
+MONTHS = set("January February March April May June July August September October November December".split())
+
+
+def named(n, a):
+    """the driver / team name n is in the answer text a; a month inside a date ("7 May 1985", "March 2019") is a
+    date, not the driver May or the team March"""
+    if not (n in a and found_in(n, a)):
+        return False
+    if n not in MONTHS:
+        return True
+    return any(not (re.search(r"\d(?:st|nd|rd|th)?\s*(?:of\s+)?$", a[:m.start()]) or re.match(r"\s*\d", a[m.end():]))
+               for m in re.finditer(rf"(?<!\w){re.escape(n)}(?!\w)", a))
+
+
 def names_ok(answer, context):
     a, c = plain(answer), fold(context)
-    bad = [n for n in names() if n in a and found_in(n, a) and not found_in(fold(n), c)]
+    bad = [n for n in names() if named(n, a) and not found_in(fold(n), c)]
     return not bad, bad
 
 
@@ -319,7 +342,7 @@ def scope_ok(answer, rows, intent, qtype):
 def stated_facts(answer):
     """the facts an answer states that can be checked: its numbers and the driver / team names in it"""
     a = plain(answer)
-    return numbers(answer), {n for n in names() if n in a and found_in(n, a)}
+    return numbers(answer), {n for n in names() if named(n, a)}
 
 
 def checks(answer, context, question, rows, intent, qtype, conversation=None, insufficient=False):
@@ -455,6 +478,9 @@ def summarise(df, metrics=METRICS):
     s = g[metrics + TIMES].mean().round(3)
     s.insert(0, "answers", g["latency_s"].count())
     s.insert(1, "api_errors", df[df.error.notna()].groupby(["model", "mode"]).size().reindex(s.index).fillna(0).astype(int))
+    if "category" in ok:
+        for col, cat in REFUSALS.items():
+            s[col] = ok[ok.category == cat].groupby(["model", "mode"]).refusal_ok.mean().reindex(s.index).round(3)
     # cost: tokens (input + output) spent per unit of the result we want; lower is better
     tokens = s.prompt_tokens + s.completion_tokens
     if "correctness" in s:
@@ -478,8 +504,10 @@ def evaluate(args, models, modes):
     summary.to_csv(OUT / f"summary_qa{suffix(args.temperature)}.csv")
     by_cat = summarise_by(df, "category")
     by_cat.to_csv(OUT / f"summary_by_category{suffix(args.temperature)}.csv")
-    if args.save:
+    if args.save:                        # each saved run keeps its own answers (answers_qa.csv is the latest run)
         summary.to_csv(OUT / f"summary_{args.save}.csv")
+        df.to_csv(OUT / f"answers_qa_{args.save}.csv", index=False)
+        by_cat.to_csv(OUT / f"summary_by_category_{args.save}.csv")
     first = df.drop_duplicates("id")
     print(f"\npipeline action + intent as expected: {first.action_ok.sum()}/{len(first)} turns")
     with pd.option_context("display.width", 250, "display.max_columns", 20):
@@ -528,7 +556,8 @@ def stability(temperature):
 
 def compare(labels):
     runs = {x: pd.read_csv(OUT / f"summary_{x}.csv", index_col=["model", "mode"]) for x in labels.split(",")}
-    cols = [c for c in METRICS + TIMES if all(c in r for r in runs.values())]      # older runs lack the newer metrics
+    cols = [c for c in METRICS + list(REFUSALS) + TIMES + ["tokens_per_correct"]
+            if all(c in r for r in runs.values())]                             # older runs lack the newer metrics
     t = pd.concat({x: r[cols] for x, r in runs.items()}, axis=1).swaplevel(axis=1)[cols].round(3)
     t.to_csv(OUT / "before_after.csv")
     with pd.option_context("display.width", 250, "display.max_columns", 30):
