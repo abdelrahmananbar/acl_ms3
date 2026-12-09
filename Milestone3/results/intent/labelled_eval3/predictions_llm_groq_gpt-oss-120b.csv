@@ -12,12 +12,12 @@ C010,list of races won by ayrton senna with williams,driver_performance,typo,dri
 C011,how many points did honda grab in 1965,constructor_performance,casual,constructor_performance,llm said 'constructor_performance',True
 C012,"what is the reliability record for ferrari over the last 5 seasons, DNFs and all",constructor_performance,casual,constructor_performance,llm said 'constructor_performance',True
 C013,who was driving for the red bulls in the 1996 campaign,constructor_performance,typo,out_of_scope,llm said 'out_of_scope',False
-C014,tell me how many wins mclaren has at the zurich gp,constructor_performance,command,constructor_performance,llm said 'constructor_performance',True
+C014,tell me how many wins mclaren has at the zurich gp,constructor_performance,command,out_of_scope,llm said 'out_of_scope',False
 C015,which constructer has the most podiums of all time,constructor_performance,typo,constructor_performance,llm said 'constructor_performance',True
 C016,did williams manage to finish most of their races in the 1980s or were they constantly retiring,constructor_performance,tricky,constructor_performance,llm said 'constructor_performance',True
 C017,show me the points total for merc back in 2008,constructor_performance,nickname,constructor_performance,llm said 'constructor_performance',True
 C018,who sat in the car for brabham during the 1983 season,constructor_performance,question,constructor_performance,llm said 'constructor_performance',True
-C019,how often does red bull podium at austria compared to other tracks,constructor_performance,casual,head_to_head,llm said 'head_to_head',False
+C019,how often does red bull podium at austria compared to other tracks,constructor_performance,casual,constructor_performance,llm said 'constructor_performance',True
 C020,list the all time constructor standings by wins,constructor_performance,command,constructor_performance,llm said 'constructor_performance',True
 C021,how many times did Verstappen finish ahead of Hamilton in races they both completed?,head_to_head,casual,head_to_head,llm said 'head_to_head',True
 C022,"Checo vs Perez in 2021 points, who had more?",head_to_head,nickname,head_to_head,llm said 'head_to_head',True
@@ -37,7 +37,7 @@ C035,where is the bahrain international circuit located,race_circuit_facts,casua
 C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,race_circuit_facts,formal,race_circuit_facts,llm said 'race_circuit_facts',True
 C037,who are the top winers at the silverstone circuit all time,race_circuit_facts,typo,race_circuit_facts,llm said 'race_circuit_facts',True
 C038,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,race_circuit_facts,command,race_circuit_facts,llm said 'race_circuit_facts',True
-C039,fastest lap time and driver in the 2012 belgium gp,race_circuit_facts,casual,out_of_scope,llm said 'out_of_scope',False
+C039,fastest lap time and driver in the 2012 belgium gp,race_circuit_facts,casual,race_circuit_facts,llm said 'race_circuit_facts',True
 C040,What was the recorded fastest lap speed during the 2024 Chinese Grand Prix?,race_circuit_facts,formal,out_of_scope,llm said 'out_of_scope',False
 C041,who got pole at the 1994 spanish gp,qualifying_grid,casual,qualifying_grid,llm said 'qualifying_grid',True
 C042,How many pole positions did Michael Schumacher secure during his entire career?,qualifying_grid,formal,driver_performance,llm said 'driver_performance',False
@@ -65,7 +65,7 @@ C063,who moved teams between 1993 and 1994,season_history,casual,season_history,
 C064,"Show me all the teams Jarno Trulli drove for, list them by year",season_history,command,season_history,llm said 'season_history',True
 C065,did anyone change teams from 1989 to 1990,season_history,tricky,season_history,llm said 'season_history',True
 C066,How many drivers started the 1971 season,season_history,formal,season_history,llm said 'season_history',True
-C067,p1 in 2004 points table was who,season_history,nickname,season_history,llm said 'season_history',True
+C067,p1 in 2004 points table was who,season_history,nickname,driver_performance,llm said 'driver_performance',False
 C068,tell me the constructor leader for 1997,season_history,command,season_history,llm said 'season_history',True
 C069,what are all the teams keke rosberg raced for,season_history,typo,season_history,llm said 'season_history',True
 C070,what's max verstappen's birthday and where is he from?,driver_profile,casual,driver_profile,llm said 'driver_profile',True
@@ -78,18 +78,18 @@ C076,who was the youngun on the grid in 2021?,driver_profile,typo,driver_profile
 C077,"for the 1976 season, which driver held the distinction of being the eldest active participant?",driver_profile,formal,driver_profile,llm said 'driver_profile',True
 C078,show me all the british drivers in the 23 season,driver_profile,command,season_history,llm said 'season_history',False
 C079,which mexican guys have ever raced in F1?,driver_profile,casual,driver_profile,llm said 'driver_profile',True
-C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,home_advantage,casual,head_to_head,llm said 'head_to_head',False
+C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,home_advantage,casual,driver_performance,llm said 'driver_performance',False
 C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,head_to_head,llm said 'head_to_head',False
 C082,tell me which nationality has clinchd the most wins at the belgian gp,home_advantage,typo,home_advantage,llm said 'home_advantage',True
 C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",home_advantage,casual,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",False
-C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,head_to_head,llm said 'head_to_head',False
-C085,who holds the record for most podiums at simson when they are racing at home,home_advantage,typo,home_advantage,llm said 'home_advantage',True
+C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,out_of_scope,llm said 'out_of_scope',False
+C085,who holds the record for most podiums at simson when they are racing at home,home_advantage,typo,out_of_scope,llm said 'out_of_scope',False
 C086,when was the last time a french driver P1'd at the france gp,home_advantage,casual,qualifying_grid,llm said 'qualifying_grid',False
 C087,"I'm trying to remember the last occasion a new zealander won at auckland, can you dig that up?",home_advantage,formal,home_advantage,llm said 'home_advantage',True
 C088,give me the total home gp wins for all german drivers from 1950 to 2000,home_advantage,command,home_advantage,llm said 'home_advantage',True
 C089,did argentinians ever win at the argentine gp before 1980 or was it always away winners,home_advantage,casual,home_advantage,llm said 'home_advantage',True
 C090,chance Verstappen grabs a top 3 at the 2023 Hungarian GP if he starts P1? tell me,podium_prediction,command,podium_prediction,llm said 'podium_prediction',True
-C091,Did Schumacher ever make the podium at Monaco when starting from pit lane in 1995? what were his odds?,podium_prediction,casual,driver_performance,llm said 'driver_performance',False
+C091,Did Schumacher ever make the podium at Monaco when starting from pit lane in 1995? what were his odds?,podium_prediction,casual,out_of_scope,llm said 'out_of_scope',False
 C092,Suppose a brand new driver debuts for Williams in 1991 and gets pole position at Imola. Is a podium realistic?,podium_prediction,tricky,podium_prediction,llm said 'podium_prediction',True
 C093,"predict the outcome for Lewis Hamilton at the 2018 Austrian Grand Prix, assuming he qualifies on P3",podium_prediction,formal,podium_prediction,llm said 'podium_prediction',True
 C094,"if checo starts last at the mexican gp 2024, any shot at p3? feels like a long haul but who knows",podium_prediction,nickname,podium_prediction,llm said 'podium_prediction',True

@@ -1,0 +1,746 @@
+{
+ "driver_performance": [
+  {
+   "text": "How many points did Kimi Räikkönen score during the 2005 championship?",
+   "qtype": "dp_season_stats",
+   "entities": "driver=Kimi Räikkönen;season=2005",
+   "style": "formal"
+  },
+  {
+   "text": "checo total podiums in 2023",
+   "qtype": "dp_season_stats",
+   "entities": "driver=Sergio Pérez;season=2023",
+   "style": "nickname"
+  },
+  {
+   "text": "What is Alain Prost's total number of career Grand Prix wins?",
+   "qtype": "dp_career_totals",
+   "entities": "driver=Alain Prost",
+   "style": "formal"
+  },
+  {
+   "text": "Show me the career podium count for Rubens Barrichello.",
+   "qtype": "dp_career_totals",
+   "entities": "driver=Rubens Barrichello",
+   "style": "command"
+  },
+  {
+   "text": "has schumi ever won at spa francorchamps",
+   "qtype": "dp_at_circuit",
+   "entities": "driver=Michael Schumacher;circuit=Spa-Francorchamps",
+   "style": "nickname"
+  },
+  {
+   "text": "Calculate Fernando Alonso's average finishing position at Silverstone across all his entries.",
+   "qtype": "dp_at_circuit",
+   "entities": "driver=Fernando Alonso;circuit=Silverstone",
+   "style": "formal"
+  },
+  {
+   "text": "Give me the number of wins Vettel took while racing for the Bulls",
+   "qtype": "dp_with_constructor",
+   "entities": "driver=Sebastian Vettel;constructor=Red Bull",
+   "style": "nickname"
+  },
+  {
+   "text": "List Gilles Villeneuve's podium finishes with Ferrari.",
+   "qtype": "dp_with_constructor",
+   "entities": "driver=Gilles Villeneuve;constructor=Ferrari",
+   "style": "command"
+  },
+  {
+   "text": "where did leclerc finish in monaco 2022",
+   "qtype": "dp_race_result",
+   "entities": "driver=Charles Leclerc;race=Monaco Grand Prix;season=2022",
+   "style": "casual"
+  },
+  {
+   "text": "did jenson buttn dnf or finish the 2011 canadian gp",
+   "qtype": "dp_race_result",
+   "entities": "driver=Jenson Button;race=Canadian Grand Prix;season=2011",
+   "style": "typo"
+  }
+ ],
+ "constructor_performance": [
+  {
+   "text": "how many victories did red bull grab back in 2022",
+   "qtype": "cp_season_stats",
+   "entities": "constructor=Red Bull;season=2022",
+   "style": "casual"
+  },
+  {
+   "text": "Provide the exact number of podium finishes achieved by Tyrrell throughout the 1971 championship.",
+   "qtype": "cp_season_stats",
+   "entities": "constructor=Tyrrell;season=1971",
+   "style": "formal"
+  },
+  {
+   "text": "mclaren dnf rate between 2015 and 2017",
+   "qtype": "cp_reliability",
+   "entities": "constructor=McLaren;season_from=2015;season_to=2017",
+   "style": "casual"
+  },
+  {
+   "text": "show me total retirements suffered by Scuderia Ferrari in 2020",
+   "qtype": "cp_reliability",
+   "entities": "constructor=Ferrari;season=2020",
+   "style": "command"
+  },
+  {
+   "text": "who was driving for Williams back in 1994?",
+   "qtype": "cp_driver_lineup",
+   "entities": "constructor=Williams;season=1994",
+   "style": "casual"
+  },
+  {
+   "text": "jordan grand prix driver lineup 1999",
+   "qtype": "cp_driver_lineup",
+   "entities": "constructor=Jordan;season=1999",
+   "style": "casual"
+  },
+  {
+   "text": "how many times have the silver arrows won at silverstone",
+   "qtype": "cp_at_circuit",
+   "entities": "constructor=Mercedes;circuit=Silverstone",
+   "style": "nickname"
+  },
+  {
+   "text": "Renault podiums at monaco gp",
+   "qtype": "cp_at_circuit",
+   "entities": "constructor=Renault;circuit=Monaco",
+   "style": "casual"
+  },
+  {
+   "text": "List the constructors with the most grand prix victories of all time.",
+   "qtype": "cp_all_time",
+   "entities": "",
+   "style": "formal"
+  },
+  {
+   "text": "totel grand prix wins for lotus ever",
+   "qtype": "cp_all_time",
+   "entities": "constructor=Lotus",
+   "style": "typo"
+  }
+ ],
+ "head_to_head": [
+  {
+   "text": "Between Alonso and Button at McLaren, who crossed the line in front more times when both saw the chequered flag?",
+   "qtype": "hh_finish_ahead",
+   "entities": "driver=Fernando Alonso;driver2=Jenson Button",
+   "style": "formal"
+  },
+  {
+   "text": "senna vs prost race finish head to head when both finished",
+   "qtype": "hh_finish_ahead",
+   "entities": "driver=Ayrton Senna;driver2=Alain Prost",
+   "style": "casual"
+  },
+  {
+   "text": "Compare the points and victories scored by Lewis Hamilton and Nico Rosberg in 2016.",
+   "qtype": "hh_season_points",
+   "entities": "driver=Lewis Hamilton;driver2=Nico Rosberg;season=2016",
+   "style": "command"
+  },
+  {
+   "text": "how many pts did checo get compared to max in 2023",
+   "qtype": "hh_season_points",
+   "entities": "driver=Sergio Perez;driver2=Max Verstappen;season=2023",
+   "style": "nickname"
+  },
+  {
+   "text": "Career podiums and race wins: Clark vs Stewart stats breakdown please",
+   "qtype": "hh_career",
+   "entities": "driver=Jim Clark;driver2=Jackie Stewart",
+   "style": "casual"
+  },
+  {
+   "text": "Vettel or Mansel who got more podium spots over their whole carrer?",
+   "qtype": "hh_career",
+   "entities": "driver=Sebastian Vettel;driver2=Nigel Mansell",
+   "style": "typo"
+  },
+  {
+   "text": "Which driver had the upper hand on Saturday between Leclerc and Sainz during their time as teammates?",
+   "qtype": "hh_qualifying",
+   "entities": "driver=Charles Leclerc;driver2=Carlos Sainz",
+   "style": "tricky"
+  },
+  {
+   "text": "show me quali h2h schumacher vs barrichello",
+   "qtype": "hh_qualifying",
+   "entities": "driver=Michael Schumacher;driver2=Rubens Barrichello",
+   "style": "command"
+  },
+  {
+   "text": "In the 1997 season, contrast Ferrari and Williams across their championship campaign.",
+   "qtype": "hh_constructors",
+   "entities": "constructor=Ferrari;constructor2=Williams;season=1997",
+   "style": "formal"
+  },
+  {
+   "text": "merc vs the bulls 2021 constructors comparison",
+   "qtype": "hh_constructors",
+   "entities": "constructor=Mercedes;constructor2=Red Bull;season=2021",
+   "style": "nickname"
+  }
+ ],
+ "race_circuit_facts": [
+  {
+   "text": "who made the podium at spa in 1998",
+   "qtype": "rc_winner_podium",
+   "entities": "race=Belgian Grand Prix;season=1998;circuit=Circuit de Spa-Francorchamps",
+   "style": "casual"
+  },
+  {
+   "text": "Could you list the top three finishers of the 1957 Pescara Grand Prix?",
+   "qtype": "rc_winner_podium",
+   "entities": "race=Pescara Grand Prix;season=1957",
+   "style": "formal"
+  },
+  {
+   "text": "Tell me how many championship Grands Prix took place at Kyalami.",
+   "qtype": "rc_races_at_circuit",
+   "entities": "circuit=Kyalami",
+   "style": "command"
+  },
+  {
+   "text": "Which official Formula One races have been hosted at Imola over the years?",
+   "qtype": "rc_races_at_circuit",
+   "entities": "circuit=Autodromo Enzo e Dino Ferrari",
+   "style": "tricky"
+  },
+  {
+   "text": "in waht city and country is the osterreichring located?",
+   "qtype": "rc_circuit_location",
+   "entities": "circuit=Österreichring",
+   "style": "typo"
+  },
+  {
+   "text": "where actually is buddh international circuit situated",
+   "qtype": "rc_circuit_location",
+   "entities": "circuit=Buddh International Circuit",
+   "style": "casual"
+  },
+  {
+   "text": "all time top race winners at silverstone?",
+   "qtype": "rc_circuit_top_winners",
+   "entities": "circuit=Silverstone Circuit",
+   "style": "casual"
+  },
+  {
+   "text": "Please identify the drivers with the highest number of victories at Suzuka Circuit.",
+   "qtype": "rc_circuit_top_winners",
+   "entities": "circuit=Suzuka Circuit",
+   "style": "formal"
+  },
+  {
+   "text": "fastest lap 2019 french gp",
+   "qtype": "rc_fastest_lap",
+   "entities": "race=French Grand Prix;season=2019",
+   "style": "casual"
+  },
+  {
+   "text": "Show who set the fastest lap time at the 2008 Brazilian Grand Prix and what the time was.",
+   "qtype": "rc_fastest_lap",
+   "entities": "race=Brazilian Grand Prix;season=2008",
+   "style": "command"
+  }
+ ],
+ "qualifying_grid": [
+  {
+   "text": "who was on pole at monaco 1988",
+   "qtype": "qg_race_pole",
+   "entities": "race=Monaco Grand Prix;circuit=Circuit de Monaco;season=1988",
+   "style": "casual"
+  },
+  {
+   "text": "How many career pole positions did Jim Clark achieve?",
+   "qtype": "qg_driver_poles",
+   "entities": "driver=Jim Clark",
+   "style": "formal"
+  },
+  {
+   "text": "Which driver gained the most positions from their grid slot at the 2011 Canadian Grand Prix?",
+   "qtype": "qg_grid_gains",
+   "entities": "race=Canadian Grand Prix;circuit=Circuit Gilles Villeneuve;season=2011",
+   "style": "formal"
+  },
+  {
+   "text": "Total Q3 appearances for Alonso in 2023",
+   "qtype": "qg_q3_appearances",
+   "entities": "driver=Fernando Alonso;season=2023",
+   "style": "casual"
+  },
+  {
+   "text": "What percentage of Grand Prix races are won from pole position?",
+   "qtype": "qg_pole_conversion",
+   "entities": "",
+   "style": "formal"
+  },
+  {
+   "text": "Seb's total poles in 2011?",
+   "qtype": "qg_driver_poles",
+   "entities": "driver=Sebastian Vettel;season=2011",
+   "style": "nickname"
+  },
+  {
+   "text": "biggest dropper from grid to chequered flag at spa 2021",
+   "qtype": "qg_grid_gains",
+   "entities": "race=Belgian Grand Prix;circuit=Circuit de Spa-Francorchamps;season=2021",
+   "style": "casual"
+  },
+  {
+   "text": "Show me who qualified P1 for the 1976 Japanese GP at Fuji.",
+   "qtype": "qg_race_pole",
+   "entities": "race=Japanese Grand Prix;circuit=Fuji Speedway;season=1976",
+   "style": "command"
+  },
+  {
+   "text": "did checo reach q3 at every race in 2022",
+   "qtype": "qg_q3_appearances",
+   "entities": "driver=Sergio Pérez;season=2022",
+   "style": "nickname"
+  },
+  {
+   "text": "Historically, how often does the front row turn into a victory?",
+   "qtype": "qg_pole_conversion",
+   "entities": "",
+   "style": "tricky"
+  }
+ ],
+ "pit_stops": [
+  {
+   "text": "who logged the quickest pit stop in the 2021 British GP?",
+   "qtype": "ps_fastest_in_race",
+   "entities": "race=British GP;season=2021",
+   "style": "casual"
+  },
+  {
+   "text": "On average, how many times did Checo pit per race across the 2012 season?",
+   "qtype": "ps_avg_stops_driver",
+   "entities": "driver=Sergio Pérez;season=2012",
+   "style": "nickname"
+  },
+  {
+   "text": "Which constructor had the fastest average pit stop times throughout 2023?",
+   "qtype": "ps_team_stop_times",
+   "entities": "season=2023",
+   "style": "formal"
+  },
+  {
+   "text": "how many pit stops did each driver take in hungary 2014",
+   "qtype": "ps_stops_in_race",
+   "entities": "race=Hungarian GP;season=2014",
+   "style": "casual"
+  },
+  {
+   "text": "fastest pitstop brazil 2019 gp",
+   "qtype": "ps_fastest_in_race",
+   "entities": "race=Brazilian GP;season=2019",
+   "style": "typo"
+  },
+  {
+   "text": "Show me the average pit stop stationary time for Mercedes during 2018.",
+   "qtype": "ps_team_stop_times",
+   "entities": "constructor=Mercedes;season=2018",
+   "style": "command"
+  },
+  {
+   "text": "List the total number of stops made by all drivers at the 2021 Russian Grand Prix.",
+   "qtype": "ps_stops_in_race",
+   "entities": "race=Russian GP;season=2021",
+   "style": "formal"
+  },
+  {
+   "text": "vettel avg pit stops per race in 2013?",
+   "qtype": "ps_avg_stops_driver",
+   "entities": "driver=Sebastian Vettel;season=2013",
+   "style": "typo"
+  },
+  {
+   "text": "Where did the Scuderia rank for fastest pit stops over the 2022 championship?",
+   "qtype": "ps_team_stop_times",
+   "entities": "constructor=Ferrari;season=2022",
+   "style": "nickname"
+  },
+  {
+   "text": "Break down the pit stop counts for every finisher at Monaco 2016.",
+   "qtype": "ps_stops_in_race",
+   "entities": "race=Monaco GP;season=2016",
+   "style": "tricky"
+  }
+ ],
+ "season_history": [
+  {
+   "text": "who scored the most points across 1976?",
+   "qtype": "sh_points_leader",
+   "entities": "season=1976",
+   "style": "casual"
+  },
+  {
+   "text": "Which driver topped the standings at the end of 2007?",
+   "qtype": "sh_points_leader",
+   "entities": "season=2007",
+   "style": "formal"
+  },
+  {
+   "text": "What team accumulated the most points in 1998?",
+   "qtype": "sh_constructor_leader",
+   "entities": "season=1998",
+   "style": "casual"
+  },
+  {
+   "text": "Please identify the winning constructor in terms of points for 1961.",
+   "qtype": "sh_constructor_leader",
+   "entities": "season=1961",
+   "style": "formal"
+  },
+  {
+   "text": "total number of drivers who started a race in 1989 season",
+   "qtype": "sh_driver_count",
+   "entities": "season=1989",
+   "style": "command"
+  },
+  {
+   "text": "how mnay drivers competed in 2020?",
+   "qtype": "sh_driver_count",
+   "entities": "season=2020",
+   "style": "typo"
+  },
+  {
+   "text": "Show me drivers who switched teams between 2018 and 2019",
+   "qtype": "sh_team_changes",
+   "entities": "season_from=2018;season_to=2019",
+   "style": "command"
+  },
+  {
+   "text": "did any racers move to different outfits between 1995 and 1996?",
+   "qtype": "sh_team_changes",
+   "entities": "season_from=1995;season_to=1996",
+   "style": "casual"
+  },
+  {
+   "text": "all the squads the Hulk raced for by year",
+   "qtype": "sh_driver_teams",
+   "entities": "driver=Nico Hülkenberg",
+   "style": "nickname"
+  },
+  {
+   "text": "Can you provide the year-by-year team history of Alain Prost throughout his career?",
+   "qtype": "sh_driver_teams",
+   "entities": "driver=Alain Prost",
+   "style": "formal"
+  }
+ ],
+ "driver_profile": [
+  {
+   "text": "Where was Jochen Rindt from and when was he born?",
+   "qtype": "pf_bio",
+   "entities": "driver=Jochen Rindt",
+   "style": "formal"
+  },
+  {
+   "text": "what country does Logan Sargeant represent plus his birthday plz",
+   "qtype": "pf_bio",
+   "entities": "driver=Logan Sargeant",
+   "style": "casual"
+  },
+  {
+   "text": "car number and timing abbreviation for lando norris",
+   "qtype": "pf_number_code",
+   "entities": "driver=Lando Norris",
+   "style": "command"
+  },
+  {
+   "text": "whats checo's official racing number and 3-letter code?",
+   "qtype": "pf_number_code",
+   "entities": "driver=Sergio Pérez",
+   "style": "nickname"
+  },
+  {
+   "text": "How old was Max Verstappen when he took part in his very first Grand Prix?",
+   "qtype": "pf_debut_age",
+   "entities": "driver=Max Verstappen",
+   "style": "formal"
+  },
+  {
+   "text": "debute age for fangio back then?",
+   "qtype": "pf_debut_age",
+   "entities": "driver=Juan Manuel Fangio",
+   "style": "typo"
+  },
+  {
+   "text": "Who was the oldest racer lined up on the grid in 1953?",
+   "qtype": "pf_youngest_in_season",
+   "entities": "season=1953",
+   "style": "formal"
+  },
+  {
+   "text": "youngest driver in 2021 championship",
+   "qtype": "pf_youngest_in_season",
+   "entities": "season=2021",
+   "style": "casual"
+  },
+  {
+   "text": "List all Japanese drivers who have competed in Formula One.",
+   "qtype": "pf_by_nationality",
+   "entities": "nationality=Japanese",
+   "style": "command"
+  },
+  {
+   "text": "any colombian drivers in f1 history?",
+   "qtype": "pf_by_nationality",
+   "entities": "nationality=Colombian",
+   "style": "casual"
+  }
+ ],
+ "home_advantage": [
+  {
+   "text": "does alonso perform better in spain or abroad in terms of podium percentage?",
+   "qtype": "ha_home_vs_away",
+   "entities": "driver=Fernando Alonso",
+   "style": "casual"
+  },
+  {
+   "text": "Compare Checo's podium strike rate at the Mexican GP against his record in races outside Mexico.",
+   "qtype": "ha_home_vs_away",
+   "entities": "driver=Sergio Pérez",
+   "style": "nickname"
+  },
+  {
+   "text": "Which country's drivers have taken P1 the most times at Silverstone?",
+   "qtype": "ha_nationality_at_venue",
+   "entities": "circuit=Silverstone",
+   "style": "formal"
+  },
+  {
+   "text": "what nationality won the most races at monza",
+   "qtype": "ha_nationality_at_venue",
+   "entities": "circuit=Monza",
+   "style": "typo"
+  },
+  {
+   "text": "List the drivers with the highest number of home grand prix victories in history.",
+   "qtype": "ha_most_home_wins",
+   "entities": "",
+   "style": "formal"
+  },
+  {
+   "text": "who has won on home soil the most in f1",
+   "qtype": "ha_most_home_wins",
+   "entities": "",
+   "style": "casual"
+  },
+  {
+   "text": "When was the last time an Italian driver stood on top of the rostrum at the Italian Grand Prix?",
+   "qtype": "ha_last_home_win",
+   "entities": "nationality=Italian",
+   "style": "formal"
+  },
+  {
+   "text": "last french guy to win the french gp?",
+   "qtype": "ha_last_home_win",
+   "entities": "nationality=French",
+   "style": "casual"
+  },
+  {
+   "text": "Show total wins and podiums achieved by all British drivers in their home event.",
+   "qtype": "ha_nationality_home_record",
+   "entities": "nationality=British",
+   "style": "command"
+  },
+  {
+   "text": "how many times have brazilians finished on the podium at their home race?",
+   "qtype": "ha_nationality_home_record",
+   "entities": "nationality=Brazilian",
+   "style": "tricky"
+  }
+ ],
+ "constructor_profile": [
+  {
+   "text": "what country is sauber from and what years did they run in f1",
+   "qtype": "cf_bio",
+   "entities": "constructor=Sauber",
+   "style": "casual"
+  },
+  {
+   "text": "Please provide the official country of registration and active championship span for Brabham.",
+   "qtype": "cf_bio",
+   "entities": "constructor=Brabham",
+   "style": "formal"
+  },
+  {
+   "text": "which grand prix was Jordan's very first and who was behind the wheel for them that weekend?",
+   "qtype": "cf_debut",
+   "entities": "constructor=Jordan",
+   "style": "nickname"
+  },
+  {
+   "text": "stewart grand prix debut race and who drov for them back then",
+   "qtype": "cf_debut",
+   "entities": "constructor=Stewart",
+   "style": "typo"
+  },
+  {
+   "text": "tell me the Bulls first ever race victory and their latest win",
+   "qtype": "cf_first_win",
+   "entities": "constructor=Red Bull",
+   "style": "nickname"
+  },
+  {
+   "text": "Identify the inaugural and most recent Grand Prix triumphs for Williams.",
+   "qtype": "cf_first_win",
+   "entities": "constructor=Williams",
+   "style": "formal"
+  },
+  {
+   "text": "List all drivers who have stood on the top step for Benetton.",
+   "qtype": "cf_winning_drivers",
+   "entities": "constructor=Benetton",
+   "style": "command"
+  },
+  {
+   "text": "who all won a gp driving for tyrrell",
+   "qtype": "cf_winning_drivers",
+   "entities": "constructor=Tyrrell",
+   "style": "casual"
+  },
+  {
+   "text": "Can you name every constructor registered under French nationality across F1 history?",
+   "qtype": "cf_by_nationality",
+   "entities": "nationality=French",
+   "style": "tricky"
+  },
+  {
+   "text": "Show me all the constructor outfits that were Japanese.",
+   "qtype": "cf_by_nationality",
+   "entities": "nationality=Japanese",
+   "style": "command"
+  }
+ ],
+ "podium_prediction": [
+  {
+   "text": "Based on the MS1 model, what would be the likelihood of Fernando Alonso scoring a podium at the 2023 Monaco Grand Prix?",
+   "qtype": "pp_driver_race",
+   "entities": "driver=Fernando Alonso;race=Monaco Grand Prix;season=2023",
+   "style": "formal"
+  },
+  {
+   "text": "any chance of a top 3 finish if max starts p7 in spa 2024",
+   "qtype": "pp_with_grid",
+   "entities": "driver=Max Verstappen;race=Belgian Grand Prix;season=2024;grid=7",
+   "style": "casual"
+  },
+  {
+   "text": "can checo make the podium starting from the pit lane at silverstone 2024?",
+   "qtype": "pp_pit_lane",
+   "entities": "driver=Sergio Pérez;race=British Grand Prix;season=2024;pit_lane=true",
+   "style": "nickname"
+  },
+  {
+   "text": "Calculate the probability of a rookie driver reaching the podium if they line up 4th on the grid at Monza.",
+   "qtype": "pp_hypothetical",
+   "entities": "circuit=Monza;grid=4",
+   "style": "formal"
+  },
+  {
+   "text": "wat are the odds for a podium from P12 on the grid at interlagos?",
+   "qtype": "pp_with_grid",
+   "entities": "circuit=Interlagos;grid=12",
+   "style": "typo"
+  },
+  {
+   "text": "Predict Michael Schumacher's podium chances ahead of the 1998 Belgian GP.",
+   "qtype": "pp_driver_race",
+   "entities": "driver=Michael Schumacher;race=Belgian Grand Prix;season=1998",
+   "style": "command"
+  },
+  {
+   "text": "Give me the projected podium probability for Hamilton starting from the pitlane at Hungaroring 2014",
+   "qtype": "pp_pit_lane",
+   "entities": "driver=Lewis Hamilton;race=Hungarian Grand Prix;season=2014;pit_lane=true",
+   "style": "command"
+  },
+  {
+   "text": "if an unranked debutant qualifies p2 at suzuka what is their estimated chance to podium",
+   "qtype": "pp_hypothetical",
+   "entities": "circuit=Suzuka;grid=2",
+   "style": "casual"
+  },
+  {
+   "text": "would jim clark have been predicted to get a podium at the 1965 south african gp?",
+   "qtype": "pp_driver_race",
+   "entities": "driver=Jim Clark;race=South African Grand Prix;season=1965",
+   "style": "casual"
+  },
+  {
+   "text": "Estimate podium chances for a car starting P5 at Melbourne 2019.",
+   "qtype": "pp_with_grid",
+   "entities": "circuit=Melbourne;season=2019;grid=5",
+   "style": "tricky"
+  }
+ ],
+ "out_of_scope": [
+  {
+   "text": "Which tyre compound did Checo start on at Silverstone in 2022",
+   "qtype": "oos_f1_not_in_graph",
+   "entities": "",
+   "style": "nickname"
+  },
+  {
+   "text": "did it rain during the 1998 Belgian gp or was track dry at start",
+   "qtype": "oos_f1_not_in_graph",
+   "entities": "",
+   "style": "casual"
+  },
+  {
+   "text": "tell me who won the sprint race at Interlagos in 2023",
+   "qtype": "oos_f1_not_in_graph",
+   "entities": "",
+   "style": "command"
+  },
+  {
+   "text": "How many safety car periods were called in the 2011 Canadian Grand Prix?",
+   "qtype": "oos_f1_not_in_graph",
+   "entities": "",
+   "style": "formal"
+  },
+  {
+   "text": "List the current annual salary of Max Verstappen under his Red Bull contract.",
+   "qtype": "oos_f1_offtrack",
+   "entities": "",
+   "style": "formal"
+  },
+  {
+   "text": "what engine specs and horsepwoer does the merc W11 produce",
+   "qtype": "oos_f1_offtrack",
+   "entities": "",
+   "style": "typo"
+  },
+  {
+   "text": "Could you explain the aerodynamic design differences between the sidepods of the RB19 and W14?",
+   "qtype": "oos_f1_offtrack",
+   "entities": "",
+   "style": "tricky"
+  },
+  {
+   "text": "Has Scott Dixon won more IndyCar races then Will Power?",
+   "qtype": "oos_other_sport",
+   "entities": "",
+   "style": "typo"
+  },
+  {
+   "text": "Who took home the FIFA World Cup trophy in Qatar?",
+   "qtype": "oos_other_sport",
+   "entities": "",
+   "style": "casual"
+  },
+  {
+   "text": "Can you give me the capital city of Australia?",
+   "qtype": "oos_general",
+   "entities": "",
+   "style": "formal"
+  }
+ ]
+}

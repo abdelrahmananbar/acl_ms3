@@ -1,0 +1,23 @@
+# Milestone 3 Python packages (versions: those the project was run with)
+pandas>=3.0
+numpy>=2.5
+scikit-learn==1.6.1         # the version artifacts/podium_model.joblib was saved with (1.8 also works: see
+                            # podium_model.load_artifacts). 1.6.1 has no wheels for Python 3.14: pip builds it there
+joblib>=1.6
+matplotlib>=3.11
+shap>=0.54                  # prediction: build_model_artifacts.py, explain.py
+lime>=0.2                   # prediction/explain.py
+scipy>=1.18                 # prediction/explain.py (rank correlation; installed with scikit-learn)
+torch>=2.15
+transformers>=5.25
+sentence-transformers>=6.3
+rapidfuzz>=3.14
+neo4j>=6.4
+requests>=2.32
+openpyxl>=3.1               # llm/compare_models.py: qualitative_sheet.xlsx
+streamlit>=1.68                 # app.py
+pyvis>=0.3                      # app.py: subgraph drawing when neither Cytoscape component is installed
+streamlit-cytoscape>=0.2.1       # app.py: subgraph drawing (Cytoscape.js; colour, icon and always-visible caption per label)
+st-link-analysis>=0.4           # app.py: subgraph drawing when streamlit-cytoscape is missing
+altair>=5                       # app.py: SHAP and LIME bar charts (installed with streamlit)
+pycountry>=26.2               # intent/lexicon.py: world country names

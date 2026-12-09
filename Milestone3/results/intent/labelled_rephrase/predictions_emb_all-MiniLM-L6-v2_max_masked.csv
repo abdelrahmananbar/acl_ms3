@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,(rephrase),low confidence: qualifying_grid=0.381 vs driver_profile=0.344,True
+R02,Formula 1 stats please,rephrase,vague,(rephrase),low confidence: constructor_profile=0.494 vs constructor_performance=0.472,True
+R03,what do you know about F1?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.626 vs driver_profile=0.565,True
+R04,anything interesting from the races?,rephrase,vague,(rephrase),low confidence: home_advantage=0.562 vs qualifying_grid=0.457,True
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: constructor_profile=0.598 vs driver_profile=0.544,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: constructor_profile=0.385 vs driver_profile=0.335,True
+R07,give me some numbers on the drivers,rephrase,vague,(rephrase),low confidence: driver_profile=0.639 vs head_to_head=0.576,True
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_profile=0.467 vs out_of_scope=0.458,True
+R09,F1 data,rephrase,vague,(rephrase),low confidence: driver_profile=0.520 vs constructor_profile=0.455,True
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: season_history=0.534 vs home_advantage=0.522,True
+R11,more info on formula 1 please,rephrase,vague,(rephrase),low confidence: constructor_profile=0.561 vs driver_profile=0.522,True
+R12,any F1 facts?,rephrase,vague,(rephrase),low confidence: driver_profile=0.641 vs constructor_profile=0.625,True
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.678 vs constructor_profile=0.555,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.733 vs constructor_profile=0.728,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.687 vs driver_profile=0.630,False
+R16,statistics on races,rephrase,vague,(rephrase),low confidence: home_advantage=0.643 vs season_history=0.591,True

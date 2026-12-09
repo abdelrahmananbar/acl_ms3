@@ -1,93 +1,93 @@
 id,text,intent,tag,pred,detail,correct
-C001,how many points did claire willson score in 1976,driver_performance,casual,driver_performance,driver_performance=0.904 vs season_history=0.888,True
-C002,Total career wins for Niki Lauda?,driver_performance,formal,driver_performance,driver_performance=0.937 vs head_to_head=0.909,True
-C003,tell me the win rate of James Hunt at Brands Hatch,driver_performance,command,driver_performance,driver_performance=0.920 vs race_circuit_facts=0.914,True
-C004,what were mario andrettas finshes in 1992 while at lola,driver_performance,typo,constructor_performance,constructor_performance=0.858 vs season_history=0.849,False
-C005,Did Michael finish 3rd in the 1988 Brazilian GP?,driver_performance,nickname,(rephrase),nearest is out_of_scope but guard found an F1 question: out_of_scope=0.890 vs qualifying_grid=0.884,False
-C006,Show me Keke Rosberg's podium count for the 1985 championship,driver_performance,command,(rephrase),low confidence: driver_performance=0.907 vs podium_prediction=0.903,False
+C001,how many points did claire willson score in 1976,driver_performance,casual,driver_performance,driver_performance=0.905 vs season_history=0.888,True
+C002,Total career wins for Niki Lauda?,driver_performance,formal,driver_performance,driver_performance=0.938 vs head_to_head=0.908,True
+C003,tell me the win rate of James Hunt at Brands Hatch,driver_performance,command,(rephrase),low confidence: driver_performance=0.916 vs race_circuit_facts=0.914,False
+C004,what were mario andrettas finshes in 1992 while at lola,driver_performance,typo,(rephrase),low confidence: season_history=0.892 vs constructor_performance=0.885,False
+C005,Did Michael finish 3rd in the 1988 Brazilian GP?,driver_performance,nickname,driver_performance,driver_performance=0.945 vs qualifying_grid=0.920,True
+C006,Show me Keke Rosberg's podium count for the 1985 championship,driver_performance,command,(rephrase),low confidence: driver_performance=0.908 vs podium_prediction=0.903,False
 C007,how many grand prix starts did jack brabham have,driver_performance,casual,driver_performance,driver_performance=0.925 vs driver_profile=0.912,True
-C008,What is the average finishing position for Max Verstappen at Monako?,driver_performance,formal,(rephrase),low confidence: driver_performance=0.876 vs qualifying_grid=0.873,False
-C009,what was checos grid to finish in the 2022 austin race,driver_performance,nickname,driver_performance,driver_performance=0.919 vs race_circuit_facts=0.912,True
-C010,list of races won by ayrton senna with williams,driver_performance,typo,(rephrase),low confidence: season_history=0.911 vs driver_performance=0.908,False
-C011,how many points did honda grab in 1965,constructor_performance,casual,constructor_performance,constructor_performance=0.905 vs season_history=0.893,True
-C012,"what is the reliability record for ferrari over the last 5 seasons, DNFs and all",constructor_performance,casual,constructor_performance,constructor_performance=0.897 vs season_history=0.872,True
-C013,who was driving for the red bulls in the 1996 campaign,constructor_performance,typo,season_history,season_history=0.887 vs constructor_performance=0.870,False
-C014,tell me how many wins mclaren has at the zurich gp,constructor_performance,command,constructor_performance,constructor_performance=0.888 vs out_of_scope=0.859,True
-C015,which constructer has the most podiums of all time,constructor_performance,typo,home_advantage,home_advantage=0.848 vs constructor_performance=0.841,False
-C016,did williams manage to finish most of their races in the 1980s or were they constantly retiring,constructor_performance,tricky,constructor_performance,constructor_performance=0.898 vs season_history=0.860,True
-C017,show me the points total for merc back in 2008,constructor_performance,nickname,(rephrase),low confidence: constructor_performance=0.897 vs season_history=0.894,False
-C018,who sat in the car for brabham during the 1983 season,constructor_performance,question,season_history,season_history=0.906 vs constructor_performance=0.890,False
-C019,how often does red bull podium at austria compared to other tracks,constructor_performance,casual,(rephrase),low confidence: home_advantage=0.895 vs podium_prediction=0.891,False
-C020,list the all time constructor standings by wins,constructor_performance,command,constructor_performance,constructor_performance=0.881 vs season_history=0.873,True
-C021,how many times did Verstappen finish ahead of Hamilton in races they both completed?,head_to_head,casual,(rephrase),low confidence: driver_performance=0.931 vs head_to_head=0.928,False
+C008,What is the average finishing position for Max Verstappen at Monako?,driver_performance,formal,(rephrase),low confidence: driver_performance=0.877 vs qualifying_grid=0.873,False
+C009,what was checos grid to finish in the 2022 austin race,driver_performance,nickname,(rephrase),low confidence: driver_performance=0.915 vs race_circuit_facts=0.912,False
+C010,list of races won by ayrton senna with williams,driver_performance,typo,(rephrase),low confidence: driver_performance=0.911 vs season_history=0.911,False
+C011,how many points did honda grab in 1965,constructor_performance,casual,constructor_performance,constructor_performance=0.906 vs season_history=0.893,True
+C012,"what is the reliability record for ferrari over the last 5 seasons, DNFs and all",constructor_performance,casual,constructor_performance,constructor_performance=0.896 vs season_history=0.872,True
+C013,who was driving for the red bulls in the 1996 campaign,constructor_performance,typo,season_history,season_history=0.887 vs out_of_scope=0.872,False
+C014,tell me how many wins mclaren has at the zurich gp,constructor_performance,command,(rephrase),low confidence: constructor_performance=0.888 vs constructor_profile=0.879,False
+C015,which constructer has the most podiums of all time,constructor_performance,typo,(rephrase),low confidence: home_advantage=0.846 vs driver_performance=0.839,False
+C016,did williams manage to finish most of their races in the 1980s or were they constantly retiring,constructor_performance,tricky,constructor_performance,constructor_performance=0.897 vs constructor_profile=0.869,True
+C017,show me the points total for merc back in 2008,constructor_performance,nickname,(rephrase),low confidence: constructor_performance=0.898 vs season_history=0.894,False
+C018,who sat in the car for brabham during the 1983 season,constructor_performance,question,season_history,season_history=0.906 vs constructor_performance=0.891,False
+C019,how often does red bull podium at austria compared to other tracks,constructor_performance,casual,(rephrase),low confidence: constructor_performance=0.895 vs home_advantage=0.895,False
+C020,list the all time constructor standings by wins,constructor_performance,command,(rephrase),low confidence: constructor_performance=0.879 vs season_history=0.873,False
+C021,how many times did Verstappen finish ahead of Hamilton in races they both completed?,head_to_head,casual,(rephrase),low confidence: driver_performance=0.932 vs head_to_head=0.927,False
 C022,"Checo vs Perez in 2021 points, who had more?",head_to_head,nickname,head_to_head,head_to_head=0.951 vs season_history=0.936,True
-C023,Show me the career podium totals for Senna and Prost,head_to_head,command,(rephrase),low confidence: driver_performance=0.909 vs head_to_head=0.907,False
-C024,"who out qualified whom more often, Schumacher or Clerc?",head_to_head,typo,head_to_head,head_to_head=0.878 vs driver_performance=0.869,True
-C025,Merc vs Red Bull points in 2023,head_to_head,nickname,constructor_performance,constructor_performance=0.908 vs head_to_head=0.899,False
+C023,Show me the career podium totals for Senna and Prost,head_to_head,command,(rephrase),low confidence: driver_performance=0.910 vs head_to_head=0.906,False
+C024,"who out qualified whom more often, Schumacher or Clerc?",head_to_head,typo,(rephrase),low confidence: head_to_head=0.876 vs driver_performance=0.869,False
+C025,Merc vs Red Bull points in 2023,head_to_head,nickname,(rephrase),low confidence: head_to_head=0.892 vs season_history=0.891,False
 C026,Tell me who won more points in 2018: Ricciardo or Verstappen,head_to_head,command,head_to_head,head_to_head=0.954 vs season_history=0.925,True
-C027,how many races did Vettel finish ahead of Rosberg in?,head_to_head,casual,driver_performance,driver_performance=0.949 vs head_to_head=0.929,False
+C027,how many races did Vettel finish ahead of Rosberg in?,head_to_head,casual,driver_performance,driver_performance=0.949 vs head_to_head=0.928,False
 C028,Career wins side by side: Lauda vs Andretti,head_to_head,formal,head_to_head,head_to_head=0.927 vs driver_performance=0.897,True
-C029,who had better quali results: Button vs Barrichello in 2006,head_to_head,casual,head_to_head,head_to_head=0.937 vs season_history=0.909,True
-C030,Ferrari vs Williams constructors points 1994,head_to_head,formal,head_to_head,head_to_head=0.909 vs season_history=0.902,True
-C031,who won the 1994 monaco gp,race_circuit_facts,casual,(rephrase),low confidence: out_of_scope=0.895 vs season_history=0.895,False
-C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race_circuit_facts,formal,(rephrase),low confidence: podium_prediction=0.868 vs out_of_scope=0.868,False
-C033,how many times has the japanese GP been held at suzuka specifically,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.921 vs home_advantage=0.866,True
-C034,Which Formula 1 races have historically taken place at the Circuit de Spa-Francorchamps?,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.913 vs out_of_scope=0.859,True
-C035,where is the bahrain international circuit located,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.896 vs out_of_scope=0.841,True
-C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.894 vs out_of_scope=0.868,True
-C037,who are the top winers at the silverstone circuit all time,race_circuit_facts,typo,race_circuit_facts,race_circuit_facts=0.909 vs home_advantage=0.883,True
-C038,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,race_circuit_facts,command,(rephrase),low confidence: home_advantage=0.893 vs race_circuit_facts=0.889,False
-C039,fastest lap time and driver in the 2012 belgium gp,race_circuit_facts,casual,(rephrase),low confidence: qualifying_grid=0.889 vs home_advantage=0.886,False
-C040,What was the recorded fastest lap speed during the 2024 Chinese Grand Prix?,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.913 vs out_of_scope=0.897,True
+C029,who had better quali results: Button vs Barrichello in 2006,head_to_head,casual,head_to_head,head_to_head=0.936 vs season_history=0.909,True
+C030,Ferrari vs Williams constructors points 1994,head_to_head,formal,(rephrase),low confidence: head_to_head=0.909 vs season_history=0.902,False
+C031,who won the 1994 monaco gp,race_circuit_facts,casual,(rephrase),low confidence: out_of_scope=0.896 vs season_history=0.895,False
+C032,Can you please provide the full podium standings for the 1976 US Grand Prix West?,race_circuit_facts,formal,(rephrase),low confidence: out_of_scope=0.869 vs podium_prediction=0.868,False
+C033,how many times has the japanese GP been held at suzuka specifically,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.921 vs qualifying_grid=0.865,True
+C034,Which Formula 1 races have historically taken place at the Circuit de Spa-Francorchamps?,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.913 vs out_of_scope=0.852,True
+C035,where is the bahrain international circuit located,race_circuit_facts,casual,race_circuit_facts,race_circuit_facts=0.896 vs out_of_scope=0.829,True
+C036,Please identify the city and country where the Jeddah Corniche Circuit is situated.,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.894 vs out_of_scope=0.861,True
+C037,who are the top winers at the silverstone circuit all time,race_circuit_facts,typo,race_circuit_facts,race_circuit_facts=0.909 vs home_advantage=0.877,True
+C038,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,race_circuit_facts,command,(rephrase),low confidence: home_advantage=0.891 vs race_circuit_facts=0.889,False
+C039,fastest lap time and driver in the 2012 belgium gp,race_circuit_facts,casual,(rephrase),low confidence: qualifying_grid=0.889 vs podium_prediction=0.885,False
+C040,What was the recorded fastest lap speed during the 2024 Chinese Grand Prix?,race_circuit_facts,formal,race_circuit_facts,race_circuit_facts=0.913 vs out_of_scope=0.896,True
 C041,who got pole at the 1994 spanish gp,qualifying_grid,casual,qualifying_grid,qualifying_grid=0.917 vs season_history=0.882,True
-C042,How many pole positions did Michael Schumacher secure during his entire career?,qualifying_grid,formal,qualifying_grid,qualifying_grid=0.921 vs driver_performance=0.914,True
-C043,tell me who moved up the most places from grid to finish in the 2021 belgian gp,qualifying_grid,command,qualifying_grid,qualifying_grid=0.916 vs season_history=0.910,True
-C044,how many q3s did max make in 2023,qualifying_grid,casual,(rephrase),low confidence: driver_performance=0.911 vs qualifying_grid=0.911,False
+C042,How many pole positions did Michael Schumacher secure during his entire career?,qualifying_grid,formal,(rephrase),low confidence: qualifying_grid=0.921 vs driver_performance=0.915,False
+C043,tell me who moved up the most places from grid to finish in the 2021 belgian gp,qualifying_grid,command,(rephrase),low confidence: qualifying_grid=0.916 vs season_history=0.910,False
+C044,how many q3s did max make in 2023,qualifying_grid,casual,(rephrase),low confidence: driver_performance=0.912 vs qualifying_grid=0.911,False
 C045,what is the conversion rate for pole to win across all seasons,qualifying_grid,formal,qualifying_grid,qualifying_grid=0.880 vs podium_prediction=0.858,True
 C046,checc waldo got pole in the 2010 canadian gp,qualifying_grid,typo,qualifying_grid,qualifying_grid=0.870 vs podium_prediction=0.839,True
-C047,list the total number of poles for the Bulls driver Pierre Gasly,qualifying_grid,nickname,qualifying_grid,qualifying_grid=0.902 vs driver_performance=0.890,True
+C047,list the total number of poles for the Bulls driver Pierre Gasly,qualifying_grid,nickname,(rephrase),low confidence: qualifying_grid=0.902 vs driver_performance=0.892,False
 C048,Who lost the most grid positions in the 1999 Brazilian Grand Prix?,qualifying_grid,formal,qualifying_grid,qualifying_grid=0.907 vs season_history=0.892,True
 C049,how often did the Merc driver start P1 and actually win in 2018,qualifying_grid,nickname,(rephrase),low confidence: qualifying_grid=0.906 vs season_history=0.902,False
-C050,Q3 appearances for Lewis Hamilton in 2008?,qualifying_grid,casual,qualifying_grid,qualifying_grid=0.918 vs podium_prediction=0.911,True
-C051,who did the fastest stops at the belgian gp last year,pit_stops,casual,pit_stops,pit_stops=0.909 vs race_circuit_facts=0.872,True
+C050,Q3 appearances for Lewis Hamilton in 2008?,qualifying_grid,casual,(rephrase),low confidence: qualifying_grid=0.918 vs podium_prediction=0.911,False
+C051,who did the fastest stops at the belgian gp last year,pit_stops,casual,pit_stops,pit_stops=0.908 vs race_circuit_facts=0.872,True
 C052,Please provide the average number of pit stops Carlos Sainz made per race during the 2022 season.,pit_stops,formal,pit_stops,pit_stops=0.950 vs qualifying_grid=0.890,True
-C053,show me the avg stop time for Merc in 2021,pit_stops,nickname,pit_stops,pit_stops=0.896 vs constructor_performance=0.889,True
-C054,how many stops did verstappen and leclerc do in the australian gp 2020?,pit_stops,casual,driver_performance,driver_performance=0.929 vs pit_stops=0.920,False
-C055,tell me the tofet pit stop of the 2019 belgian grand prix,pit_stops,typo,pit_stops,pit_stops=0.901 vs race_circuit_facts=0.883,True
-C056,what was checo's average pit stop count in 2018?,pit_stops,nickname,pit_stops,pit_stops=0.958 vs qualifying_grid=0.899,True
-C057,did the bulls have faster stops than alpine in the 2022 dutch gp?,pit_stops,tricky,(rephrase),low confidence: pit_stops=0.917 vs constructor_performance=0.915,False
+C053,show me the avg stop time for Merc in 2021,pit_stops,nickname,pit_stops,pit_stops=0.899 vs constructor_performance=0.889,True
+C054,how many stops did verstappen and leclerc do in the australian gp 2020?,pit_stops,casual,(rephrase),low confidence: driver_performance=0.929 vs pit_stops=0.920,False
+C055,tell me the tofet pit stop of the 2019 belgian grand prix,pit_stops,typo,pit_stops,pit_stops=0.900 vs race_circuit_facts=0.883,True
+C056,what was checo's average pit stop count in 2018?,pit_stops,nickname,pit_stops,pit_stops=0.957 vs qualifying_grid=0.899,True
+C057,did the bulls have faster stops than alpine in the 2022 dutch gp?,pit_stops,tricky,(rephrase),low confidence: pit_stops=0.921 vs constructor_performance=0.916,False
 C058,how many times did hamilton pit in the 2018 spanish GP?,pit_stops,casual,(rephrase),low confidence: pit_stops=0.922 vs driver_performance=0.921,False
-C059,can you list the fastest pit stop times for the 2012 german grand prix,pit_stops,formal,pit_stops,pit_stops=0.946 vs race_circuit_facts=0.872,True
+C059,can you list the fastest pit stop times for the 2012 german grand prix,pit_stops,formal,pit_stops,pit_stops=0.945 vs race_circuit_facts=0.872,True
 C060,who had the most points in 1967,season_history,casual,season_history,season_history=0.918 vs qualifying_grid=0.877,True
 C061,Which team finished the 1955 World Championship with the highest total?,season_history,formal,constructor_performance,constructor_performance=0.910 vs season_history=0.884,False
-C062,how many drivers were in the 2008 field,season_history,casual,season_history,season_history=0.918 vs driver_performance=0.910,True
-C063,who moved teams between 1993 and 1994,season_history,casual,season_history,season_history=0.886 vs constructor_performance=0.863,True
+C062,how many drivers were in the 2008 field,season_history,casual,(rephrase),low confidence: season_history=0.918 vs driver_performance=0.910,False
+C063,who moved teams between 1993 and 1994,season_history,casual,season_history,season_history=0.886 vs constructor_performance=0.862,True
 C064,"Show me all the teams Jarno Trulli drove for, list them by year",season_history,command,season_history,season_history=0.914 vs constructor_performance=0.893,True
 C065,did anyone change teams from 1989 to 1990,season_history,tricky,season_history,season_history=0.882 vs constructor_performance=0.867,True
 C066,How many drivers started the 1971 season,season_history,formal,season_history,season_history=0.937 vs qualifying_grid=0.915,True
 C067,p1 in 2004 points table was who,season_history,nickname,season_history,season_history=0.894 vs head_to_head=0.871,True
 C068,tell me the constructor leader for 1997,season_history,command,season_history,season_history=0.898 vs qualifying_grid=0.884,True
-C069,what are all the teams keke rosberg raced for,season_history,typo,season_history,season_history=0.916 vs driver_performance=0.906,True
-C070,what's max verstappen's birthday and where is he from?,driver_profile,casual,driver_profile,driver_profile=0.946 vs driver_performance=0.906,True
-C071,Could you please provide the date of birth and primary nationality for Ayrton Senna?,driver_profile,formal,driver_profile,driver_profile=0.932 vs driver_performance=0.885,True
-C072,what car number and code does lewis hamilton use now,driver_profile,casual,driver_profile,driver_profile=0.895 vs driver_performance=0.865,True
-C073,i need the permanent number and 3 letter code for pierre gasly,driver_profile,command,driver_profile,driver_profile=0.864 vs driver_performance=0.828,True
-C074,how old was carl herrman when he first raced in the F1 championship,driver_profile,formal,driver_profile,driver_profile=0.901 vs driver_performance=0.864,True
-C075,tell me the age at debut for jun ho-song,driver_profile,command,driver_profile,driver_profile=0.813 vs out_of_scope=0.803,True
-C076,who was the youngun on the grid in 2021?,driver_profile,typo,(rephrase),low confidence: out_of_scope=0.888 vs qualifying_grid=0.883,False
+C069,what are all the teams keke rosberg raced for,season_history,typo,(rephrase),low confidence: season_history=0.916 vs driver_performance=0.909,False
+C070,what's max verstappen's birthday and where is he from?,driver_profile,casual,driver_profile,driver_profile=0.946 vs driver_performance=0.907,True
+C071,Could you please provide the date of birth and primary nationality for Ayrton Senna?,driver_profile,formal,driver_profile,driver_profile=0.932 vs driver_performance=0.886,True
+C072,what car number and code does lewis hamilton use now,driver_profile,casual,driver_profile,driver_profile=0.895 vs driver_performance=0.866,True
+C073,i need the permanent number and 3 letter code for pierre gasly,driver_profile,command,driver_profile,driver_profile=0.864 vs driver_performance=0.829,True
+C074,how old was carl herrman when he first raced in the F1 championship,driver_profile,formal,driver_profile,driver_profile=0.927 vs driver_performance=0.890,True
+C075,tell me the age at debut for jun ho-song,driver_profile,command,driver_profile,driver_profile=0.813 vs out_of_scope=0.802,True
+C076,who was the youngun on the grid in 2021?,driver_profile,typo,(rephrase),low confidence: out_of_scope=0.886 vs qualifying_grid=0.883,False
 C077,"for the 1976 season, which driver held the distinction of being the eldest active participant?",driver_profile,formal,(rephrase),low confidence: driver_profile=0.898 vs season_history=0.894,False
-C078,show me all the british drivers in the 23 season,driver_profile,command,(rephrase),low confidence: driver_profile=0.895 vs home_advantage=0.891,False
+C078,show me all the british drivers in the 23 season,driver_profile,command,(rephrase),low confidence: driver_profile=0.895 vs home_advantage=0.892,False
 C079,which mexican guys have ever raced in F1?,driver_profile,casual,(rephrase),low confidence: driver_profile=0.894 vs home_advantage=0.893,False
-C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,home_advantage,casual,head_to_head,head_to_head=0.895 vs qualifying_grid=0.888,False
-C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,home_advantage,home_advantage=0.918 vs podium_prediction=0.896,True
-C082,tell me which nationality has clinchd the most wins at the belgian gp,home_advantage,typo,home_advantage,home_advantage=0.902 vs qualifying_grid=0.860,True
+C080,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,home_advantage,casual,(rephrase),low confidence: head_to_head=0.891 vs qualifying_grid=0.888,False
+C081,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,home_advantage,formal,home_advantage,home_advantage=0.915 vs podium_prediction=0.896,True
+C082,tell me which nationality has clinchd the most wins at the belgian gp,home_advantage,typo,home_advantage,home_advantage=0.906 vs qualifying_grid=0.860,True
 C083,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",home_advantage,casual,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",False
-C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,home_advantage,home_advantage=0.904 vs qualifying_grid=0.889,True
-C085,who holds the record for most podiums at simson when they are racing at home,home_advantage,typo,home_advantage,home_advantage=0.890 vs podium_prediction=0.854,True
-C086,when was the last time a french driver P1'd at the france gp,home_advantage,casual,home_advantage,home_advantage=0.894 vs driver_profile=0.881,True
-C087,"I'm trying to remember the last occasion a new zealander won at auckland, can you dig that up?",home_advantage,formal,home_advantage,home_advantage=0.874 vs out_of_scope=0.861,True
-C088,give me the total home gp wins for all german drivers from 1950 to 2000,home_advantage,command,home_advantage,home_advantage=0.933 vs driver_performance=0.886,True
-C089,did argentinians ever win at the argentine gp before 1980 or was it always away winners,home_advantage,casual,(rephrase),low confidence: home_advantage=0.875 vs out_of_scope=0.873,False
+C084,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",home_advantage,formal,home_advantage,home_advantage=0.903 vs qualifying_grid=0.889,True
+C085,who holds the record for most podiums at simson when they are racing at home,home_advantage,typo,home_advantage,home_advantage=0.889 vs podium_prediction=0.854,True
+C086,when was the last time a french driver P1'd at the france gp,home_advantage,casual,home_advantage,home_advantage=0.892 vs driver_profile=0.881,True
+C087,"I'm trying to remember the last occasion a new zealander won at auckland, can you dig that up?",home_advantage,formal,home_advantage,home_advantage=0.874 vs out_of_scope=0.860,True
+C088,give me the total home gp wins for all german drivers from 1950 to 2000,home_advantage,command,home_advantage,home_advantage=0.932 vs driver_performance=0.886,True
+C089,did argentinians ever win at the argentine gp before 1980 or was it always away winners,home_advantage,casual,home_advantage,home_advantage=0.909 vs out_of_scope=0.880,True
 C090,chance Verstappen grabs a top 3 at the 2023 Hungarian GP if he starts P1? tell me,podium_prediction,command,podium_prediction,podium_prediction=0.918 vs qualifying_grid=0.878,True
 C091,Did Schumacher ever make the podium at Monaco when starting from pit lane in 1995? what were his odds?,podium_prediction,casual,podium_prediction,podium_prediction=0.930 vs qualifying_grid=0.890,True
 C092,Suppose a brand new driver debuts for Williams in 1991 and gets pole position at Imola. Is a podium realistic?,podium_prediction,tricky,podium_prediction,podium_prediction=0.925 vs qualifying_grid=0.877,True

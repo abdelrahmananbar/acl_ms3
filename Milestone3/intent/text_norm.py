@@ -44,14 +44,28 @@ def _vocab():
 
 
 @lru_cache(maxsize=1)
-def english_words():
-    """Whole words of the BERT uncased vocabulary (~22k English words), shipped with the MiniLM model on D:.
-    A word found here is a real word and is never 'corrected'."""
-    hub = Path(__file__).resolve().parents[2] / "models" / "hf" / "hub" / "models--sentence-transformers--all-MiniLM-L6-v2"
-    files = list(hub.rglob("vocab.txt"))
+def english_rank():
+    """word -> frequency rank (0 = most common) of the whole words of the BERT uncased vocabulary (~21k English words).
+    Read from data/english_words.txt (committed; that vocabulary, filtered as below, in its frequency order), else from
+    the MiniLM model's vocab.txt. Empty if both are missing."""
+    root = Path(__file__).resolve().parents[1]
+    hub = root.parent / "models" / "hf" / "hub" / "models--sentence-transformers--all-MiniLM-L6-v2"
+    files = [f for f in [root / "data" / "english_words.txt"] if f.exists()] or list(hub.rglob("vocab.txt"))
     if not files:
-        return frozenset()
-    return frozenset(w for w in files[0].read_text(encoding="utf-8").split() if w.isalpha() and len(w) >= 3)
+        return {}
+    words = [w for w in files[0].read_text(encoding="utf-8").split() if w.isalpha() and len(w) >= 3]
+    return {w: i for i, w in reversed(list(enumerate(words)))}
+
+
+@lru_cache(maxsize=1)
+def english_words():
+    """A word found here is a real word and is never 'corrected'."""
+    return frozenset(english_rank())
+
+
+def known_word(w):
+    """F1 lexicon word or a keyword of the rules / guard (the typo fixer's vocabulary)."""
+    return w in _vocab()
 
 
 @lru_cache(maxsize=1)
@@ -65,6 +79,19 @@ def _fix_word(w):
         return w
     m = difflib.get_close_matches(w, [x for x in _vocab_list() if abs(len(x) - len(w)) <= 2 and x[0] == w[0]], n=1, cutoff=0.84)
     return m[0] if m else w
+
+
+def corrections(text):
+    """[(typed, fixed)] for every word normalize() changes: 'Britsh GP' -> [('Britsh', 'British')]. The fixer is
+    unchanged; this only reports what it did, so the assistant can say what it assumed."""
+    plain = re.sub("[‐-―−]", "-", text).replace("’", "'")
+    out = []
+    for m in re.finditer(r"[^\W\d_]+", plain):
+        w = fold(m.group(0))
+        if re.fullmatch(r"[a-z]+", w) and _fix_word(w) != w:
+            fixed = _fix_word(w)
+            out.append((m.group(0), fixed.capitalize() if m.group(0)[:1].isupper() else fixed))
+    return out
 
 
 def normalize(text):

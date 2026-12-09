@@ -1,0 +1,110 @@
+id,text,gold,predicted,asked,outcome,all_correct
+D001,How many points did Kimi Räikkönen score during the 2005 championship?,driver=Kimi Räikkönen;season=2005,"{'season': 2005, 'driver': 'raikkonen'}",[],"{'driver:Kimi Räikkönen': 'correct', 'season': 'correct'}",True
+D002,checo total podiums in 2023,driver=Sergio Pérez;season=2023,"{'season': 2023, 'driver': 'perez'}",[],"{'driver:Sergio Pérez': 'correct', 'season': 'correct'}",True
+D003,What is Alain Prost's total number of career Grand Prix wins?,driver=Alain Prost,{'driver': 'prost'},[],{'driver:Alain Prost': 'correct'},True
+D004,Show me the career podium count for Rubens Barrichello.,driver=Rubens Barrichello,{'driver': 'barrichello'},[],{'driver:Rubens Barrichello': 'correct'},True
+D005,has schumi ever won at spa francorchamps,driver=Michael Schumacher;circuit=Spa-Francorchamps,"{'circuit_id': 13, 'driver': 'michael_schumacher'}",[],"{'driver:Michael Schumacher': 'correct', 'circuit': 'correct'}",True
+D006,Calculate Fernando Alonso's average finishing position at Silverstone across all his entries.,driver=Fernando Alonso;circuit=Silverstone,"{'circuit_id': 9, 'driver': 'alonso'}",[],"{'driver:Fernando Alonso': 'correct', 'circuit': 'correct'}",True
+D007,Give me the number of wins Vettel took while racing for the Bulls,driver=Sebastian Vettel;constructor=Red Bull,"{'driver': 'vettel', 'constructor': ['red_bull']}",[],"{'driver:Sebastian Vettel': 'correct', 'constructor': 'correct'}",True
+D008,List Gilles Villeneuve's podium finishes with Ferrari.,driver=Gilles Villeneuve;constructor=Ferrari,"{'circuit_id': 7, 'constructor': ['ferrari']}",[],"{'driver:Gilles Villeneuve': 'missed', 'constructor': 'correct'}",False
+D009,where did leclerc finish in monaco 2022,driver=Charles Leclerc;race=Monaco Grand Prix;season=2022,"{'season': 2022, 'race_id': 1080, 'race_name': 'Monaco Grand Prix', 'circuit_id': 6, 'driver': 'leclerc'}",[],"{'driver:Charles Leclerc': 'correct', 'race': 'correct', 'season': 'correct'}",True
+D010,did jenson buttn dnf or finish the 2011 canadian gp,driver=Jenson Button;race=Canadian Grand Prix;season=2011,"{'season': 2011, 'race_name': 'Canadian Grand Prix', 'race_id': 847, 'driver': 'button'}",[],"{'driver:Jenson Button': 'correct', 'race': 'correct', 'season': 'correct'}",True
+D011,how many victories did red bull grab back in 2022,constructor=Red Bull;season=2022,"{'season': 2022, 'constructor': ['red_bull']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D012,Provide the exact number of podium finishes achieved by Tyrrell throughout the 1971 championship.,constructor=Tyrrell;season=1971,"{'season': 1971, 'constructor': ['tyrrell']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D013,mclaren dnf rate between 2015 and 2017,constructor=McLaren;season_from=2015;season_to=2017,"{'season_from': 2015, 'season_to': 2017, 'constructor': ['mclaren']}",[],"{'constructor': 'correct', 'season_range': 'correct'}",True
+D014,show me total retirements suffered by Scuderia Ferrari in 2020,constructor=Ferrari;season=2020,"{'season': 2020, 'constructor': ['ferrari'], 'constructor2': ['ferrari']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D015,who was driving for Williams back in 1994?,constructor=Williams;season=1994,"{'season': 1994, 'constructor': ['williams']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D016,jordan grand prix driver lineup 1999,constructor=Jordan;season=1999,"{'season': 1999, 'constructor': ['jordan']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D017,how many times have the silver arrows won at silverstone,constructor=Mercedes;circuit=Silverstone,"{'circuit_id': 9, 'constructor': ['mercedes']}",[],"{'constructor': 'correct', 'circuit': 'correct'}",True
+D018,Renault podiums at monaco gp,constructor=Renault;circuit=Monaco,"{'race_name': 'Monaco Grand Prix', 'circuit_id': 6, 'constructor': ['renault']}",[],"{'constructor': 'correct', 'circuit': 'correct'}",True
+D019,List the constructors with the most grand prix victories of all time.,,{},[],{},True
+D020,totel grand prix wins for lotus ever,constructor=Lotus,{'constructor': ['lotus_racing']},[],{'constructor': 'correct'},True
+D021,"Between Alonso and Button at McLaren, who crossed the line in front more times when both saw the chequered flag?",driver=Fernando Alonso;driver2=Jenson Button;constructor=McLaren,"{'driver': 'alonso', 'driver2': 'button', 'constructor': ['mclaren']}",[],"{'driver:Fernando Alonso': 'correct', 'driver:Jenson Button': 'correct', 'constructor': 'correct'}",True
+D022,senna vs prost race finish head to head when both finished,driver=Ayrton Senna;driver2=Alain Prost,{'driver2': 'prost'},['driver'],"{'driver:Ayrton Senna': 'asked', 'driver:Alain Prost': 'correct'}",False
+D023,Compare the points and victories scored by Lewis Hamilton and Nico Rosberg in 2016.,driver=Lewis Hamilton;driver2=Nico Rosberg;season=2016,"{'season': 2016, 'driver': 'hamilton', 'driver2': 'rosberg'}",[],"{'driver:Lewis Hamilton': 'correct', 'driver:Nico Rosberg': 'correct', 'season': 'correct'}",True
+D024,how many pts did checo get compared to max in 2023,driver=Sergio Perez;driver2=Max Verstappen;season=2023,"{'season': 2023, 'driver': 'perez'}",['driver2'],"{'driver:Sergio Perez': 'correct', 'driver:Max Verstappen': 'asked', 'season': 'correct'}",False
+D025,Career podiums and race wins: Clark vs Stewart stats breakdown please,driver=Jim Clark;driver2=Jackie Stewart,{'driver': 'clark'},['driver2'],"{'driver:Jim Clark': 'correct', 'driver:Jackie Stewart': 'asked'}",False
+D026,Vettel or Mansel who got more podium spots over their whole carrer?,driver=Sebastian Vettel;driver2=Nigel Mansell,"{'driver': 'vettel', 'driver2': 'mansell'}",[],"{'driver:Sebastian Vettel': 'correct', 'driver:Nigel Mansell': 'correct'}",True
+D027,Which driver had the upper hand on Saturday between Leclerc and Sainz during their time as teammates?,driver=Charles Leclerc;driver2=Carlos Sainz,"{'driver': 'leclerc', 'driver2': 'sainz'}",[],"{'driver:Charles Leclerc': 'correct', 'driver:Carlos Sainz': 'correct'}",True
+D028,show me quali h2h schumacher vs barrichello,driver=Michael Schumacher;driver2=Rubens Barrichello,{'driver2': 'barrichello'},['driver'],"{'driver:Michael Schumacher': 'asked', 'driver:Rubens Barrichello': 'correct'}",False
+D029,"In the 1997 season, contrast Ferrari and Williams across their championship campaign.",constructor=Ferrari;constructor2=Williams;season=1997,"{'season': 1997, 'constructor': ['ferrari'], 'constructor2': ['williams']}",[],"{'constructor': 'correct', 'constructor2': 'correct', 'season': 'correct'}",True
+D030,merc vs the bulls 2021 constructors comparison,constructor=Mercedes;constructor2=Red Bull;season=2021,"{'season': 2021, 'constructor': ['mercedes'], 'constructor2': ['red_bull']}",[],"{'constructor': 'correct', 'constructor2': 'correct', 'season': 'correct'}",True
+D031,who made the podium at spa in 1998,race=Belgian Grand Prix;season=1998;circuit=Circuit de Spa-Francorchamps,"{'season': 1998, 'race_id': 203, 'race_name': 'Belgian Grand Prix', 'circuit_id': 13}",[],"{'race': 'correct', 'circuit': 'correct', 'season': 'correct'}",True
+D032,Could you list the top three finishers of the 1957 Pescara Grand Prix?,race=Pescara Grand Prix;season=1957,"{'season': 1957, 'race_name': 'Pescara Grand Prix', 'race_id': 782}",[],"{'race': 'correct', 'season': 'correct'}",True
+D033,Tell me how many championship Grands Prix took place at Kyalami.,circuit=Kyalami,{'circuit_id': 30},[],{'circuit': 'correct'},True
+D034,Which official Formula One races have been hosted at Imola over the years?,circuit=Autodromo Enzo e Dino Ferrari,{'circuit_id': 21},[],{'circuit': 'correct'},True
+D035,in waht city and country is the osterreichring located?,circuit=Österreichring,{},[],{'circuit': 'missed'},False
+D036,where actually is buddh international circuit situated,circuit=Buddh International Circuit,{'circuit_id': 68},[],{'circuit': 'correct'},True
+D037,all time top race winners at silverstone?,circuit=Silverstone Circuit,{'circuit_id': 9},[],{'circuit': 'correct'},True
+D038,Please identify the drivers with the highest number of victories at Suzuka Circuit.,circuit=Suzuka Circuit,{'circuit_id': 22},[],{'circuit': 'correct'},True
+D039,fastest lap 2019 french gp,race=French Grand Prix;season=2019,"{'season': 2019, 'race_name': 'French Grand Prix', 'race_id': 1017}",[],"{'race': 'correct', 'season': 'correct'}",True
+D040,Show who set the fastest lap time at the 2008 Brazilian Grand Prix and what the time was.,race=Brazilian Grand Prix;season=2008,"{'season': 2008, 'race_name': 'Brazilian Grand Prix', 'race_id': 35}",[],"{'race': 'correct', 'season': 'correct'}",True
+D041,who was on pole at monaco 1988,race=Monaco Grand Prix;circuit=Circuit de Monaco;season=1988,"{'season': 1988, 'grid': 1, 'race_id': 374, 'race_name': 'Monaco Grand Prix', 'circuit_id': 6}",[],"{'race': 'correct', 'circuit': 'correct', 'season': 'correct'}",True
+D042,How many career pole positions did Jim Clark achieve?,driver=Jim Clark,{'driver': 'clark'},[],{'driver:Jim Clark': 'correct'},True
+D043,Which driver gained the most positions from their grid slot at the 2011 Canadian Grand Prix?,race=Canadian Grand Prix;circuit=Circuit Gilles Villeneuve;season=2011,"{'season': 2011, 'race_name': 'Canadian Grand Prix', 'race_id': 847}",[],"{'race': 'correct', 'circuit': 'correct', 'season': 'correct'}",True
+D044,Total Q3 appearances for Alonso in 2023,driver=Fernando Alonso;season=2023,"{'season': 2023, 'driver': 'alonso'}",[],"{'driver:Fernando Alonso': 'correct', 'season': 'correct'}",True
+D045,What percentage of Grand Prix races are won from pole position?,,{'grid': 1},[],{},True
+D046,Seb's total poles in 2011?,driver=Sebastian Vettel;season=2011,"{'season': 2011, 'driver': 'vettel'}",[],"{'driver:Sebastian Vettel': 'correct', 'season': 'correct'}",True
+D047,biggest dropper from grid to chequered flag at spa 2021,race=Belgian Grand Prix;circuit=Circuit de Spa-Francorchamps;season=2021,"{'season': 2021, 'race_id': 1063, 'race_name': 'Belgian Grand Prix', 'circuit_id': 13}",[],"{'race': 'correct', 'circuit': 'correct', 'season': 'correct'}",True
+D048,Show me who qualified P1 for the 1976 Japanese GP at Fuji.,race=Japanese Grand Prix;circuit=Fuji Speedway;season=1976,"{'season': 1976, 'grid': 1, 'race_name': 'Japanese Grand Prix', 'race_id': 575, 'circuit_id': 16}",[],"{'race': 'correct', 'circuit': 'correct', 'season': 'correct'}",True
+D049,did checo reach q3 at every race in 2022,driver=Sergio Pérez;season=2022,"{'season': 2022, 'driver': 'perez'}",[],"{'driver:Sergio Pérez': 'correct', 'season': 'correct'}",True
+D050,"Historically, how often does the front row turn into a victory?",,{},[],{},True
+D051,who logged the quickest pit stop in the 2021 British GP?,race=British GP;season=2021,"{'season': 2021, 'race_name': 'British Grand Prix', 'race_id': 1061}",[],"{'race': 'correct', 'season': 'correct'}",True
+D052,"On average, how many times did Checo pit per race across the 2012 season?",driver=Sergio Pérez;season=2012,"{'season': 2012, 'driver': 'perez'}",[],"{'driver:Sergio Pérez': 'correct', 'season': 'correct'}",True
+D053,Which constructor had the fastest average pit stop times throughout 2023?,season=2023,{'season': 2023},[],{'season': 'correct'},True
+D054,how many pit stops did each driver take in hungary 2014,race=Hungarian GP;season=2014,"{'season': 2014, 'race_id': 910, 'race_name': 'Hungarian Grand Prix', 'country': 'Hungary'}",[],"{'race': 'correct', 'season': 'correct'}",True
+D055,fastest pitstop brazil 2019 gp,race=Brazilian GP;season=2019,"{'season': 2019, 'race_id': 1029, 'race_name': 'Brazilian Grand Prix', 'country': 'Brazil', 'country_demonym': 'Brazilian'}",[],"{'race': 'correct', 'season': 'correct'}",True
+D056,Show me the average pit stop stationary time for Mercedes during 2018.,constructor=Mercedes;season=2018,"{'season': 2018, 'constructor': ['mercedes']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D057,List the total number of stops made by all drivers at the 2021 Russian Grand Prix.,race=Russian GP;season=2021,"{'season': 2021, 'race_name': 'Russian Grand Prix', 'race_id': 1066}",[],"{'race': 'correct', 'season': 'correct'}",True
+D058,vettel avg pit stops per race in 2013?,driver=Sebastian Vettel;season=2013,"{'season': 2013, 'driver': 'vettel'}",[],"{'driver:Sebastian Vettel': 'correct', 'season': 'correct'}",True
+D059,Where did the Scuderia rank for fastest pit stops over the 2022 championship?,constructor=Ferrari;season=2022,"{'season': 2022, 'constructor': ['ferrari']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+D060,Break down the pit stop counts for every finisher at Monaco 2016.,race=Monaco GP;season=2016,"{'season': 2016, 'race_id': 953, 'race_name': 'Monaco Grand Prix', 'circuit_id': 6}",[],"{'race': 'correct', 'season': 'correct'}",True
+D061,who scored the most points across 1976?,season=1976,{'season': 1976},[],{'season': 'correct'},True
+D062,Which driver topped the standings at the end of 2007?,season=2007,{'season': 2007},[],{'season': 'correct'},True
+D063,What team accumulated the most points in 1998?,season=1998,{'season': 1998},[],{'season': 'correct'},True
+D064,Please identify the winning constructor in terms of points for 1961.,season=1961,{'season': 1961},[],{'season': 'correct'},True
+D065,how mnay drivers competed in 2020?,season=2020,{'season': 2020},[],{'season': 'correct'},True
+D066,Show me drivers who switched teams between 2018 and 2019,season_from=2018;season_to=2019,"{'season_from': 2018, 'season_to': 2019}",[],{'season_range': 'correct'},True
+D067,did any racers move to different outfits between 1995 and 1996?,season_from=1995;season_to=1996,"{'season_from': 1995, 'season_to': 1996}",[],{'season_range': 'correct'},True
+D068,all the squads the Hulk raced for by year,driver=Nico Hülkenberg,{'driver': 'hulkenberg'},[],{'driver:Nico Hülkenberg': 'correct'},True
+D069,Can you provide the year-by-year team history of Alain Prost throughout his career?,driver=Alain Prost,{'driver': 'prost'},[],{'driver:Alain Prost': 'correct'},True
+D070,Where was Jochen Rindt from and when was he born?,driver=Jochen Rindt,{'driver': 'rindt'},[],{'driver:Jochen Rindt': 'correct'},True
+D071,what country does Logan Sargeant represent plus his birthday plz,driver=Logan Sargeant,{'driver': 'sargeant'},[],{'driver:Logan Sargeant': 'correct'},True
+D072,car number and timing abbreviation for lando norris,driver=Lando Norris,{'driver': 'norris'},[],{'driver:Lando Norris': 'correct'},True
+D073,whats checo's official racing number and 3-letter code?,driver=Sergio Pérez,{'driver': 'perez'},[],{'driver:Sergio Pérez': 'correct'},True
+D074,How old was Max Verstappen when he took part in his very first Grand Prix?,driver=Max Verstappen,{'driver': 'max_verstappen'},[],{'driver:Max Verstappen': 'correct'},True
+D075,debute age for fangio back then?,driver=Juan Manuel Fangio,{'driver': 'fangio'},[],{'driver:Juan Manuel Fangio': 'correct'},True
+D076,Who was the oldest racer lined up on the grid in 1953?,season=1953,{'season': 1953},[],{'season': 'correct'},True
+D077,youngest driver in 2021 championship,season=2021,{'season': 2021},[],{'season': 'correct'},True
+D078,List all Japanese drivers who have competed in Formula One.,nationality=Japanese,{'nationality': 'Japanese'},[],{'nationality': 'correct'},True
+D079,any colombian drivers in f1 history?,nationality=Colombian,{'nationality': 'Colombian'},[],{'nationality': 'correct'},True
+D080,does alonso perform better in spain or abroad in terms of podium percentage?,driver=Fernando Alonso,"{'country': 'Spain', 'country_demonym': 'Spanish', 'driver': 'alonso'}",[],{'driver:Fernando Alonso': 'correct'},True
+D081,Compare Checo's podium strike rate at the Mexican GP against his record in races outside Mexico.,driver=Sergio Pérez,"{'race_name': 'Mexican Grand Prix', 'circuit_id': 32, 'country': 'Mexico', 'country_demonym': 'Mexican', 'driver': 'perez'}",[],{'driver:Sergio Pérez': 'correct'},True
+D082,Which country's drivers have taken P1 the most times at Silverstone?,circuit=Silverstone,"{'grid': 1, 'circuit_id': 9}",[],{'circuit': 'correct'},True
+D083,what nationality won the most races at monza,circuit=Monza,{'circuit_id': 14},[],{'circuit': 'correct'},True
+D084,List the drivers with the highest number of home grand prix victories in history.,,{},[],{},True
+D085,who has won on home soil the most in f1,,{},[],{},True
+D086,When was the last time an Italian driver stood on top of the rostrum at the Italian Grand Prix?,nationality=Italian;race=Italian Grand Prix,"{'race_name': 'Italian Grand Prix', 'nationality': 'Italian'}",[],"{'race': 'correct', 'nationality': 'correct'}",True
+D087,last french guy to win the french gp?,nationality=French;race=French Grand Prix,"{'race_name': 'French Grand Prix', 'nationality': 'French'}",[],"{'race': 'correct', 'nationality': 'correct'}",True
+D088,Show total wins and podiums achieved by all British drivers in their home event.,nationality=British,{'nationality': 'British'},[],{'nationality': 'correct'},True
+D089,how many times have brazilians finished on the podium at their home race?,nationality=Brazilian,{'nationality': 'Brazilian'},[],{'nationality': 'correct'},True
+D090,what country is sauber from and what years did they run in f1,constructor=Sauber,{'constructor': ['sauber']},[],{'constructor': 'correct'},True
+D091,Please provide the official country of registration and active championship span for Brabham.,constructor=Brabham,"{'constructor': ['brabham', 'brabham-alfa_romeo', 'brabham-brm', 'brabham-climax', 'brabham-ford', 'brabham-repco']}",[],{'constructor': 'correct'},True
+D092,which grand prix was Jordan's very first and who was behind the wheel for them that weekend?,constructor=Jordan,{'constructor': ['jordan']},[],{'constructor': 'correct'},True
+D093,stewart grand prix debut race and who drov for them back then,constructor=Stewart,{'constructor': ['stewart']},[],{'constructor': 'correct'},True
+D094,tell me the Bulls first ever race victory and their latest win,constructor=Red Bull,{'constructor': ['red_bull']},[],{'constructor': 'correct'},True
+D095,Identify the inaugural and most recent Grand Prix triumphs for Williams.,constructor=Williams,{'constructor': ['williams']},[],{'constructor': 'correct'},True
+D096,List all drivers who have stood on the top step for Benetton.,constructor=Benetton,{'constructor': ['benetton']},[],{'constructor': 'correct'},True
+D097,who all won a gp driving for tyrrell,constructor=Tyrrell,{'constructor': ['tyrrell']},[],{'constructor': 'correct'},True
+D098,Can you name every constructor registered under French nationality across F1 history?,nationality=French,{'nationality': 'French'},[],{'nationality': 'correct'},True
+D099,Show me all the constructor outfits that were Japanese.,nationality=Japanese,{'nationality': 'Japanese'},[],{'nationality': 'correct'},True
+D100,"Based on the MS1 model, what would be the likelihood of Fernando Alonso scoring a podium at the 2023 Monaco Grand Prix?",driver=Fernando Alonso;race=Monaco Grand Prix;season=2023,"{'season': 2023, 'race_name': 'Monaco Grand Prix', 'race_id': 1104, 'driver': 'alonso'}",[],"{'driver:Fernando Alonso': 'correct', 'race': 'correct', 'season': 'correct'}",True
+D101,any chance of a top 3 finish if max starts p7 in spa 2024,driver=Max Verstappen;race=Belgian Grand Prix;season=2024;grid=7,"{'season': 2024, 'grid': 7, 'race_id': 1134, 'race_name': 'Belgian Grand Prix', 'circuit_id': 13}",['driver'],"{'driver:Max Verstappen': 'asked', 'race': 'correct', 'season': 'correct', 'grid': 'correct'}",False
+D102,can checo make the podium starting from the pit lane at silverstone 2024?,driver=Sergio Pérez;race=British Grand Prix;season=2024;pit_lane=true,"{'season': 2024, 'pit_lane': True, 'race_id': 1132, 'race_name': 'British Grand Prix', 'circuit_id': 9, 'driver': 'perez'}",[],"{'driver:Sergio Pérez': 'correct', 'race': 'correct', 'season': 'correct', 'pit_lane': 'correct'}",True
+D103,Calculate the probability of a rookie driver reaching the podium if they line up 4th on the grid at Monza.,circuit=Monza;grid=4,"{'grid': 4, 'circuit_id': 14}",[],"{'circuit': 'correct', 'grid': 'correct'}",True
+D104,wat are the odds for a podium from P12 on the grid at interlagos?,circuit=Interlagos;grid=12,"{'grid': 12, 'circuit_id': 18}",[],"{'circuit': 'correct', 'grid': 'correct'}",True
+D105,Predict Michael Schumacher's podium chances ahead of the 1998 Belgian GP.,driver=Michael Schumacher;race=Belgian Grand Prix;season=1998,"{'season': 1998, 'race_name': 'Belgian Grand Prix', 'race_id': 203, 'driver': 'michael_schumacher'}",[],"{'driver:Michael Schumacher': 'correct', 'race': 'correct', 'season': 'correct'}",True
+D106,Give me the projected podium probability for Hamilton starting from the pitlane at Hungaroring 2014,driver=Lewis Hamilton;race=Hungarian Grand Prix;season=2014;pit_lane=true,"{'season': 2014, 'pit_lane': True, 'race_id': 910, 'race_name': 'Hungarian Grand Prix', 'circuit_id': 11}",['driver'],"{'driver:Lewis Hamilton': 'asked', 'race': 'correct', 'season': 'correct', 'pit_lane': 'correct'}",False
+D107,if an unranked debutant qualifies p2 at suzuka what is their estimated chance to podium,circuit=Suzuka;grid=2,"{'grid': 2, 'circuit_id': 22}",[],"{'circuit': 'correct', 'grid': 'correct'}",True
+D108,would jim clark have been predicted to get a podium at the 1965 south african gp?,driver=Jim Clark;race=South African Grand Prix;season=1965,"{'season': 1965, 'race_name': 'South African Grand Prix', 'race_id': 699, 'driver': 'clark'}",[],"{'driver:Jim Clark': 'correct', 'race': 'correct', 'season': 'correct'}",True
+D109,Estimate podium chances for a car starting P5 at Melbourne 2019.,circuit=Melbourne;season=2019;grid=5,"{'season': 2019, 'grid': 5, 'race_id': 1010, 'race_name': 'Australian Grand Prix', 'circuit_id': 1}",[],"{'circuit': 'correct', 'season': 'correct', 'grid': 'correct'}",True

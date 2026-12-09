@@ -3,6 +3,7 @@
 1. counts: >= 50 eval questions, >= 4 per intent, every question type has examples and >= 1 eval question
 2. separation: no eval question repeats or closely copies a classifier example (word Jaccard)
 3. entities: every gold driver / constructor / circuit / race / nationality exists in the Kaggle CSVs
+4. QA test set: >= 30 items, every category present, no item copies a few-shot question of llm/answer.py
 """
 import csv
 import json
@@ -95,6 +96,24 @@ for r in evalset:
             fail(f"{r['id']}: no {e['season']} {e['race']} in races.csv")
     if r["tag"] != "no_data" and int(e.get("season", 0)) > max_year:
         fail(f"{r['id']}: season after {max_year} should be tagged no_data")
+
+print("4. QA test set (LLM evaluation)")
+sys.path.insert(0, str(HERE.parent / "llm"))
+from answer import FEW_SHOT  # noqa: E402
+qa = read_csv(HERE / "qa_test_set.csv")
+items = {r["conv_id"] for r in qa}
+cats = Counter(r["category"] for r in qa if r["turn"] == "1")
+print(f"  {len(items)} items ({len(qa)} turns): {dict(cats)}")
+if len(items) < 30:
+    fail(f"only {len(items)} QA items")
+for c in ("single", "ambiguous", "followup", "out_of_scope", "empty"):
+    if not cats[c]:
+        fail(f"no QA item of category {c}")
+shots = [words(x["question"]) for x in FEW_SHOT]
+for r in qa:
+    w = words(r["text"])
+    if any(len(w & s) / len(w | s) > JACCARD_MAX for s in shots):
+        fail(f"{r['id']} copies a few-shot question: {r['text']!r}")
 
 print("\nALL CHECKS PASSED" if ok else "\nSOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

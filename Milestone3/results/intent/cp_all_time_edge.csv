@@ -1,0 +1,11 @@
+id,tag,text,gold_rank_by,rules_intent,rules_qtype,rules_rank_by,rules_intent_ok,rules_stat_ok,rules_rows_after,template_before,template_after
+X01,races,Which team has entered the most races in Formula 1 history?,races,constructor_performance,cp_all_time,races,True,True,True,False,True
+X02,races,Rank the constructors by number of race entries of all time,races,constructor_performance,cp_all_time,races,True,True,True,False,True
+X03,podiums_top,Who has the most podium finishes ever among the teams?,podiums,constructor_performance,cp_all_time,podiums,True,True,True,False,True
+X04,podiums_full,Give me the all-time ranking of teams by podiums,podiums,constructor_performance,cp_all_time,podiums,True,True,True,False,True
+X05,season_range,Which teams have the most podiums since 2010?,podiums,constructor_performance,cp_all_time,podiums,True,True,True,False,True
+X06,season_range,Which constructors got the most podiums between 1980 and 1990?,podiums,constructor_performance,cp_all_time,podiums,True,True,True,False,True
+X07,season_range,Which team won the most races between 2000 and 2010?,wins,constructor_performance,cp_all_time,wins,True,True,True,True,True
+X08,points,All-time constructor ranking by points,points,constructor_performance,cp_all_time,points,True,True,True,False,True
+X09,points,Which team has scored the most points in F1 history?,points,constructor_performance,cp_all_time,points,True,True,True,False,True
+X10,control,Which constructor has the most Grand Prix wins ever?,wins,constructor_performance,cp_all_time,wins,True,True,True,True,True

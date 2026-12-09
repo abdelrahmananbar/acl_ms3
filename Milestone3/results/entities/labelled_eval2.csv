@@ -62,7 +62,7 @@ B060,"the Bulls pit stop stats for each driver in the 1999 season, give me the n
 B061,who topped the points ladder in 2004?,season=2004,{'season': 2004},[],{'season': 'correct'},True
 B062,Which constructor accumulated the highest championship points during the 1976 season?,season=1976,{'season': 1976},[],{'season': 'correct'},True
 B063,how many driverz started a GP in 1955?,season=1955,{'season': 1955},[],{'season': 'correct'},True
-B064,anyone know which drivers jumped from McLaren to Ferrari between 1999 and 2000?,season_from=1999;season_to=2000,"{'season_from': 1999, 'season_to': 2000, 'constructor': ['ferrari'], 'constructor2': ['mclaren']}",[],{'season_range': 'correct'},True
+B064,anyone know which drivers jumped from McLaren to Ferrari between 1999 and 2000?,season_from=1999;season_to=2000,"{'season_from': 1999, 'season_to': 2000, 'constructor': ['mclaren'], 'constructor2': ['ferrari']}",[],{'season_range': 'correct'},True
 B065,"list all teams that Ayrton Senna raced for, season by season.",driver=Ayrton Senna,{'driver': 'senna'},[],{'driver:Ayrton Senna': 'correct'},True
 B066,name the points leader in the 2012 championship?,season=2012,{'season': 2012},[],{'season': 'correct'},True
 B067,Provide the constructor that led the 1985 season in points.,season=1985,{'season': 1985},[],{'season': 'correct'},True
@@ -76,7 +76,7 @@ B074,"Checo's car # and code, pls",driver=Sergio Perez,{'driver': 'perez'},[],{'
 B075,Identify the oldest driver on the starting grid during the 1976 championship.,season=1976,{'season': 1976},[],{'season': 'correct'},True
 B076,list all british drivers,nationality=British,{'nationality': 'British'},[],{'nationality': 'correct'},True
 B077,give me all italin drivers,nationality=Italian,{'nationality': 'Italian'},[],{'nationality': 'correct'},True
-B078,Tell me the age at debut for Juan Manuel Fangio.,driver=Juan Manuel Fangio,"{'driver': 'fangio', 'driver2': 'fangio'}",[],{'driver:Juan Manuel Fangio': 'correct'},True
+B078,Tell me the age at debut for Juan Manuel Fangio.,driver=Juan Manuel Fangio,{'driver2': 'fangio'},['driver'],{'driver:Juan Manuel Fangio': 'correct'},True
 B079,Provide the date of birth and nationality of the 2020 champion.,driver=Lewis Hamilton,{'season': 2020},[],{'driver:Lewis Hamilton': 'missed'},False
 B080,"hey, what's Hamilton's podium rate at his home GP compared to away races?",driver=Lewis Hamilton;,{},['driver'],{'driver:Lewis Hamilton': 'asked'},False
 B081,Please provide the nationality that has secured the most victories at the Monaco circuit throughout history.,circuit=Monaco;,{'circuit_id': 6},[],{'circuit': 'correct'},True

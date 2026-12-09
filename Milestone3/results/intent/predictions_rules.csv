@@ -83,3 +83,9 @@ E081,Who won the Indy 500 in 2016?,out_of_scope,near_miss,out_of_scope,"guard: a
 E082,Which NBA team has the most titles?,out_of_scope,reworded,out_of_scope,"guard: asks for other series / sports, which the knowledge graph does not contain",True
 E083,translate good morning into French,out_of_scope,casual,out_of_scope,"guard: no Formula 1 driver, team, circuit, race or term found",True
 E084,what's the weather in Cairo today,out_of_scope,casual,out_of_scope,"guard: asks for weather, which the knowledge graph does not contain",True
+E085,What country does the Sauber team come from?,constructor_profile,reworded,constructor_profile,a team + team-profile words,True
+E086,first ever grand prix for the haas team?,constructor_profile,casual,constructor_profile,a team + team-profile words,True
+E087,When did Ferrari last win a race?,constructor_profile,reworded,constructor_profile,a team + team-profile words,True
+E088,Who won races for Brabham between 1960 and 1970?,constructor_profile,near_miss,constructor_profile,a team + team-profile words,True
+E089,Are there any Japanese constructors in F1?,constructor_profile,reworded,constructor_profile,"nationality + teams, no venue",True
+E090,When did Toyota enter Formula 1?,constructor_profile,reworded,constructor_profile,a team + team-profile words,True

@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,race_circuit_facts,race_circuit_facts=0.180 vs out_of_scope=0.152,False
+R02,Formula 1 stats please,rephrase,vague,driver_performance,driver_performance=0.691 vs constructor_performance=0.674,False
+R03,what do you know about F1?,rephrase,vague,constructor_profile,constructor_profile=0.537 vs race_circuit_facts=0.484,False
+R04,anything interesting from the races?,rephrase,vague,race_circuit_facts,race_circuit_facts=0.439 vs home_advantage=0.428,False
+R05,I have an F1 question,rephrase,vague,(rephrase),low confidence: podium_prediction=0.480 vs driver_performance=0.475,True
+R06,help me with formula one,rephrase,vague,(rephrase),low confidence: podium_prediction=0.556 vs driver_performance=0.551,True
+R07,give me some numbers on the drivers,rephrase,vague,driver_profile,driver_profile=0.443 vs driver_performance=0.386,False
+R08,how about the teams?,rephrase,vague,(rephrase),low confidence: constructor_performance=0.502 vs constructor_profile=0.499,True
+R09,F1 data,rephrase,vague,driver_profile,driver_profile=0.383 vs season_history=0.355,False
+R10,what can you tell me about racing,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.498 vs home_advantage=0.493,True
+R11,more info on formula 1 please,rephrase,vague,constructor_profile,constructor_profile=0.648 vs race_circuit_facts=0.601,False
+R12,any F1 facts?,rephrase,vague,constructor_profile,constructor_profile=0.606 vs home_advantage=0.569,False
+R13,I want to know about F1 drivers and stuff,rephrase,vague,driver_profile,driver_profile=0.575 vs constructor_profile=0.470,False
+R14,what's the deal with the grand prix,rephrase,vague,(rephrase),low confidence: race_circuit_facts=0.446 vs constructor_profile=0.439,True
+R15,F1 history,rephrase,vague,constructor_profile,constructor_profile=0.629 vs race_circuit_facts=0.587,False
+R16,statistics on races,rephrase,vague,home_advantage,home_advantage=0.438 vs driver_profile=0.351,False

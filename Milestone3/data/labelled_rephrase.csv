@@ -1,0 +1,17 @@
+id,text,intent,qtype,entities,tag,note
+R01,tell me about the grid,rephrase,,,vague,F1 words but no question type: should ask to rephrase
+R02,Formula 1 stats please,rephrase,,,vague,
+R03,what do you know about F1?,rephrase,,,vague,
+R04,anything interesting from the races?,rephrase,,,vague,
+R05,I have an F1 question,rephrase,,,vague,
+R06,help me with formula one,rephrase,,,vague,
+R07,give me some numbers on the drivers,rephrase,,,vague,
+R08,how about the teams?,rephrase,,,vague,a follow-up word with nothing cached (new session)
+R09,F1 data,rephrase,,,vague,
+R10,what can you tell me about racing,rephrase,,,vague,
+R11,more info on formula 1 please,rephrase,,,vague,
+R12,any F1 facts?,rephrase,,,vague,
+R13,I want to know about F1 drivers and stuff,rephrase,,,vague,
+R14,what's the deal with the grand prix,rephrase,,,vague,
+R15,F1 history,rephrase,,,vague,
+R16,statistics on races,rephrase,,,vague,

@@ -1,0 +1,329 @@
+# Milestone 3, Part 1: Input preprocessing (intent classification and entity extraction)
+
+This report covers Section 1 of the Milestone 3 brief: (a) intent classification and (b) entity extraction with a
+session cache. It says which approaches were built, which intents, question types and phrasings were used, how
+everything was evaluated, and which classifier is deployed and why. Paths are relative to `Milestone3/`.
+
+---
+
+## 1. Intents and question types
+
+The brief asks for at least 10 question types (at least one per row of the table in Section 2), plus an
+out-of-scope intent and a podium-prediction intent. We use **12 intents**: the 7 table rows, 3 extra
+in-scope intents, `podium_prediction` and `out_of_scope`. Each intent is a family of questions split into
+**57 question types** (49 answerable by a Cypher template, 4 prediction types, 4 out-of-scope types). The
+alternatives considered for the extra intents are compared in `docs/10th_intent_candidates.pdf`.
+
+The full definition is in `data/intents.json`: for each question type, a description, the required and optional
+entities (matching what its Cypher template accepts), the number of hops and an example.
+
+| Intent | Question types (required entities) |
+|---|---|
+| `driver_performance` | season stats (driver, season) · career totals (driver) · at a circuit (driver, circuit) · with a team (driver, constructor) · one race result (driver, race, season) |
+| `constructor_performance` | season stats (team, season) · reliability over a period (team) · driver line-up (team, season) · at a circuit (team, circuit) · all-time totals / ranking |
+| `head_to_head` | finished ahead (2 drivers) · season points (2 drivers, season) · career (2 drivers) · qualifying (2 drivers) · two teams in a season |
+| `race_circuit_facts` | winner / podium (race, season) · races at a circuit · circuit location · top winners at a circuit · fastest lap (race, season; 2004+) |
+| `qualifying_grid` | pole of a race · poles of a driver · places gained in a race · Q3 appearances (2006+) · pole-to-win conversion |
+| `pit_stops` (2011+) | fastest stops in a race · average stops per race of a driver · team stop times · stops per driver in a race |
+| `season_history` | points leader · top team · number of drivers · drivers who changed team between two seasons · teams a driver raced for |
+| `driver_profile` (extra) | birth date and nationality · car number and code · age at debut · youngest / oldest on the grid · drivers of a nationality |
+| `home_advantage` (extra) | driver home vs away · nationality that wins most at a venue · most home wins · last home win of a nationality · home record of a nationality |
+| `constructor_profile` (extra) | team nationality and active seasons (team) · debut (team) · first and latest win (team) · drivers who won for a team (team) · teams of a nationality |
+| `podium_prediction` | driver at a race · with a grid slot · from the pit lane · hypothetical / debut driver |
+| `out_of_scope` | F1 data not in the graph (tyres, weather, sprints, laps led) · off-track F1 (salaries, car design) · other sports · general questions |
+
+## 2. Phrasings and labelled questions
+
+Seven files are used. The build examples are used only to **build** the classifiers, and the test sets are used
+only to **test** them.
+
+| File | Size | Written by | Purpose |
+|---|---|---|---|
+| `data/classifier_examples.csv` | 171 phrasings (3 per question type; 12–15 per intent) | us | build the classifiers (embedding examples, LLM prompt examples) |
+| `data/labelled_eval.csv` (set #1) | 90 questions, 6–10 per intent | us | test; covers hard cases on purpose; **not blind** |
+| `data/labelled_eval2.csv` (set #2) | 109 questions, 9–10 per intent | gpt-oss-120b | test; **blind**: the writer saw only the intent descriptions |
+| `data/labelled_eval3.csv` (set #3) | 107 questions, 8–10 per intent | qwen3.8-27b | test; **blind**, different writer |
+| `data/labelled_eval4.csv` (set #4) | 119 questions, 9–10 per intent | Gemini 3.8 Flash | **final blind test**: a model family that is neither a classifier nor a generator of another set; generated after every change and frozen (no rule changed after seeing its results) |
+| `data/labelled_constructor_profile.csv` | 24 questions: 14 `constructor_profile` phrasings (casual, typos, aliases, shared names) + 10 near-misses that belong elsewhere | us | test the new intent; **not blind** (rules: 21/24 before tuning, 24/24 after) |
+| `data/labelled_rephrase.csv` (vague set) | 16 vague F1 messages whose right answer is "please rephrase" | us | test whether a classifier asks instead of guessing |
+
+Every main test set exceeds the brief's minimum (50 questions, at least 4 per intent, out-of-scope included).
+`data/check_labelled_set.py` checks counts and coverage. It also checks that no test question is a near copy of a
+build example (word overlap at most 0.6) and that every gold entity exists in the data. Sets #2 and #3 were
+generated by `data/generate_eval2.py` (set #4 through the Gemini API) and reviewed by hand. Only three labels are genuinely questionable (C022,
+C083, C091; noted in the `review_note` column).
+
+**What the phrasings cover.** Each test question has a tag:
+
+- Set #1: reworded (38), near-miss pairs that differ by one word and change intent (15), aliases and nicknames
+  (13), casual / lower case (11), no data (4), missing entity (2), ambiguous name (1).
+- Sets #2 and #3: formal, casual, command form ("Show me …"), typos, nicknames, tricky wording, no data.
+
+Example phrasings from set #1 (worded differently from the build examples):
+
+| Intent | Test questions |
+|---|---|
+| driver_performance | "In 2021, how many times did Lando Norris stand on the podium?" · "checo's wins in 2023" |
+| constructor_performance | "mercedes amg wins in 2019" · "how many times did the alpines break down in 2022" |
+| head_to_head | "rosberg or hamilton more points in 2014" · "Raikkonen against Massa - who won more Grands Prix overall?" |
+| race_circuit_facts | "Who took the chequered flag first in Baku in 2018?" |
+| qualifying_grid | "How many times did Sebastian Vettel qualify first in 2011?" · "Who made up the most places at Interlagos in 2019?" |
+| pit_stops | "Which crew turned their car around fastest in Jeddah in 2023?" |
+| season_history | "How big was the field in 1953 in terms of drivers?" |
+| driver_profile | "What number is on Pierre Gasly's car?" |
+| home_advantage | "How did Sainz do in Spain compared to the rest of the calendar?" |
+| constructor_profile | "What country does the Sauber team come from?" · "Who won races for Brabham between 1960 and 1970?" |
+| podium_prediction | "Leclerc lines up 2nd in Monaco 2024 - what does the model say?" · "Odds of Stroll reaching the podium from P18 in Canada 2024" |
+| out_of_scope | "How many laps did Verstappen lead in Bahrain 2023?" · "Who leads the 2023 sprint standings?" |
+
+## 3. Approach: intent classification (brief 1a)
+
+All code is in `intent/`. The brief asks for a rule-based approach and one neural approach. We built the rule-based
+classifier and **both** neural options (embedding similarity and LLM classification) so that all three could be
+compared on the same labels.
+
+### 3.1 Shared pieces
+
+- **Lexicon** (`lexicon.py`): about 4,000 F1 terms built from the CSVs: driver full names, surnames and first
+  names, team names and families, circuits by name, city or country, Grand Prix names, nationalities and nicknames
+  ("Checo", "the Bulls"). The longest match wins ("Red Bull Ring" beats "Red Bull").
+- **Text normalisation** (`text_norm.py`): lower case, accents removed, small typo fixes ("driverz" → "drivers").
+  A 21k-word English list keeps real words from being "corrected".
+- **Scope guard** (`scope_guard.py`): decides out of scope **without similarity**, as the brief requires. A
+  message is refused when it has no F1 name or word at all, or when it asks for data the graph does not hold
+  (tyres, weather, sprints, laps led, overtakes, money, car technology, other series).
+
+### 3.2 Rule-based classifier (`rule_classifier.py`)
+
+Keyword and paraphrase patterns checked in a fixed priority order: prediction → pit stops → home → profile →
+team changes → head-to-head → qualifying → season → one driver → one team → race facts → otherwise "please
+rephrase". Paraphrase patterns cover wordings such as "stand on the podium", "qualify first", "out-qualified" and
+"took the chequered flag".
+
+### 3.3 Embedding similarity (`embedding_classifier.py`)
+
+- Five sentence-embedding models compared: all-MiniLM-L6-v2, all-mpnet-base-v2, bge-small-en-v1.5,
+  bge-base-en-v1.5 and e5-base-v2.
+- The 156 build examples are embedded once. A message goes to the nearest intent by cosine similarity, scored
+  either by the single closest example (**max**) or by the intent's mean vector (**centroid**).
+- **Entity masking**: names are replaced by their type before embedding ("Leclerc 2022" → "DRIVER YEAR"), so
+  the model compares the question's form and not the names in it.
+- **Minimum score and margin**: if the best score is below the minimum, or within the margin of the second-best
+  intent, the classifier asks the user to rephrase instead of guessing. Both values are tuned per model by
+  leave-one-out on the build examples only, never on a test set.
+- Out of scope is never decided by similarity; the scope guard does it.
+
+### 3.4 LLM classification (`llm_classifier.py`)
+
+- The prompt gives the 11 labels, a short description of each and one example per question type. The model must
+  return exactly one label, or "rephrase".
+- Any output that is not a label, and any "unsure" answer, becomes "please rephrase".
+- The prompt states the data range and the first season of each table, read from the graph (pit stops from 2011,
+  qualifying from 1994), so a stored topic in an early season keeps its label.
+- Four Groq models compared: qwen3.8-27b, gpt-oss-120b, gpt-oss-20b and allam-2-7b. The client
+  (`llm/groq_client.py`) rotates over several API keys and pauses a key after a rate-limit error. API errors are
+  counted separately and left out of the accuracy.
+
+### 3.5 When the assistant asks to rephrase
+
+The assistant asks the user to rephrase instead of guessing in these cases; the cache is always kept:
+
+| Case | Reply |
+|---|---|
+| Rules: an F1 question that no pattern covers | "I'm not sure what you're asking. Could you rephrase it?" |
+| Embeddings: best score below the minimum, or within the margin of the second intent | same |
+| LLM: output is not exactly one label, or "unsure" | same |
+| A non-answer to a clarifying question that names nothing ("Which season?" → "no I mean the whole grid") | same, instead of answering an unrelated question type that needs no entity |
+| A bare reply ("the team", "yes") when nothing was asked | "Could you rephrase the whole question?" |
+| A missing entity | the question names what was understood: "I understood: … Which season? (If that's not what you meant, please rephrase the whole question.)" |
+
+How often each classifier asks (set #3): qwen3.8-27b 0, rules 6, best embedding 17–19. The embeddings are the most
+cautious: when they do answer they are right 89–92% of the time.
+
+### 3.6 Follow-ups
+
+A follow-up that does not name a new intent keeps the cached intent (see section 5).
+
+## 4. Evaluation of intent classification
+
+**Method.** `intent/evaluate.py` runs every classifier on a test set. It writes accuracy, wrong count, rephrase
+count, accuracy when answered, near-miss accuracy, time per question, and a confusion matrix (CSV and PNG) for each
+approach. Results are in `results/intent/` (set #1) and in one folder per other set (`labelled_constructor_profile/`,
+`labelled_eval2/`, `labelled_eval3/`, `labelled_eval4/`, `labelled_rephrase/`). A "rephrase" counts as **not
+correct**. An API error is not counted as an answer; every LLM row below has 0 API errors (questions stopped by the
+Groq daily quota were re-asked with `intent/retry_api_errors.py`, which asks only the unanswered ones).
+
+### 4.1 Accuracy
+
+| Classifier | Set #1 (ours, 90) | Constructor profile (24) | Set #2 (blind, 109) | Set #3 (blind, 107) | Set #4 (Gemini, 119) | Vague (16): asked to rephrase | Time per question |
+|---|---|---|---|---|---|---|---|
+| **LLM qwen3.8-27b** | **98.9%** | **100%** | **98.2%** | **91.6%** | **98.3%** | 0/16 | ~4–7 s |
+| Deployed: guard → qwen → rules' second opinion† | 98.9% | 100% | 100% | 93.5% | 98.3% | 15/16 | ~4–7 s |
+| LLM gpt-oss-120b | 91.1% | 87.5% | 89.9% | 85.0% | 84.0% | 4/16 | ~1–3 s |
+| LLM gpt-oss-20b | 88.9% | 87.5% | 88.1% | 83.2% | 84.9% | 2/16 | ~1–3 s |
+| LLM allam-2-7b | 53.3% | – | – | – | – | – | ~6 s |
+| Rules | 100%\* | 100%\* | 75.2% before fixes → 100%\* | 81.3% | 84.0% | **15/16** | ~5 ms |
+| Best embedding (all-mpnet-base-v2, max, masked) | 76.7% | 83.3% | 86.2% | 73.8% | 84.0% | 10/16 | ~12–20 ms |
+
+\* Not a fair score: the rules were written using set #1, fixed using set #2 and the constructor-profile set. Sets #3
+and #4 were never used for any fix, so they give the honest score for every approach. Set #4 was written by a
+different model (Gemini 3.8 Flash), so its wording is not the wording of the model that wrote sets #2 and #3.
+
+† Added after these results were seen (section 4.4), so not a blind score: the saved qwen and rules predictions
+replayed through the deployed logic, no new API call.
+
+Over sets #1–#4 plus the vague set (441 questions; a rephrase counts as correct only on a vague message) qwen3.8-27b gets
+93.2% (`results/intent/rephrase_summary.csv`, column `accuracy_all_5_sets`), the rules 90.9%, gpt-oss-120b 85.0%,
+the best embedding 79.8%.
+
+### 4.2 Findings
+
+- **The LLM generalises best.** qwen3.8-27b is the most accurate on every set, and its score holds on set #4 (98.3%)
+  where the rules drop to 84.0%. Its two misses on set #4 are both refusals by the scope guard, not model errors: an
+  old circuit name the guard does not know ("osterreichring") and the words "racers"/"outfits". On set #3 most of its
+  9 errors are `home_advantage` (5) or `podium_prediction` (2) questions marked out of scope.
+- **The LLM never asks to rephrase, even when it should.** On the 16 vague F1 messages ("Formula 1 stats please",
+  "how about the teams?") qwen answers out of scope every time (0/16), so the user would get a refusal for a question
+  that is about F1. The rules ask to rephrase on 15/16. The deployed classifier fixes this (section 4.4).
+- **Rules overfit.** They are perfect on the wording they were written for, but reach 81–84% on a new writer's
+  wording. Their main error is the fall-back to "one driver": season or race questions that name a driver get routed
+  to `driver_performance`. They are very fast and never fail, which makes them the right fallback.
+- **The constructor-profile set (21/24 → 24/24 for the rules) was used to write the new rules**, so its 100% is not a
+  blind score. qwen got 24/24 on it without any change.
+- **Masking helps the embeddings a lot.** On set #1, replacing entity names by placeholders raises accuracy by 5 to 42
+  points depending on the model (bge-small max: 28.9% → 71.1%; mpnet centroid: 65.6% → 77.8%).
+- **Embeddings are cautious.** Accuracy when they do answer is high (81–97%), but they ask to rephrase often (10–30
+  times per set) and miss fine boundaries, especially for `home_advantage`.
+- **Small models do much worse:** allam-2-7b gets 53.3% on set #1.
+
+### 4.3 Matches per intent
+
+On all 449 labelled questions, the deployed LLM gives the right intent for 435 (96.9%) and the rules for 410 (91.3%).
+Given the right intent, the session picks the right question type for 385 (85.7%); 16 more first get a clarifying
+question (a namesake, a typo or a missing entity), and 48 get another question type of the same intent. The table per
+intent, with a diagram of every template, is in `docs/QUERY_GUIDE.md` (`python intent/match_by_intent.py`, then
+`python docs/build_query_guide.py`).
+
+| Intent | Questions | LLM right | Rules right | Question type right |
+|---|---|---|---|---|
+| driver_performance | 40 | 39 | 38 | 30 |
+| constructor_performance | 42 | 42 | 39 | 37 |
+| head_to_head | 37 | 37 | 36 | 32 |
+| race_circuit_facts | 37 | 35 | 34 | 33 |
+| qualifying_grid | 36 | 36 | 36 | 31 |
+| pit_stops | 35 | 34 | 35 | 32 |
+| season_history | 37 | 36 | 29 | 29 |
+| driver_profile | 40 | 40 | 37 | 38 |
+| home_advantage | 39 | 33 | 30 | 31 |
+| constructor_profile | 30 | 30 | 24 | 26 |
+| podium_prediction | 37 | 34 | 34 | 27 |
+| out_of_scope | 39 | 39 | 38 | 39 (refused) |
+
+### 4.4 Deployed classifier and justification
+
+**Scope guard → LLM (qwen3.8-27b) → rules as a fallback when the API fails** (`session.deployed_classifier()`).
+
+- qwen3.8-27b is the most accurate on every set, including both blind sets and the set written by another model
+  (91.6% and 98.3%), and never asks to rephrase without need.
+- The scope guard runs first. Out of scope is therefore decided by explicit rules, not by the model alone, and
+  refusals cost no API call.
+- **The rules give a second opinion when qwen refuses a message the scope guard let through.** The guard passed
+  it, so it is about F1; if the rules find an intent, it is used, and if they find none, the user is asked to
+  rephrase instead of being refused. Replayed on the saved predictions this turns the vague set from 0/16 into 15/16
+  and fixes 2 questions on set #2 and 2 on set #3, with no question made worse on any set.
+- The rules fallback keeps the assistant working offline or under rate limits (81–84% on unseen wording, ~5 ms).
+  The Groq free tier allows qwen 200k tokens a day per account (about 100 classifications); the client rotates
+  keys and rests a rate-limited key for at most 60 s.
+- Embeddings were not deployed: they rephrase too often and are less accurate than the LLM on every set.
+
+`intent/try_intent.py "question"` shows the three classifiers side by side for any question.
+
+## 5. Approach: entity extraction and the session cache (brief 1b)
+
+### 5.1 Extractor (`entity_extractor.py`, with `kgdata.py` for reference data)
+
+The extractor turns a message into slots holding graph IDs:
+
+- **Drivers**: full name, surname, first name or nickname ("Checo" → Perez).
+- **Constructors**: name, short name or compact alias ("redbull", "mercedes amg"), or a team family. For example,
+  "Lotus" in 1965 means Lotus-BRM + Lotus-Climax + Lotus-Ford, counted together, and the answer says so.
+- **Circuits**: name, city, or a country that has only one circuit.
+- **Races**: Grand Prix name + year. Renamed races are handled (2022 "Brazilian GP" → São Paulo GP).
+- **Seasons and ranges**: "2019", "'92", "the 80s", "2014 to 2021", "since 2010", "last 5 seasons".
+- **Prediction inputs**: grid slot, pit-lane start.
+- **Nationalities and countries** (`pycountry`). "Egyptian drivers" gets "no … drivers in my data".
+
+### 5.2 Ambiguity: ask, don't guess (as the brief requires)
+
+- **Several matches**: "Schumacher" → "Michael, Ralf or Mick Schumacher?". The options are first narrowed by the
+  season or race. If only one is left, the assistant asks a yes/no confirmation.
+- **Name that is both a driver and a team** (Williams, McLaren, Hill, Prost): decided by team words, the intent, or
+  who raced in the season asked. Otherwise the assistant asks.
+- **Driver nicknames and first names** ("Max", "Verstappen", "Mika", "Charles", "Lewis", "Juan Manuel") are checked
+  against the data when the lexicon is built (`lexicon.driver_alias_namesakes()`). An alias resolves directly only when
+  no other driver has that name ("Checo", "Schumi"); otherwise every namesake is kept and the assistant asks:
+  "When was Max born?" → "Max Chilton, Max Jean, Max Verstappen or Max de Terra?", "Verstappen in 2021" → "Do you mean
+  Max Verstappen?". Team aliases ("redbull", "mercedes amg") are unchanged.
+- **Typo fixed into a name**: always asked ("how about lewes" → "Lewis Hamilton, Stuart Lewis-Evans or Geoff Lees?").
+- **Missing required entity**: "I understood: … Which season?".
+- **Two questions in one message**: the first is answered and the second is asked for.
+
+### 5.3 Session and cache (`session.py`, `Session.handle(text)`)
+
+For each message, in order:
+
+1. Resolve a pending clarifying question ("Michael", "the second one", "yes", "2019").
+2. Run the scope guard. A refusal never clears the cache.
+3. Detect a follow-up: keep the cached intent and question type, and replace only the slots the message names.
+   - "And in 2020?" replaces the season.
+   - "What about Norris?" replaces the driver.
+   - "2021?" and "How many points did he score in 2019?" reuse the cached driver.
+   - "no, I mean X" replaces the wrong value.
+4. Choose the question type within the intent from the filled slots (driver + season → season stats;
+   driver + circuit → record at the circuit).
+5. Return the intent, question type, Cypher parameters, a cache snapshot for the UI (with "from cache" labels) and
+   a trace.
+
+A new question takes from the cache only the slots its question type needs and lacks.
+
+## 6. Evaluation of entity extraction
+
+| Test | Result |
+|---|---|
+| `intent/test_session.py`: 99 multi-turn turns, including every follow-up example in the brief, shared-name aliases, the constructor profile (Williams as a team, a follow-up on its first win), a driver and team with the same name in one sentence, and rephrase cases | **all pass** |
+| `intent/eval_entities.py`, per entity, set #1 (strict graph IDs) | **92.4%** |
+| same, constructor-profile set (strict graph IDs) | 100% (after fixing two gold labels: "since 2010" = 2010–2024; "Hamilton" should be asked) |
+| same, set #2 | 92.1% |
+| same, set #3 (gold labels written by the generator, so approximate) | 77.2% |
+| same, **set #4 (final blind test, Gemini; measured once)** | **95.7%** |
+| whole question correct (every entity right), sets #1 / #2 / #3 / #4 | 88.8% / 87.9% / 62.6% / **92.7%** |
+
+**Method.** The extractor is given the **gold intent**, so entity errors are measured separately from intent
+errors. A name the session would ask about (for example "hamilton" under the strict ambiguity policy) counts as
+"asked", not wrong. Per-question outputs are in `results/entities/`.
+
+**Remaining misses.** On set #4, 6 of the 8 missed questions are names shared by several drivers (for example
+"Schumacher"), which the assistant asks about, as the policy requires; every team, race, season and nationality was
+right. The strict policy lowers these scores slightly (shared names such as "Max" or "Verstappen"
+are now asked, not assumed). Most misses are strict-policy questions, which are correct behaviour under the brief, fictional
+names in set #3 ("claire willson"), and loose gold labels written by the generator.
+
+## 7. Open items for Part 1
+
+- The scope guard refused two set #4 questions: an old circuit name it does not know ("osterreichring") and the
+  F1 words "racers"/"outfits". Set #4 is frozen as the last test, so adding them now would no longer be a blind
+  result; they are listed as future work.
+- The scope guard's "penalty" rule should not refuse a clear prediction question that mentions a gap word.
+- The strict ambiguity policy is confirmed by the instructors ("since there are different drivers that match, even
+  if they have fewer than 20 starts, you should still ask"); `ASSUME_DOMINANT` stays off.
+
+## How to reproduce
+
+```
+python intent/evaluate.py --eval labelled_eval4.csv --best-embeddings --llm groq --llm-model qwen/qwen3.8-27b
+python intent/retry_api_errors.py --eval labelled_eval4.csv --until-done   # re-ask only unanswered questions
+python intent/rephrase_summary.py    # all five sets + the vague set
+python intent/test_session.py        # multi-turn cache tests
+python intent/eval_entities.py       # entity accuracy
+python intent/try_intent.py "your question"
+```

@@ -1,0 +1,450 @@
+set,id,intent,gold_qtype,text,rules_ok,llm_ok,session_qtype,action,qtype_ok,qtype_outcome
+labelled_eval.csv,E001,driver_performance,dp_season_stats,"In 2021, how many times did Lando Norris stand on the podium?",True,1.0,dp_season_stats,answer,True,matched
+labelled_eval.csv,E002,driver_performance,dp_season_stats,checo's wins in 2023,True,1.0,dp_season_stats,answer,True,matched
+labelled_eval.csv,E003,driver_performance,dp_career_totals,Over his whole career how many races did Nigel Mansell win?,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval.csv,E004,driver_performance,dp_at_circuit,how does alonso usually finish in hungary,True,1.0,dp_at_circuit,answer,True,matched
+labelled_eval.csv,E005,driver_performance,dp_at_circuit,Did Button ever win in Montreal?,True,1.0,dp_at_circuit,answer,True,matched
+labelled_eval.csv,E006,driver_performance,dp_with_constructor,Total points Carlos Sainz collected as a Ferrari driver,True,1.0,dp_with_constructor,answer,True,matched
+labelled_eval.csv,E007,driver_performance,dp_race_result,What place did Ocon come in at Hungary in 2021?,True,1.0,dp_race_result,answer,True,matched
+labelled_eval.csv,E008,driver_performance,dp_season_stats,How many wins did Piastri have in 2025?,True,1.0,dp_season_stats,answer,True,matched
+labelled_eval.csv,E009,driver_performance,dp_season_stats,How many wins did Schumacher get in 2002?,True,1.0,dp_season_stats,clarify,True,matched
+labelled_eval.csv,E010,driver_performance,dp_race_result,Did Norris get a podium at Miami 2024?,True,1.0,dp_at_circuit,answer,False,wrong
+labelled_eval.csv,E011,constructor_performance,cp_season_stats,Red Bull's total points in the 2011 season,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval.csv,E012,constructor_performance,cp_season_stats,mercedes amg wins in 2019,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval.csv,E013,constructor_performance,cp_reliability,how many times did the alpines break down in 2022,True,1.0,cp_reliability,answer,True,matched
+labelled_eval.csv,E014,constructor_performance,cp_reliability,DNF count for Sauber from 2010 to 2015,True,1.0,cp_reliability,answer,True,matched
+labelled_eval.csv,E015,constructor_performance,cp_driver_lineup,Name the 2012 Lotus drivers,True,1.0,cp_driver_lineup,answer,True,matched
+labelled_eval.csv,E016,constructor_performance,cp_at_circuit,Has Mercedes ever won in Singapore?,True,1.0,cp_at_circuit,answer,True,matched
+labelled_eval.csv,E017,constructor_performance,cp_all_time,Ferrari all time victories,True,1.0,cp_all_time,answer,True,matched
+labelled_eval.csv,E018,constructor_performance,cp_driver_lineup,Who were the drivers at Haas?,True,1.0,cp_driver_lineup,clarify,True,matched
+labelled_eval.csv,E019,head_to_head,hh_finish_ahead,"Between Leclerc and Sainz, who came out on top in races they both finished?",True,1.0,hh_finish_ahead,answer,True,matched
+labelled_eval.csv,E020,head_to_head,hh_season_points,rosberg or hamilton more points in 2014,True,1.0,hh_season_points,clarify,True,matched
+labelled_eval.csv,E021,head_to_head,hh_career,Raikkonen against Massa - who won more Grands Prix overall?,True,1.0,hh_career,answer,True,matched
+labelled_eval.csv,E022,head_to_head,hh_qualifying,"In qualifying, who was faster across 2019: Bottas or Hamilton?",True,1.0,hh_qualifying,clarify,True,matched
+labelled_eval.csv,E023,head_to_head,hh_constructors,"Which scored more in 2017, Ferrari or Red Bull?",True,1.0,hh_constructors,answer,True,matched
+labelled_eval.csv,E024,head_to_head,hh_finish_ahead,How did Gasly do against Tsunoda at AlphaTauri?,True,1.0,hh_finish_ahead,answer,True,matched
+labelled_eval.csv,E025,head_to_head,hh_finish_ahead,Senna vs Prost at McLaren in 1989,True,1.0,hh_finish_ahead,clarify,True,matched
+labelled_eval.csv,E026,race_circuit_facts,rc_winner_podium,Who took the chequered flag first in Baku in 2018?,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval.csv,E027,race_circuit_facts,rc_winner_podium,Who finished second and third at the 2012 European Grand Prix?,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval.csv,E028,race_circuit_facts,rc_races_at_circuit,How many Grands Prix have taken place at the Red Bull Ring?,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval.csv,E029,race_circuit_facts,rc_circuit_location,which country hosts the Marina Bay track,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval.csv,E030,race_circuit_facts,rc_circuit_top_winners,Most wins at Spa by any driver?,True,1.0,rc_circuit_top_winners,answer,True,matched
+labelled_eval.csv,E031,race_circuit_facts,rc_fastest_lap,fastest lap of the 2010 Korean GP,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval.csv,E032,race_circuit_facts,rc_fastest_lap,Who had the fastest lap at the 1998 Monaco Grand Prix?,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval.csv,E033,qualifying_grid,qg_race_pole,Who started at the front at Imola in 2005?,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval.csv,E034,qualifying_grid,qg_driver_poles,How many times did Sebastian Vettel qualify first in 2011?,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval.csv,E035,qualifying_grid,qg_grid_gains,Who made up the most places at Interlagos in 2019?,True,1.0,qg_grid_gains,answer,True,matched
+labelled_eval.csv,E036,qualifying_grid,qg_q3_appearances,Q3 count for Hulkenberg in 2024,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval.csv,E037,qualifying_grid,qg_pole_conversion,What share of Hamilton's pole positions ended in victory?,True,1.0,qg_driver_poles,clarify,False,wrong
+labelled_eval.csv,E038,qualifying_grid,qg_q3_appearances,Was Hamilton in the final qualifying session often during 2005?,True,1.0,qg_q3_appearances,clarify,True,matched
+labelled_eval.csv,E039,pit_stops,ps_fastest_in_race,Which crew turned their car around fastest in Jeddah in 2023?,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval.csv,E040,pit_stops,ps_avg_stops_driver,How many pit visits per GP did Max make in 2021 on average?,True,1.0,ps_avg_stops_driver,clarify,True,matched
+labelled_eval.csv,E041,pit_stops,ps_team_stop_times,Was McLaren's pit crew faster than Ferrari's in 2023?,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval.csv,E042,pit_stops,ps_stops_in_race,Did anyone do a one-stop at Monaco 2022?,True,1.0,ps_stops_in_race,answer,True,matched
+labelled_eval.csv,E043,pit_stops,ps_team_stop_times,Average pit duration Williams 2015,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval.csv,E044,pit_stops,ps_fastest_in_race,Fastest pit stop at the 2005 French GP,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval.csv,E045,season_history,sh_points_leader,who had the most points at the end of 2003,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval.csv,E046,season_history,sh_constructor_leader,Which constructor led the points in 1998?,True,1.0,sh_constructor_leader,answer,True,matched
+labelled_eval.csv,E047,season_history,sh_driver_count,How big was the field in 1953 in terms of drivers?,True,1.0,sh_driver_count,answer,True,matched
+labelled_eval.csv,E048,season_history,sh_team_changes,Who moved to a new team for the 2017 season?,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval.csv,E049,season_history,sh_driver_teams,Nico Hulkenberg's teams over the years,True,1.0,sh_driver_teams,answer,True,matched
+labelled_eval.csv,E050,season_history,sh_points_leader,Who won the 2021 championship?,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval.csv,E051,season_history,sh_team_changes,Which drivers left Red Bull after 2018?,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval.csv,E052,driver_profile,pf_bio,How old is Oscar Piastri?,True,1.0,pf_bio,answer,True,matched
+labelled_eval.csv,E053,driver_profile,pf_bio,Where does Valtteri Bottas come from?,True,1.0,pf_bio,answer,True,matched
+labelled_eval.csv,E054,driver_profile,pf_number_code,What number is on Pierre Gasly's car?,True,1.0,pf_number_code,answer,True,matched
+labelled_eval.csv,E055,driver_profile,pf_number_code,Kevin Magnussen's permanent race number,True,1.0,pf_number_code,answer,True,matched
+labelled_eval.csv,E056,driver_profile,pf_debut_age,How young was Jenson Button when he made his F1 debut?,True,1.0,pf_debut_age,answer,True,matched
+labelled_eval.csv,E057,driver_profile,pf_youngest_in_season,Name the oldest driver who competed in 1951,True,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval.csv,E058,driver_profile,pf_by_nationality,Any F1 drivers from Thailand?,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval.csv,E059,driver_profile,pf_bio,What nationality is Sebastian Vettel?,True,1.0,pf_bio,answer,True,matched
+labelled_eval.csv,E060,home_advantage,ha_home_vs_away,Has racing at home helped Fernando Alonso's results?,True,1.0,ha_home_vs_away,answer,True,matched
+labelled_eval.csv,E061,home_advantage,ha_home_vs_away,How did Sainz do in Spain compared to the rest of the calendar?,True,0.0,ha_home_vs_away,answer,True,matched
+labelled_eval.csv,E062,home_advantage,ha_nationality_at_venue,Winners of the Singapore Grand Prix grouped by country of origin,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval.csv,E063,home_advantage,ha_most_home_wins,Who has triumphed in front of his own crowd the most times?,True,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval.csv,E064,home_advantage,ha_last_home_win,When was the last time a Frenchman won the French Grand Prix?,True,1.0,ha_last_home_win,answer,True,matched
+labelled_eval.csv,E065,home_advantage,ha_last_home_win,Have American drivers ever won the United States Grand Prix?,True,1.0,ha_last_home_win,answer,True,matched
+labelled_eval.csv,E066,home_advantage,ha_nationality_home_record,Brazilian drivers' podium record at Interlagos between 1990 and 2010,True,1.0,ha_nationality_home_record,answer,True,matched
+labelled_eval.csv,E067,home_advantage,ha_nationality_home_record,Which German drivers won at home?,True,1.0,ha_nationality_home_record,answer,True,matched
+labelled_eval.csv,E068,podium_prediction,pp_driver_race,Do you think Russell can finish top 3 at Las Vegas 2024?,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval.csv,E069,podium_prediction,pp_with_grid,Leclerc lines up 2nd in Monaco 2024 - what does the model say?,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval.csv,E070,podium_prediction,pp_with_grid,Odds of Stroll reaching the podium from P18 in Canada 2024,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval.csv,E071,podium_prediction,pp_pit_lane,Sainz has to start from the pit lane in Abu Dhabi 2024 - any podium hope?,True,1.0,pp_pit_lane,predict,True,matched
+labelled_eval.csv,E072,podium_prediction,pp_hypothetical,A first-time driver lines up third - is a podium likely?,True,1.0,pp_hypothetical,predict,True,matched
+labelled_eval.csv,E073,podium_prediction,pp_driver_race,gimme the podium probability for Norris at Silverstone 2024,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval.csv,E074,podium_prediction,pp_driver_race,Will Hamilton win at Monaco?,True,1.0,pp_with_grid,clarify,False,wrong
+labelled_eval.csv,E075,out_of_scope,oos_f1_not_in_graph,How many laps did Verstappen lead in Bahrain 2023?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E076,out_of_scope,oos_f1_not_in_graph,Which compound did Hamilton start the 2021 British GP on?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E077,out_of_scope,oos_f1_not_in_graph,Who leads the 2023 sprint standings?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E078,out_of_scope,oos_f1_not_in_graph,How many overtakes happened at the 2022 Bahrain Grand Prix?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E079,out_of_scope,oos_f1_offtrack,What is Lando Norris's contract length with McLaren?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E080,out_of_scope,oos_f1_offtrack,Who designed the 2009 Brawn car?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E081,out_of_scope,oos_other_sport,Who won the Indy 500 in 2016?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E082,out_of_scope,oos_other_sport,Which NBA team has the most titles?,True,1.0,,refuse,True,matched
+labelled_eval.csv,E083,out_of_scope,oos_general,translate good morning into French,True,1.0,,refuse,True,matched
+labelled_eval.csv,E084,out_of_scope,oos_general,what's the weather in Cairo today,True,1.0,,refuse,True,matched
+labelled_eval.csv,E085,constructor_profile,cf_bio,What country does the Sauber team come from?,True,1.0,cf_bio,answer,True,matched
+labelled_eval.csv,E086,constructor_profile,cf_debut,first ever grand prix for the haas team?,True,1.0,cf_debut,answer,True,matched
+labelled_eval.csv,E087,constructor_profile,cf_first_win,When did Ferrari last win a race?,True,1.0,cf_first_win,answer,True,matched
+labelled_eval.csv,E088,constructor_profile,cf_winning_drivers,Who won races for Brabham between 1960 and 1970?,True,1.0,cf_winning_drivers,answer,True,matched
+labelled_eval.csv,E089,constructor_profile,cf_by_nationality,Are there any Japanese constructors in F1?,True,1.0,cf_by_nationality,answer,True,matched
+labelled_eval.csv,E090,constructor_profile,cf_debut,When did Toyota enter Formula 1?,True,1.0,cf_debut,answer,True,matched
+labelled_eval2.csv,B001,driver_performance,dp_season_stats,points for hamilton in 2021?,True,1.0,dp_with_constructor,clarify,False,wrong
+labelled_eval2.csv,B002,driver_performance,dp_career_totals,Show me Michael Schumacher's career total wins and podiums.,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval2.csv,B003,driver_performance,dp_at_circuit,how many podiums did alonso have at spain?,True,1.0,dp_career_totals,answer,False,wrong
+labelled_eval2.csv,B004,driver_performance,dp_with_constructor,checo's results with red bull in 2020?,True,1.0,dp_with_constructor,answer,True,matched
+labelled_eval2.csv,B005,driver_performance,dp_race_result,where did Nigel Mansell finish at the 1992 British GP?,True,1.0,dp_race_result,answer,True,matched
+labelled_eval2.csv,B006,driver_performance,dp_season_stats,tell me max verstappen's points in 2019 season,True,1.0,dp_season_stats,answer,True,matched
+labelled_eval2.csv,B007,driver_performance,dp_at_circuit,Provide the average finishing position of Ayrton Senna at the Monaco circuit throughout his career.,True,1.0,dp_at_circuit,answer,True,matched
+labelled_eval2.csv,B008,driver_performance,dp_with_constructor,list rubens win count with ferrari in 2006,True,1.0,dp_with_constructor,answer,True,matched
+labelled_eval2.csv,B009,driver_performance,dp_race_result,show me the finishing position of Jenson Button at the 2009 Brazilian Grand Prix.,True,1.0,dp_race_result,answer,True,matched
+labelled_eval2.csv,B010,driver_performance,dp_race_result,Did the 1976 Dutch GP give Niki Lauda a podium?,True,1.0,dp_race_result,answer,True,matched
+labelled_eval2.csv,B011,constructor_performance,cp_season_stats,How many points did Ferrari score in the 2004 season and how many races did they win?,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval2.csv,B012,constructor_performance,cp_reliability,show me the finish rate for Red Bull from 2010 to 2023,True,1.0,cp_reliability,answer,True,matched
+labelled_eval2.csv,B013,constructor_performance,cp_driver_lineup,who was driving for McLaren in '92?,True,1.0,cp_season_stats,answer,False,wrong
+labelled_eval2.csv,B014,constructor_performance,cp_at_circuit,Mercedes' podiums at Silverstone – give the count,True,1.0,cp_at_circuit,answer,True,matched
+labelled_eval2.csv,B015,constructor_performance,cp_all_time,What’s the all‑time win total for Williams?,True,1.0,cp_all_time,answer,True,matched
+labelled_eval2.csv,B016,constructor_performance,cp_season_stats,Tell me the 1985 points haul and win tally for Lotus.,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval2.csv,B017,constructor_performance,cp_reliability,"yo, what's the retirement count for the team they call 'the Bulls' in the 70s?",True,1.0,cp_reliability,answer,True,matched
+labelled_eval2.csv,B018,constructor_performance,cp_driver_lineup,"list the drivers that raced for Renault in the 2006 season, pls",True,1.0,cp_driver_lineup,answer,True,matched
+labelled_eval2.csv,B019,constructor_performance,cp_at_circuit,Give me the number of wins Alfa Romeo has secured at Monza over the years,True,1.0,cp_at_circuit,answer,True,matched
+labelled_eval2.csv,B020,constructor_performance,cp_all_time,Give me the ranking of constructors by total podiums ever,True,1.0,cp_all_time,answer,True,matched
+labelled_eval2.csv,B021,head_to_head,hh_finish_ahead,who beat senna more often when they both finished the race,True,1.0,hh_finish_ahead,clarify,True,matched
+labelled_eval2.csv,B022,head_to_head,hh_season_points,Compare the points and wins of Vettel and Alonso during the 2012 championship.,True,1.0,hh_season_points,answer,True,matched
+labelled_eval2.csv,B023,head_to_head,hh_career,Show career totals of wins and podiums for Jim Clark versus Jackie Stewart.,True,1.0,hh_career,answer,True,matched
+labelled_eval2.csv,B024,head_to_head,hh_qualifying,list who out‑qualified who in all shared Grands Prix,True,1.0,hh_qualifying,clarify,True,matched
+labelled_eval2.csv,B025,head_to_head,hh_constructors,"Tell me which team had more points and wins in the 1998 season, Ferrari or McLaren.",True,1.0,hh_constructors,answer,True,matched
+labelled_eval2.csv,B026,head_to_head,hh_finish_ahead,give me stats on who finsihed ahead more often when both ended the race (prost vs lauda),True,1.0,hh_finish_ahead,answer,True,matched
+labelled_eval2.csv,B027,head_to_head,hh_season_points,which of the Bulls (Mansell) or the Brazilian (Piquet) racked up more points in ’87?,True,1.0,hh_finish_ahead,answer,False,wrong
+labelled_eval2.csv,B028,head_to_head,hh_career,can you display career win and podium counts side‑by‑side for Kimi and Jenson?,True,1.0,hh_career,answer,True,matched
+labelled_eval2.csv,B029,head_to_head,hh_qualifying,please indicate in which shared Grands Prix Senna out‑qualified Prost and vice‑versa.,True,1.0,hh_qualifying,clarify,True,matched
+labelled_eval2.csv,B030,head_to_head,hh_constructors,find the comparative points tally and win count for Red Bull versus Mercedes in the 2021 season.,True,1.0,hh_constructors,answer,True,matched
+labelled_eval2.csv,B031,race_circuit_facts,rc_winner_podium,Who won the 1976 Japanese Grand Prix and who were the other podium finishers?,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval2.csv,B032,race_circuit_facts,rc_fastest_lap,fastest lap at Spa 2008?,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval2.csv,B033,race_circuit_facts,rc_races_at_circuit,list all Grands Prix that have taken place at the historic Monza circuit,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval2.csv,B034,race_circuit_facts,rc_circuit_location,where is the Albert Park circut located?,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval2.csv,B035,race_circuit_facts,rc_circuit_top_winners,Which drivers have the most wins at Silverstone?,True,1.0,rc_circuit_top_winners,answer,True,matched
+labelled_eval2.csv,B036,race_circuit_facts,rc_winner_podium,Tell me the podium for the 1992 Monaco GP,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval2.csv,B037,race_circuit_facts,rc_fastest_lap,"Provide the driver, time and speed of the quickest lap in the 2014 Canadian Grand Prix",True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval2.csv,B038,race_circuit_facts,rc_races_at_circuit,how many different Grands Prix have been run at the Adelaide street circuit?,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval2.csv,B039,race_circuit_facts,rc_circuit_location,city and country of the Circuit of the Americas?,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval2.csv,B040,race_circuit_facts,rc_circuit_top_winners,Name the top three winners at the old Nürburgring layout,True,1.0,rc_circuit_top_winners,answer,True,matched
+labelled_eval2.csv,B041,qualifying_grid,qg_race_pole,who took pole at the 1998 Monaco GP?,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval2.csv,B042,qualifying_grid,qg_driver_poles,list all poles Sebastian Vettel earned in 2013,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval2.csv,B043,qualifying_grid,qg_grid_gains,show the biggest grid jump in the 2005 United States Grand Prix,True,1.0,qg_race_pole,answer,False,wrong
+labelled_eval2.csv,B044,qualifying_grid,qg_q3_appearances,how many Q3s did Checo get in 2022?,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval2.csv,B045,qualifying_grid,qg_pole_conversion,tell me the overall pole‑to‑win conversion rate in F1 history,True,1.0,qg_pole_conversion,answer,True,matched
+labelled_eval2.csv,B046,qualifying_grid,qg_driver_poles,what’s Max Verstappen’s total career pole count?,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval2.csv,B047,qualifying_grid,qg_grid_gains,find the driver who lost the most positions from grid to finish at Silverstone 2008,True,1.0,qg_grid_gains,answer,True,matched
+labelled_eval2.csv,B048,qualifying_grid,qg_q3_appearances,give me the Q3 appearance numbers for Ayrton Senna in 1991,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval2.csv,B049,qualifying_grid,qg_race_pole,pls show who started P1 at the 1967 Italian GP in Monza,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval2.csv,B050,qualifying_grid,qg_pole_conversion,percentage of front‑row starts that turned into wins in the last decade,True,1.0,qg_pole_conversion,answer,True,matched
+labelled_eval2.csv,B051,pit_stops,ps_fastest_in_race,"hey, who had the quickest pit stop at the 2023 Monaco GP?",True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval2.csv,B052,pit_stops,ps_avg_stops_driver,Please provide the average number of pit stops per race for Fernando Alonso during the 2015 season.,True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval2.csv,B053,pit_stops,ps_team_stop_times,show me the fastest team pit‑stop times for Red Bull in the 2022 championship,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval2.csv,B054,pit_stops,ps_stops_in_race,whats the total pit stops each driver did in the 2021 Britsh GP?,True,1.0,ps_stops_in_race,answer,True,matched
+labelled_eval2.csv,B055,pit_stops,ps_avg_stops_driver,"checo's pit stop count on average in 2020, how many stops did he usually make?",True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval2.csv,B056,pit_stops,ps_team_stop_times,Give the ranking of teams by their fastest pit stop in the 2019 season.,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval2.csv,B057,pit_stops,ps_stops_in_race,anyone know who did the most pit stops at the 1976 Japanese GP?,True,1.0,ps_stops_in_race,answer,True,matched
+labelled_eval2.csv,B058,pit_stops,ps_team_stop_times,list the average pit‑stop duration for Ferrari across the 2024 season,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval2.csv,B059,pit_stops,ps_fastest_in_race,tell me the fastest pitstop at the 2005 Spa race?,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval2.csv,B060,pit_stops,ps_team_stop_times,"the Bulls pit stop stats for each driver in the 1999 season, give me the numbers.",True,0.0,ps_team_stop_times,answer,True,matched
+labelled_eval2.csv,B061,season_history,sh_points_leader,who topped the points ladder in 2004?,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval2.csv,B062,season_history,sh_constructor_leader,Which constructor accumulated the highest championship points during the 1976 season?,True,1.0,sh_points_leader,answer,False,wrong
+labelled_eval2.csv,B063,season_history,sh_driver_count,how many driverz started a GP in 1955?,True,1.0,sh_driver_count,answer,True,matched
+labelled_eval2.csv,B064,season_history,sh_team_changes,anyone know which drivers jumped from McLaren to Ferrari between 1999 and 2000?,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval2.csv,B065,season_history,sh_driver_teams,"list all teams that Ayrton Senna raced for, season by season.",True,1.0,sh_driver_teams,answer,True,matched
+labelled_eval2.csv,B066,season_history,sh_points_leader,name the points leader in the 2012 championship?,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval2.csv,B067,season_history,sh_constructor_leader,Provide the constructor that led the 1985 season in points.,True,1.0,sh_constructor_leader,answer,True,matched
+labelled_eval2.csv,B068,season_history,sh_driver_count,count the drivers that participated in the 1967 season races?,True,1.0,sh_points_leader,answer,False,wrong
+labelled_eval2.csv,B069,season_history,sh_driver_teams,"tell me the teams that 'Checo' drove for across his career, broken down by year.",True,1.0,sh_driver_teams,answer,True,matched
+labelled_eval2.csv,B070,season_history,sh_team_changes,show the roster shifts for drivers moving teams from 2015 to 2016 season.,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval2.csv,B071,driver_profile,pf_bio,dob and nat of alonso?,True,1.0,pf_bio,answer,True,matched
+labelled_eval2.csv,B072,driver_profile,pf_number_code,Show the permanent car number and three-letter code for Lewis Hamilton.,True,1.0,pf_number_code,answer,True,matched
+labelled_eval2.csv,B073,driver_profile,pf_debut_age,whats the age at first gp for nico rosberg?,True,1.0,pf_debut_age,answer,True,matched
+labelled_eval2.csv,B074,driver_profile,pf_number_code,"Checo's car # and code, pls",True,1.0,pf_number_code,answer,True,matched
+labelled_eval2.csv,B075,driver_profile,pf_youngest_in_season,Identify the oldest driver on the starting grid during the 1976 championship.,True,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval2.csv,B076,driver_profile,pf_by_nationality,list all british drivers,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval2.csv,B077,driver_profile,pf_by_nationality,give me all italin drivers,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval2.csv,B078,driver_profile,pf_debut_age,Tell me the age at debut for Juan Manuel Fangio.,True,1.0,pf_debut_age,clarify,True,matched
+labelled_eval2.csv,B079,driver_profile,pf_bio,Provide the date of birth and nationality of the 2020 champion.,True,1.0,pf_youngest_in_season,answer,False,wrong
+labelled_eval2.csv,B080,home_advantage,ha_home_vs_away,"hey, what's Hamilton's podium rate at his home GP compared to away races?",True,1.0,ha_home_vs_away,clarify,True,matched
+labelled_eval2.csv,B081,home_advantage,ha_nationality_at_venue,Please provide the nationality that has secured the most victories at the Monaco circuit throughout history.,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval2.csv,B082,home_advantage,ha_most_home_wins,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,True,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval2.csv,B083,home_advantage,ha_last_home_win,when did a Britsh driver last clinch a win at his home race?,True,1.0,ha_last_home_win,answer,True,matched
+labelled_eval2.csv,B084,home_advantage,ha_nationality_home_record,list all Italian home podiums and wins across all circuits.,True,1.0,ha_nationality_home_record,answer,True,matched
+labelled_eval2.csv,B085,home_advantage,ha_home_vs_away,Could you tell me Ascari's win percentage at his native Italian circuits versus other tracks?,True,1.0,ha_home_vs_away,answer,True,matched
+labelled_eval2.csv,B086,home_advantage,ha_home_vs_away,"yo fangio home vs away stats, any P1s at his local tracks?",True,1.0,ha_home_vs_away,answer,True,matched
+labelled_eval2.csv,B087,home_advantage,ha_nationality_at_venue,who's the most successful nationality at Silverstone over the years?,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval2.csv,B088,home_advantage,ha_last_home_win,"any Spanish driver ever win his own home GP, and when was the last time?",True,1.0,ha_last_home_win,answer,True,matched
+labelled_eval2.csv,B089,home_advantage,ha_most_home_wins,Identify the top three drivers with the highest count of home Grand Prix victories.,True,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval2.csv,B090,podium_prediction,pp_driver_race,hey can you tell me the podium chance for Jim Clark at the 1965 Monaco GP?,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval2.csv,B091,podium_prediction,pp_with_grid,Could you estimate the probability that Lando Norris will finish on the podium if he starts from P4 at the 2023 Singapore Grand Prix?,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval2.csv,B092,podium_prediction,pp_pit_lane,what's the podiumm chance for George Russel if he has to start from the pit lane at the 2024 Las Vegas GP?,True,1.0,,clarify,False,asked first
+labelled_eval2.csv,B093,podium_prediction,pp_hypothetical,show me the podium odds for Checo if he were to line up in P2 at the 2022 Austin race.,True,1.0,pp_with_grid,predict,False,wrong
+labelled_eval2.csv,B094,podium_prediction,pp_driver_race,Predict the podium likelihood for Alberto Ascari at the 1952 British Grand Prix.,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval2.csv,B095,podium_prediction,pp_with_grid,i wanna know if the new rookie Oscar Piastri can hit the podium starting from P10 in the 2023 Australian GP.,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval2.csv,B096,podium_prediction,pp_pit_lane,Anyone able to provide the podium probability for Fernando Alonso when starting from the pit lane at the 2021 Saudi Arabian Grand Prix?,True,1.0,pp_pit_lane,predict,True,matched
+labelled_eval2.csv,B097,podium_prediction,pp_hypothetical,"Please calculate the chance of a debutant driver, the 'Bulls' rookie, finishing on the podium if he qualifies P3 at the 2024 Hungarian Grand Prix.",True,1.0,pp_with_grid,predict,False,wrong
+labelled_eval2.csv,B098,podium_prediction,pp_driver_race,do you think Ayrton Senna could get a podiuim at the 1991 Japanese GP?,True,0.0,pp_driver_race,predict,True,matched
+labelled_eval2.csv,B099,podium_prediction,pp_with_grid,Is there a realistic podium chance for Max Verstappen if he starts from P5 at the 2016 Austrian Grand Prix?,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval2.csv,B100,out_of_scope,oos_f1_not_in_graph,what tyre compound did Verstappen use on the last lap at Silverstone 2021?,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B101,out_of_scope,oos_f1_offtrack,Give me the salary details for Lewis Hamilton for the 2023 season.,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B102,out_of_scope,oos_other_sport,Did any MotoGP riders cras at the 2020 Qatar Grand Prix?,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B103,out_of_scope,oos_other_sport,who won the 1995 world series of baseball?,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B104,out_of_scope,oos_general,How many languages does the F1 official website support?,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B105,out_of_scope,oos_f1_offtrack,Checo's car setup secrets for the 2022 Mexican GP?,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B106,out_of_scope,oos_f1_not_in_graph,show me the number of overtakes Lewis made in the 2020 Abu Dhabi race.,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B107,out_of_scope,oos_f1_not_in_graph,tell me the safety car deployment count at the 2016 Brazilian Grand Prix.,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B108,out_of_scope,oos_f1_offtrack,Explain the current budget cap for Mercedes.,True,1.0,,refuse,True,matched
+labelled_eval2.csv,B109,out_of_scope,oos_f1_not_in_graph,Will the 2025 season have a new sprint race?,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C001,driver_performance,dp_season_stats,how many points did claire willson score in 1976,True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C002,driver_performance,dp_career_totals,Total career wins for Niki Lauda?,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval3.csv,C003,driver_performance,dp_at_circuit,tell me the win rate of James Hunt at Brands Hatch,True,1.0,dp_at_circuit,answer,True,matched
+labelled_eval3.csv,C004,driver_performance,dp_with_constructor,what were mario andrettas finshes in 1992 while at lola,True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C005,driver_performance,dp_race_result,Did Michael finish 3rd in the 1988 Brazilian GP?,True,1.0,dp_race_result,clarify,True,matched
+labelled_eval3.csv,C006,driver_performance,dp_season_stats,Show me Keke Rosberg's podium count for the 1985 championship,True,1.0,dp_with_constructor,clarify,False,wrong
+labelled_eval3.csv,C007,driver_performance,dp_career_totals,how many grand prix starts did jack brabham have,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval3.csv,C008,driver_performance,dp_at_circuit,What is the average finishing position for Max Verstappen at Monako?,True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C009,driver_performance,dp_race_result,what was checos grid to finish in the 2022 austin race,False,0.0,,clarify,False,asked first
+labelled_eval3.csv,C010,driver_performance,dp_with_constructor,list of races won by ayrton senna with williams,True,1.0,dp_with_constructor,answer,True,matched
+labelled_eval3.csv,C011,constructor_performance,cp_season_stats,how many points did honda grab in 1965,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval3.csv,C012,constructor_performance,cp_reliability,"what is the reliability record for ferrari over the last 5 seasons, DNFs and all",True,1.0,cp_reliability,answer,True,matched
+labelled_eval3.csv,C013,constructor_performance,cp_driver_lineup,who was driving for the red bulls in the 1996 campaign,True,1.0,cp_season_stats,answer,False,wrong
+labelled_eval3.csv,C014,constructor_performance,cp_at_circuit,tell me how many wins mclaren has at the zurich gp,False,1.0,,clarify,False,asked first
+labelled_eval3.csv,C015,constructor_performance,cp_all_time,which constructer has the most podiums of all time,True,1.0,cp_all_time,answer,True,matched
+labelled_eval3.csv,C016,constructor_performance,cp_reliability,did williams manage to finish most of their races in the 1980s or were they constantly retiring,True,1.0,cp_reliability,answer,True,matched
+labelled_eval3.csv,C017,constructor_performance,cp_season_stats,show me the points total for merc back in 2008,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval3.csv,C018,constructor_performance,cp_driver_lineup,who sat in the car for brabham during the 1983 season,True,1.0,cp_driver_lineup,answer,True,matched
+labelled_eval3.csv,C019,constructor_performance,cp_at_circuit,how often does red bull podium at austria compared to other tracks,True,1.0,cp_at_circuit,clarify,True,matched
+labelled_eval3.csv,C020,constructor_performance,cp_all_time,list the all time constructor standings by wins,False,1.0,cp_all_time,answer,True,matched
+labelled_eval3.csv,C021,head_to_head,hh_finish_ahead,how many times did Verstappen finish ahead of Hamilton in races they both completed?,True,1.0,hh_finish_ahead,clarify,True,matched
+labelled_eval3.csv,C022,head_to_head,hh_season_points,"Checo vs Perez in 2021 points, who had more?",True,1.0,hh_season_points,answer,True,matched
+labelled_eval3.csv,C023,head_to_head,hh_career,Show me the career podium totals for Senna and Prost,True,1.0,hh_career,clarify,True,matched
+labelled_eval3.csv,C024,head_to_head,hh_qualifying,"who out qualified whom more often, Schumacher or Clerc?",False,1.0,,clarify,False,asked first
+labelled_eval3.csv,C025,head_to_head,hh_constructors,Merc vs Red Bull points in 2023,True,1.0,hh_constructors,answer,True,matched
+labelled_eval3.csv,C026,head_to_head,hh_season_points,Tell me who won more points in 2018: Ricciardo or Verstappen,True,1.0,hh_season_points,clarify,True,matched
+labelled_eval3.csv,C027,head_to_head,hh_finish_ahead,how many races did Vettel finish ahead of Rosberg in?,True,1.0,hh_finish_ahead,clarify,True,matched
+labelled_eval3.csv,C028,head_to_head,hh_career,Career wins side by side: Lauda vs Andretti,True,1.0,hh_career,clarify,True,matched
+labelled_eval3.csv,C029,head_to_head,hh_qualifying,who had better quali results: Button vs Barrichello in 2006,True,1.0,hh_qualifying,answer,True,matched
+labelled_eval3.csv,C030,head_to_head,hh_constructors,Ferrari vs Williams constructors points 1994,True,1.0,hh_constructors,answer,True,matched
+labelled_eval3.csv,C031,race_circuit_facts,rc_winner_podium,who won the 1994 monaco gp,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval3.csv,C032,race_circuit_facts,rc_winner_podium,Can you please provide the full podium standings for the 1976 US Grand Prix West?,False,1.0,rc_winner_podium,clarify,True,matched
+labelled_eval3.csv,C033,race_circuit_facts,rc_races_at_circuit,how many times has the japanese GP been held at suzuka specifically,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval3.csv,C034,race_circuit_facts,rc_races_at_circuit,Which Formula 1 races have historically taken place at the Circuit de Spa-Francorchamps?,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval3.csv,C035,race_circuit_facts,rc_circuit_location,where is the bahrain international circuit located,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval3.csv,C036,race_circuit_facts,rc_circuit_location,Please identify the city and country where the Jeddah Corniche Circuit is situated.,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval3.csv,C037,race_circuit_facts,rc_circuit_top_winners,who are the top winers at the silverstone circuit all time,True,1.0,rc_circuit_top_winners,answer,True,matched
+labelled_eval3.csv,C038,race_circuit_facts,rc_circuit_top_winners,Show me the drivers with the highest number of victories at the Interlagos Autódromo.,True,1.0,rc_races_at_circuit,answer,False,wrong
+labelled_eval3.csv,C039,race_circuit_facts,rc_fastest_lap,fastest lap time and driver in the 2012 belgium gp,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval3.csv,C040,race_circuit_facts,rc_fastest_lap,What was the recorded fastest lap speed during the 2024 Chinese Grand Prix?,True,0.0,rc_fastest_lap,answer,True,matched
+labelled_eval3.csv,C041,qualifying_grid,qg_race_pole,who got pole at the 1994 spanish gp,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval3.csv,C042,qualifying_grid,qg_driver_poles,How many pole positions did Michael Schumacher secure during his entire career?,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval3.csv,C043,qualifying_grid,qg_grid_gains,tell me who moved up the most places from grid to finish in the 2021 belgian gp,True,1.0,qg_grid_gains,answer,True,matched
+labelled_eval3.csv,C044,qualifying_grid,qg_q3_appearances,how many q3s did max make in 2023,True,1.0,qg_q3_appearances,clarify,True,matched
+labelled_eval3.csv,C045,qualifying_grid,qg_pole_conversion,what is the conversion rate for pole to win across all seasons,True,1.0,qg_pole_conversion,answer,True,matched
+labelled_eval3.csv,C046,qualifying_grid,qg_race_pole,checc waldo got pole in the 2010 canadian gp,True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C047,qualifying_grid,qg_driver_poles,list the total number of poles for the Bulls driver Pierre Gasly,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval3.csv,C048,qualifying_grid,qg_grid_gains,Who lost the most grid positions in the 1999 Brazilian Grand Prix?,True,1.0,qg_grid_gains,answer,True,matched
+labelled_eval3.csv,C049,qualifying_grid,qg_pole_conversion,how often did the Merc driver start P1 and actually win in 2018,True,1.0,qg_pole_conversion,clarify,True,matched
+labelled_eval3.csv,C050,qualifying_grid,qg_q3_appearances,Q3 appearances for Lewis Hamilton in 2008?,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval3.csv,C051,pit_stops,ps_fastest_in_race,who did the fastest stops at the belgian gp last year,True,1.0,ps_fastest_in_race,clarify,True,matched
+labelled_eval3.csv,C052,pit_stops,ps_avg_stops_driver,Please provide the average number of pit stops Carlos Sainz made per race during the 2022 season.,True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval3.csv,C053,pit_stops,ps_team_stop_times,show me the avg stop time for Merc in 2021,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval3.csv,C054,pit_stops,ps_stops_in_race,how many stops did verstappen and leclerc do in the australian gp 2020?,True,1.0,ps_stops_in_race,clarify,True,matched
+labelled_eval3.csv,C055,pit_stops,ps_fastest_in_race,tell me the tofet pit stop of the 2019 belgian grand prix,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval3.csv,C056,pit_stops,ps_avg_stops_driver,what was checo's average pit stop count in 2018?,True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval3.csv,C057,pit_stops,ps_team_stop_times,did the bulls have faster stops than alpine in the 2022 dutch gp?,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval3.csv,C058,pit_stops,ps_stops_in_race,how many times did hamilton pit in the 2018 spanish GP?,True,1.0,ps_stops_in_race,clarify,True,matched
+labelled_eval3.csv,C059,pit_stops,ps_fastest_in_race,can you list the fastest pit stop times for the 2012 german grand prix,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval3.csv,C060,season_history,sh_points_leader,who had the most points in 1967,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval3.csv,C061,season_history,sh_constructor_leader,Which team finished the 1955 World Championship with the highest total?,True,1.0,sh_points_leader,answer,False,wrong
+labelled_eval3.csv,C062,season_history,sh_driver_count,how many drivers were in the 2008 field,True,1.0,sh_driver_count,answer,True,matched
+labelled_eval3.csv,C063,season_history,sh_team_changes,who moved teams between 1993 and 1994,False,1.0,sh_team_changes,answer,True,matched
+labelled_eval3.csv,C064,season_history,sh_driver_teams,"Show me all the teams Jarno Trulli drove for, list them by year",False,1.0,sh_driver_teams,answer,True,matched
+labelled_eval3.csv,C065,season_history,sh_team_changes,did anyone change teams from 1989 to 1990,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval3.csv,C066,season_history,sh_driver_count,How many drivers started the 1971 season,True,1.0,sh_driver_count,answer,True,matched
+labelled_eval3.csv,C067,season_history,sh_points_leader,p1 in 2004 points table was who,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval3.csv,C068,season_history,sh_constructor_leader,tell me the constructor leader for 1997,True,1.0,sh_points_leader,answer,False,wrong
+labelled_eval3.csv,C069,season_history,sh_driver_teams,what are all the teams keke rosberg raced for,False,1.0,sh_driver_teams,answer,True,matched
+labelled_eval3.csv,C070,driver_profile,pf_bio,what's max verstappen's birthday and where is he from?,True,1.0,pf_bio,answer,True,matched
+labelled_eval3.csv,C071,driver_profile,pf_bio,Could you please provide the date of birth and primary nationality for Ayrton Senna?,True,1.0,pf_bio,answer,True,matched
+labelled_eval3.csv,C072,driver_profile,pf_number_code,what car number and code does lewis hamilton use now,True,1.0,pf_number_code,answer,True,matched
+labelled_eval3.csv,C073,driver_profile,pf_number_code,i need the permanent number and 3 letter code for pierre gasly,True,1.0,pf_number_code,answer,True,matched
+labelled_eval3.csv,C074,driver_profile,pf_debut_age,how old was carl herrman when he first raced in the F1 championship,True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C075,driver_profile,pf_debut_age,tell me the age at debut for jun ho-song,True,1.0,pf_debut_age,clarify,True,matched
+labelled_eval3.csv,C076,driver_profile,pf_youngest_in_season,who was the youngun on the grid in 2021?,False,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval3.csv,C077,driver_profile,pf_youngest_in_season,"for the 1976 season, which driver held the distinction of being the eldest active participant?",False,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval3.csv,C078,driver_profile,pf_by_nationality,show me all the british drivers in the 23 season,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval3.csv,C079,driver_profile,pf_by_nationality,which mexican guys have ever raced in F1?,False,1.0,pf_by_nationality,answer,True,matched
+labelled_eval3.csv,C080,home_advantage,ha_home_vs_away,how does leclerc's win rate compare between monoposto in monaco vs the rest of the calendar,False,0.0,,clarify,False,asked first
+labelled_eval3.csv,C081,home_advantage,ha_home_vs_away,Who has the best home advantage stat between Verstappen at Silverstone and Norris at Monza? just give me the podium percentages please,True,0.0,ha_nationality_at_venue,clarify,False,wrong
+labelled_eval3.csv,C082,home_advantage,ha_nationality_at_venue,tell me which nationality has clinchd the most wins at the belgian gp,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval3.csv,C083,home_advantage,ha_nationality_at_venue,"curious to know, back in the 60s and 70s, did british drivers win the most at indy 500 or were italians better there?",False,0.0,,refuse,False,wrong
+labelled_eval3.csv,C084,home_advantage,ha_most_home_wins,"Rank the drivers by their wins at their own national grand prix, who is on top of the list?",False,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval3.csv,C085,home_advantage,ha_most_home_wins,who holds the record for most podiums at simson when they are racing at home,True,0.0,ha_most_home_wins,answer,True,matched
+labelled_eval3.csv,C086,home_advantage,ha_last_home_win,when was the last time a french driver P1'd at the france gp,False,1.0,ha_last_home_win,answer,True,matched
+labelled_eval3.csv,C087,home_advantage,ha_last_home_win,"I'm trying to remember the last occasion a new zealander won at auckland, can you dig that up?",False,0.0,ha_last_home_win,answer,True,matched
+labelled_eval3.csv,C088,home_advantage,ha_nationality_home_record,give me the total home gp wins for all german drivers from 1950 to 2000,True,1.0,ha_most_home_wins,answer,False,wrong
+labelled_eval3.csv,C089,home_advantage,ha_nationality_home_record,did argentinians ever win at the argentine gp before 1980 or was it always away winners,True,1.0,ha_last_home_win,answer,False,wrong
+labelled_eval3.csv,C090,podium_prediction,pp_with_grid,chance Verstappen grabs a top 3 at the 2023 Hungarian GP if he starts P1? tell me,True,1.0,pp_with_grid,clarify,True,matched
+labelled_eval3.csv,C091,podium_prediction,pp_pit_lane,Did Schumacher ever make the podium at Monaco when starting from pit lane in 1995? what were his odds?,True,0.0,pp_pit_lane,clarify,True,matched
+labelled_eval3.csv,C092,podium_prediction,pp_hypothetical,Suppose a brand new driver debuts for Williams in 1991 and gets pole position at Imola. Is a podium realistic?,False,1.0,pp_with_grid,predict,False,wrong
+labelled_eval3.csv,C093,podium_prediction,pp_with_grid,"predict the outcome for Lewis Hamilton at the 2018 Austrian Grand Prix, assuming he qualifies on P3",True,1.0,pp_with_grid,predict,True,matched
+labelled_eval3.csv,C094,podium_prediction,pp_with_grid,"if checo starts last at the mexican gp 2024, any shot at p3? feels like a long haul but who knows",True,1.0,pp_with_grid,predict,True,matched
+labelled_eval3.csv,C095,podium_prediction,pp_with_grid,What is the probability of Ayrton Senna taking the podium at the 1988 Canadian Grand Prix after a penalty drop to P8?,False,0.0,,refuse,False,wrong
+labelled_eval3.csv,C096,podium_prediction,pp_with_grid,teach me the odds of the Bulls' driver landing a top finish at the Spa 1994 if he starts from the back due to engine change,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval3.csv,C097,podium_prediction,pp_with_grid,"hmm wondering if kthamilton could make the rosetta at the 2014 sgapore gp from P5, any predictions?",True,1.0,,clarify,False,asked first
+labelled_eval3.csv,C098,podium_prediction,pp_hypothetical,"If a rookie drives for Ferrari in 1977 and starts P2 at Monza, would they be able to challenge for a podium position?",False,1.0,pp_with_grid,predict,False,wrong
+labelled_eval3.csv,C099,podium_prediction,pp_with_grid,show me the likelihood of Jim Clark getting on the podium at the 1962 French Grand Prix starting from P4,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval3.csv,C100,out_of_scope,oos_f1_not_in_graph,how many times did hamilton overtake leclerc on the last lap of the brazilian GP last year,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C101,out_of_scope,oos_f1_offtrack,Who is the current CEO of Ferrari? i heard he might be stepping down soon,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C102,out_of_scope,oos_f1_not_in_graph,did merc use the hard tyre on the last stint at the sahara GP?,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C103,out_of_scope,oos_f1_offtrack,tell me about the new aerodynamic package Red Bull brought to bahrain,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C104,out_of_scope,oos_f1_offtrack,is it true that Verstappen is the richest athlete in the world right now,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C105,out_of_scope,oos_other_sport,who is the best basket player ever,True,1.0,,refuse,True,matched
+labelled_eval3.csv,C106,out_of_scope,oos_f1_offtrack,can you explain how a v6 turbo engine works in f1,False,1.0,,refuse,True,matched
+labelled_eval3.csv,C107,out_of_scope,oos_f1_not_in_graph,how many safety car periods were there in the 1976 belgian GP,True,1.0,,refuse,True,matched
+labelled_constructor_profile.csv,K01,constructor_profile,cf_bio,which country is the williams team from,True,1.0,cf_bio,answer,True,matched
+labelled_constructor_profile.csv,K02,constructor_profile,cf_bio,How long has Ferrari been racing in Formula 1?,True,1.0,cf_bio,answer,True,matched
+labelled_constructor_profile.csv,K03,constructor_profile,cf_bio,tell me the nationality of the Haas outfit,True,1.0,cf_bio,answer,True,matched
+labelled_constructor_profile.csv,K04,constructor_profile,cf_debut,When did the Silver Arrows first race in F1?,True,1.0,cf_debut,answer,True,matched
+labelled_constructor_profile.csv,K05,constructor_profile,cf_debut,What was Alpine's first ever Grand Prix?,True,1.0,cf_debut,answer,True,matched
+labelled_constructor_profile.csv,K06,constructor_profile,cf_debut,whens the first race of toro rosso,True,1.0,cf_debut,answer,True,matched
+labelled_constructor_profile.csv,K07,constructor_profile,cf_first_win,When did Red Bull get their maiden win?,True,1.0,cf_first_win,answer,True,matched
+labelled_constructor_profile.csv,K08,constructor_profile,cf_first_win,Whats the latest victory for Williams?,True,1.0,cf_first_win,answer,True,matched
+labelled_constructor_profile.csv,K09,constructor_profile,cf_first_win,Has Haas ever won a Grand Prix?,True,1.0,cf_first_win,answer,True,matched
+labelled_constructor_profile.csv,K10,constructor_profile,cf_winning_drivers,Name the drivers who have won for Benetton,True,1.0,cf_winning_drivers,answer,True,matched
+labelled_constructor_profile.csv,K11,constructor_profile,cf_winning_drivers,who are the race winners for the prancing horse since 2010,True,1.0,cf_winning_drivers,answer,True,matched
+labelled_constructor_profile.csv,K12,constructor_profile,cf_by_nationality,Which German constructors have competed in F1?,True,1.0,cf_by_nationality,answer,True,matched
+labelled_constructor_profile.csv,K13,constructor_profile,cf_by_nationality,list the american teams,True,1.0,cf_by_nationality,answer,True,matched
+labelled_constructor_profile.csv,K14,constructor_profile,cf_first_win,When was Brabham's first win as a team?,True,1.0,cf_first_win,answer,True,matched
+labelled_constructor_profile.csv,N01,constructor_performance,cp_season_stats,How many wins did Williams get in 1992?,True,1.0,cp_season_stats,answer,True,matched
+labelled_constructor_profile.csv,N02,constructor_performance,cp_driver_lineup,Who drove for Ferrari in 2004?,True,1.0,cp_driver_lineup,answer,True,matched
+labelled_constructor_profile.csv,N03,constructor_performance,cp_all_time,Which constructor has the most wins of all time?,True,1.0,cp_all_time,answer,True,matched
+labelled_constructor_profile.csv,N04,constructor_performance,cp_reliability,How reliable was Renault from 2005 to 2010?,True,1.0,cp_reliability,answer,True,matched
+labelled_constructor_profile.csv,N05,season_history,sh_driver_teams,Which teams has Hamilton driven for?,True,1.0,sh_driver_teams,clarify,True,matched
+labelled_constructor_profile.csv,N06,driver_profile,pf_bio,What nationality is Lando Norris?,True,1.0,pf_bio,answer,True,matched
+labelled_constructor_profile.csv,N07,driver_profile,pf_debut_age,When did Lewis Hamilton make his F1 debut?,True,1.0,pf_debut_age,answer,True,matched
+labelled_constructor_profile.csv,N08,driver_profile,pf_by_nationality,Which British drivers have raced in F1?,True,1.0,pf_by_nationality,answer,True,matched
+labelled_constructor_profile.csv,N09,home_advantage,ha_nationality_at_venue,Which nationality has won the most at Monza?,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_constructor_profile.csv,N10,out_of_scope,oos_f1_not_in_graph,What tyres did Ferrari use at Monza 2019?,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D001,driver_performance,dp_season_stats,How many points did Kimi Räikkönen score during the 2005 championship?,True,1.0,dp_season_stats,answer,True,matched
+labelled_eval4.csv,D002,driver_performance,dp_season_stats,checo total podiums in 2023,True,1.0,dp_season_stats,answer,True,matched
+labelled_eval4.csv,D003,driver_performance,dp_career_totals,What is Alain Prost's total number of career Grand Prix wins?,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval4.csv,D004,driver_performance,dp_career_totals,Show me the career podium count for Rubens Barrichello.,True,1.0,dp_career_totals,answer,True,matched
+labelled_eval4.csv,D005,driver_performance,dp_at_circuit,has schumi ever won at spa francorchamps,True,1.0,,clarify,False,asked first
+labelled_eval4.csv,D006,driver_performance,dp_at_circuit,Calculate Fernando Alonso's average finishing position at Silverstone across all his entries.,True,1.0,dp_at_circuit,answer,True,matched
+labelled_eval4.csv,D007,driver_performance,dp_with_constructor,Give me the number of wins Vettel took while racing for the Bulls,True,1.0,dp_with_constructor,answer,True,matched
+labelled_eval4.csv,D008,driver_performance,dp_with_constructor,List Gilles Villeneuve's podium finishes with Ferrari.,False,1.0,dp_with_constructor,clarify,True,matched
+labelled_eval4.csv,D009,driver_performance,dp_race_result,where did leclerc finish in monaco 2022,True,1.0,dp_race_result,answer,True,matched
+labelled_eval4.csv,D010,driver_performance,dp_race_result,did jenson buttn dnf or finish the 2011 canadian gp,True,1.0,,clarify,False,asked first
+labelled_eval4.csv,D011,constructor_performance,cp_season_stats,how many victories did red bull grab back in 2022,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval4.csv,D012,constructor_performance,cp_season_stats,Provide the exact number of podium finishes achieved by Tyrrell throughout the 1971 championship.,True,1.0,cp_season_stats,answer,True,matched
+labelled_eval4.csv,D013,constructor_performance,cp_reliability,mclaren dnf rate between 2015 and 2017,True,1.0,cp_reliability,answer,True,matched
+labelled_eval4.csv,D014,constructor_performance,cp_reliability,show me total retirements suffered by Scuderia Ferrari in 2020,False,1.0,cp_reliability,answer,True,matched
+labelled_eval4.csv,D015,constructor_performance,cp_driver_lineup,who was driving for Williams back in 1994?,True,1.0,cp_season_stats,answer,False,wrong
+labelled_eval4.csv,D016,constructor_performance,cp_driver_lineup,jordan grand prix driver lineup 1999,True,1.0,cp_driver_lineup,answer,True,matched
+labelled_eval4.csv,D017,constructor_performance,cp_at_circuit,how many times have the silver arrows won at silverstone,True,1.0,cp_at_circuit,answer,True,matched
+labelled_eval4.csv,D018,constructor_performance,cp_at_circuit,Renault podiums at monaco gp,True,1.0,cp_at_circuit,answer,True,matched
+labelled_eval4.csv,D019,constructor_performance,cp_all_time,List the constructors with the most grand prix victories of all time.,True,1.0,cp_all_time,answer,True,matched
+labelled_eval4.csv,D020,constructor_performance,cp_all_time,totel grand prix wins for lotus ever,True,1.0,,clarify,False,asked first
+labelled_eval4.csv,D021,head_to_head,hh_finish_ahead,"Between Alonso and Button at McLaren, who crossed the line in front more times when both saw the chequered flag?",True,1.0,hh_finish_ahead,answer,True,matched
+labelled_eval4.csv,D022,head_to_head,hh_finish_ahead,senna vs prost race finish head to head when both finished,True,1.0,hh_finish_ahead,clarify,True,matched
+labelled_eval4.csv,D023,head_to_head,hh_season_points,Compare the points and victories scored by Lewis Hamilton and Nico Rosberg in 2016.,True,1.0,hh_season_points,answer,True,matched
+labelled_eval4.csv,D024,head_to_head,hh_season_points,how many pts did checo get compared to max in 2023,True,1.0,hh_finish_ahead,clarify,False,wrong
+labelled_eval4.csv,D025,head_to_head,hh_career,Career podiums and race wins: Clark vs Stewart stats breakdown please,True,1.0,hh_career,clarify,True,matched
+labelled_eval4.csv,D026,head_to_head,hh_career,Vettel or Mansel who got more podium spots over their whole carrer?,True,1.0,,clarify,False,asked first
+labelled_eval4.csv,D027,head_to_head,hh_qualifying,Which driver had the upper hand on Saturday between Leclerc and Sainz during their time as teammates?,True,1.0,hh_finish_ahead,answer,False,wrong
+labelled_eval4.csv,D028,head_to_head,hh_qualifying,show me quali h2h schumacher vs barrichello,True,1.0,hh_qualifying,clarify,True,matched
+labelled_eval4.csv,D029,head_to_head,hh_constructors,"In the 1997 season, contrast Ferrari and Williams across their championship campaign.",True,1.0,hh_constructors,answer,True,matched
+labelled_eval4.csv,D030,head_to_head,hh_constructors,merc vs the bulls 2021 constructors comparison,True,1.0,hh_constructors,answer,True,matched
+labelled_eval4.csv,D031,race_circuit_facts,rc_winner_podium,who made the podium at spa in 1998,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval4.csv,D032,race_circuit_facts,rc_winner_podium,Could you list the top three finishers of the 1957 Pescara Grand Prix?,True,1.0,rc_winner_podium,answer,True,matched
+labelled_eval4.csv,D033,race_circuit_facts,rc_races_at_circuit,Tell me how many championship Grands Prix took place at Kyalami.,False,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval4.csv,D034,race_circuit_facts,rc_races_at_circuit,Which official Formula One races have been hosted at Imola over the years?,True,1.0,rc_races_at_circuit,answer,True,matched
+labelled_eval4.csv,D035,race_circuit_facts,rc_circuit_location,in waht city and country is the osterreichring located?,False,0.0,,refuse,False,wrong
+labelled_eval4.csv,D036,race_circuit_facts,rc_circuit_location,where actually is buddh international circuit situated,True,1.0,rc_circuit_location,answer,True,matched
+labelled_eval4.csv,D037,race_circuit_facts,rc_circuit_top_winners,all time top race winners at silverstone?,True,1.0,rc_races_at_circuit,answer,False,wrong
+labelled_eval4.csv,D038,race_circuit_facts,rc_circuit_top_winners,Please identify the drivers with the highest number of victories at Suzuka Circuit.,True,1.0,rc_races_at_circuit,answer,False,wrong
+labelled_eval4.csv,D039,race_circuit_facts,rc_fastest_lap,fastest lap 2019 french gp,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval4.csv,D040,race_circuit_facts,rc_fastest_lap,Show who set the fastest lap time at the 2008 Brazilian Grand Prix and what the time was.,True,1.0,rc_fastest_lap,answer,True,matched
+labelled_eval4.csv,D041,qualifying_grid,qg_race_pole,who was on pole at monaco 1988,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval4.csv,D042,qualifying_grid,qg_driver_poles,How many career pole positions did Jim Clark achieve?,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval4.csv,D043,qualifying_grid,qg_grid_gains,Which driver gained the most positions from their grid slot at the 2011 Canadian Grand Prix?,True,1.0,qg_grid_gains,answer,True,matched
+labelled_eval4.csv,D044,qualifying_grid,qg_q3_appearances,Total Q3 appearances for Alonso in 2023,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval4.csv,D045,qualifying_grid,qg_pole_conversion,What percentage of Grand Prix races are won from pole position?,True,1.0,qg_driver_poles,clarify,False,wrong
+labelled_eval4.csv,D046,qualifying_grid,qg_driver_poles,Seb's total poles in 2011?,True,1.0,qg_driver_poles,answer,True,matched
+labelled_eval4.csv,D047,qualifying_grid,qg_grid_gains,biggest dropper from grid to chequered flag at spa 2021,True,1.0,,clarify,False,asked first
+labelled_eval4.csv,D048,qualifying_grid,qg_race_pole,Show me who qualified P1 for the 1976 Japanese GP at Fuji.,True,1.0,qg_race_pole,answer,True,matched
+labelled_eval4.csv,D049,qualifying_grid,qg_q3_appearances,did checo reach q3 at every race in 2022,True,1.0,qg_q3_appearances,answer,True,matched
+labelled_eval4.csv,D050,qualifying_grid,qg_pole_conversion,"Historically, how often does the front row turn into a victory?",True,1.0,qg_pole_conversion,answer,True,matched
+labelled_eval4.csv,D051,pit_stops,ps_fastest_in_race,who logged the quickest pit stop in the 2021 British GP?,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval4.csv,D052,pit_stops,ps_avg_stops_driver,"On average, how many times did Checo pit per race across the 2012 season?",True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval4.csv,D053,pit_stops,ps_team_stop_times,Which constructor had the fastest average pit stop times throughout 2023?,True,1.0,ps_fastest_in_race,clarify,False,wrong
+labelled_eval4.csv,D054,pit_stops,ps_stops_in_race,how many pit stops did each driver take in hungary 2014,True,1.0,ps_stops_in_race,answer,True,matched
+labelled_eval4.csv,D055,pit_stops,ps_fastest_in_race,fastest pitstop brazil 2019 gp,True,1.0,ps_fastest_in_race,answer,True,matched
+labelled_eval4.csv,D056,pit_stops,ps_team_stop_times,Show me the average pit stop stationary time for Mercedes during 2018.,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval4.csv,D057,pit_stops,ps_stops_in_race,List the total number of stops made by all drivers at the 2021 Russian Grand Prix.,True,1.0,ps_fastest_in_race,answer,False,wrong
+labelled_eval4.csv,D058,pit_stops,ps_avg_stops_driver,vettel avg pit stops per race in 2013?,True,1.0,ps_avg_stops_driver,answer,True,matched
+labelled_eval4.csv,D059,pit_stops,ps_team_stop_times,Where did the Scuderia rank for fastest pit stops over the 2022 championship?,True,1.0,ps_team_stop_times,answer,True,matched
+labelled_eval4.csv,D060,pit_stops,ps_stops_in_race,Break down the pit stop counts for every finisher at Monaco 2016.,True,1.0,ps_fastest_in_race,answer,False,wrong
+labelled_eval4.csv,D061,season_history,sh_points_leader,who scored the most points across 1976?,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval4.csv,D062,season_history,sh_points_leader,Which driver topped the standings at the end of 2007?,True,1.0,sh_points_leader,answer,True,matched
+labelled_eval4.csv,D063,season_history,sh_constructor_leader,What team accumulated the most points in 1998?,True,1.0,sh_points_leader,answer,False,wrong
+labelled_eval4.csv,D064,season_history,sh_constructor_leader,Please identify the winning constructor in terms of points for 1961.,False,1.0,sh_points_leader,answer,False,wrong
+labelled_eval4.csv,D065,season_history,sh_driver_count,how mnay drivers competed in 2020?,False,1.0,sh_points_leader,answer,False,wrong
+labelled_eval4.csv,D066,season_history,sh_team_changes,Show me drivers who switched teams between 2018 and 2019,True,1.0,sh_team_changes,answer,True,matched
+labelled_eval4.csv,D067,season_history,sh_team_changes,did any racers move to different outfits between 1995 and 1996?,False,0.0,,refuse,False,wrong
+labelled_eval4.csv,D068,season_history,sh_driver_teams,all the squads the Hulk raced for by year,False,1.0,sh_driver_teams,answer,True,matched
+labelled_eval4.csv,D069,season_history,sh_driver_teams,Can you provide the year-by-year team history of Alain Prost throughout his career?,False,1.0,sh_driver_teams,answer,True,matched
+labelled_eval4.csv,D070,driver_profile,pf_bio,Where was Jochen Rindt from and when was he born?,True,1.0,pf_bio,answer,True,matched
+labelled_eval4.csv,D071,driver_profile,pf_bio,what country does Logan Sargeant represent plus his birthday plz,True,1.0,pf_bio,answer,True,matched
+labelled_eval4.csv,D072,driver_profile,pf_number_code,car number and timing abbreviation for lando norris,True,1.0,pf_number_code,answer,True,matched
+labelled_eval4.csv,D073,driver_profile,pf_number_code,whats checo's official racing number and 3-letter code?,True,1.0,pf_number_code,answer,True,matched
+labelled_eval4.csv,D074,driver_profile,pf_debut_age,How old was Max Verstappen when he took part in his very first Grand Prix?,True,1.0,pf_debut_age,answer,True,matched
+labelled_eval4.csv,D075,driver_profile,pf_debut_age,debute age for fangio back then?,True,1.0,pf_debut_age,answer,True,matched
+labelled_eval4.csv,D076,driver_profile,pf_youngest_in_season,Who was the oldest racer lined up on the grid in 1953?,True,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval4.csv,D077,driver_profile,pf_youngest_in_season,youngest driver in 2021 championship,True,1.0,pf_youngest_in_season,answer,True,matched
+labelled_eval4.csv,D078,driver_profile,pf_by_nationality,List all Japanese drivers who have competed in Formula One.,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval4.csv,D079,driver_profile,pf_by_nationality,any colombian drivers in f1 history?,True,1.0,pf_by_nationality,answer,True,matched
+labelled_eval4.csv,D080,home_advantage,ha_home_vs_away,does alonso perform better in spain or abroad in terms of podium percentage?,False,1.0,ha_home_vs_away,answer,True,matched
+labelled_eval4.csv,D081,home_advantage,ha_home_vs_away,Compare Checo's podium strike rate at the Mexican GP against his record in races outside Mexico.,False,1.0,ha_last_home_win,answer,False,wrong
+labelled_eval4.csv,D082,home_advantage,ha_nationality_at_venue,Which country's drivers have taken P1 the most times at Silverstone?,False,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval4.csv,D083,home_advantage,ha_nationality_at_venue,what nationality won the most races at monza,True,1.0,ha_nationality_at_venue,answer,True,matched
+labelled_eval4.csv,D084,home_advantage,ha_most_home_wins,List the drivers with the highest number of home grand prix victories in history.,True,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval4.csv,D085,home_advantage,ha_most_home_wins,who has won on home soil the most in f1,True,1.0,ha_most_home_wins,answer,True,matched
+labelled_eval4.csv,D086,home_advantage,ha_last_home_win,When was the last time an Italian driver stood on top of the rostrum at the Italian Grand Prix?,False,1.0,ha_last_home_win,answer,True,matched
+labelled_eval4.csv,D087,home_advantage,ha_last_home_win,last french guy to win the french gp?,True,1.0,ha_last_home_win,answer,True,matched
+labelled_eval4.csv,D088,home_advantage,ha_nationality_home_record,Show total wins and podiums achieved by all British drivers in their home event.,True,1.0,ha_most_home_wins,answer,False,wrong
+labelled_eval4.csv,D089,home_advantage,ha_nationality_home_record,how many times have brazilians finished on the podium at their home race?,True,1.0,ha_most_home_wins,answer,False,wrong
+labelled_eval4.csv,D090,constructor_profile,cf_bio,what country is sauber from and what years did they run in f1,False,1.0,cf_bio,answer,True,matched
+labelled_eval4.csv,D091,constructor_profile,cf_bio,Please provide the official country of registration and active championship span for Brabham.,False,1.0,cf_bio,answer,True,matched
+labelled_eval4.csv,D092,constructor_profile,cf_debut,which grand prix was Jordan's very first and who was behind the wheel for them that weekend?,False,1.0,cf_bio,answer,False,wrong
+labelled_eval4.csv,D093,constructor_profile,cf_debut,stewart grand prix debut race and who drov for them back then,True,1.0,cf_debut,answer,True,matched
+labelled_eval4.csv,D094,constructor_profile,cf_first_win,tell me the Bulls first ever race victory and their latest win,True,1.0,cf_first_win,answer,True,matched
+labelled_eval4.csv,D095,constructor_profile,cf_first_win,Identify the inaugural and most recent Grand Prix triumphs for Williams.,False,1.0,cf_bio,answer,False,wrong
+labelled_eval4.csv,D096,constructor_profile,cf_winning_drivers,List all drivers who have stood on the top step for Benetton.,False,1.0,cf_bio,answer,False,wrong
+labelled_eval4.csv,D097,constructor_profile,cf_winning_drivers,who all won a gp driving for tyrrell,False,1.0,cf_bio,answer,False,wrong
+labelled_eval4.csv,D098,constructor_profile,cf_by_nationality,Can you name every constructor registered under French nationality across F1 history?,True,1.0,cf_by_nationality,answer,True,matched
+labelled_eval4.csv,D099,constructor_profile,cf_by_nationality,Show me all the constructor outfits that were Japanese.,True,1.0,cf_by_nationality,answer,True,matched
+labelled_eval4.csv,D100,podium_prediction,pp_driver_race,"Based on the MS1 model, what would be the likelihood of Fernando Alonso scoring a podium at the 2023 Monaco Grand Prix?",True,1.0,pp_driver_race,predict,True,matched
+labelled_eval4.csv,D101,podium_prediction,pp_with_grid,any chance of a top 3 finish if max starts p7 in spa 2024,True,1.0,pp_with_grid,clarify,True,matched
+labelled_eval4.csv,D102,podium_prediction,pp_pit_lane,can checo make the podium starting from the pit lane at silverstone 2024?,True,1.0,pp_pit_lane,predict,True,matched
+labelled_eval4.csv,D103,podium_prediction,pp_hypothetical,Calculate the probability of a rookie driver reaching the podium if they line up 4th on the grid at Monza.,True,1.0,pp_with_grid,predict,False,wrong
+labelled_eval4.csv,D104,podium_prediction,pp_with_grid,wat are the odds for a podium from P12 on the grid at interlagos?,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval4.csv,D105,podium_prediction,pp_driver_race,Predict Michael Schumacher's podium chances ahead of the 1998 Belgian GP.,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval4.csv,D106,podium_prediction,pp_pit_lane,Give me the projected podium probability for Hamilton starting from the pitlane at Hungaroring 2014,True,1.0,pp_pit_lane,clarify,True,matched
+labelled_eval4.csv,D107,podium_prediction,pp_hypothetical,if an unranked debutant qualifies p2 at suzuka what is their estimated chance to podium,True,1.0,pp_with_grid,predict,False,wrong
+labelled_eval4.csv,D108,podium_prediction,pp_driver_race,would jim clark have been predicted to get a podium at the 1965 south african gp?,True,1.0,pp_driver_race,predict,True,matched
+labelled_eval4.csv,D109,podium_prediction,pp_with_grid,Estimate podium chances for a car starting P5 at Melbourne 2019.,True,1.0,pp_with_grid,predict,True,matched
+labelled_eval4.csv,D110,out_of_scope,oos_f1_not_in_graph,Which tyre compound did Checo start on at Silverstone in 2022,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D111,out_of_scope,oos_f1_not_in_graph,did it rain during the 1998 Belgian gp or was track dry at start,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D112,out_of_scope,oos_f1_not_in_graph,tell me who won the sprint race at Interlagos in 2023,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D113,out_of_scope,oos_f1_not_in_graph,How many safety car periods were called in the 2011 Canadian Grand Prix?,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D114,out_of_scope,oos_f1_offtrack,List the current annual salary of Max Verstappen under his Red Bull contract.,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D115,out_of_scope,oos_f1_offtrack,what engine specs and horsepwoer does the merc W11 produce,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D116,out_of_scope,oos_f1_offtrack,Could you explain the aerodynamic design differences between the sidepods of the RB19 and W14?,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D117,out_of_scope,oos_other_sport,Has Scott Dixon won more IndyCar races then Will Power?,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D118,out_of_scope,oos_other_sport,Who took home the FIFA World Cup trophy in Qatar?,True,1.0,,refuse,True,matched
+labelled_eval4.csv,D119,out_of_scope,oos_general,Can you give me the capital city of Australia?,True,1.0,,refuse,True,matched

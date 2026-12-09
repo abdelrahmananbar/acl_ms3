@@ -1,0 +1,17 @@
+id,text,intent,tag,pred,detail,correct
+R01,tell me about the grid,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R02,Formula 1 stats please,rephrase,vague,(rephrase),"llm said 'unsure': unsure, ask to rephrase",True
+R03,what do you know about F1?,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R04,anything interesting from the races?,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R05,I have an F1 question,rephrase,vague,(rephrase),"llm said 'unsure': unsure, ask to rephrase",True
+R06,help me with formula one,rephrase,vague,(rephrase),"llm said 'unsure': unsure, ask to rephrase",True
+R07,give me some numbers on the drivers,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R08,how about the teams?,rephrase,vague,(rephrase),"llm said 'unsure': unsure, ask to rephrase",True
+R09,F1 data,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R10,what can you tell me about racing,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R11,more info on formula 1 please,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R12,any F1 facts?,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R13,I want to know about F1 drivers and stuff,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R14,what's the deal with the grand prix,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R15,F1 history,rephrase,vague,out_of_scope,llm said 'out_of_scope',False
+R16,statistics on races,rephrase,vague,out_of_scope,llm said 'out_of_scope',False

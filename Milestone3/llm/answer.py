@@ -48,7 +48,9 @@ SCOPE = {
     "cp_reliability": "Starts exclude cars that did not qualify, did not pre-qualify, failed the 107% rule or withdrew; "
                       "a car is a finisher if classified as Finished or a number of laps down.",
     "cp_driver_lineup": "Lists every driver with at least one race entry for the team in that period.",
-    "hh_finish_ahead": "Only races both drivers entered are compared; 'ahead' counts races where both were classified.",
+    "hh_finish_ahead": "Only races both drivers entered are compared. 'Finished ahead' counts races where both were "
+                       "classified; 'ahead in finishing order' also counts races where the other driver retired "
+                       "(official finishing order, the Milestone 2 convention).",
     "hh_qualifying": "Qualifying positions are recorded from 1994 onwards.",
     "rc_fastest_lap": "Fastest-lap data is recorded from 2004 onwards.",
     "qualifying_grid": "Pole means starting from grid slot 1 (after any penalties); qualifying sessions are recorded "
@@ -67,6 +69,10 @@ SCOPE = {
     "pf_youngest_in_season": "Ages are measured at the driver's first race of that season.",
     "home_advantage": "Home means a race in the country matching the driver's nationality; the Indianapolis 500 is "
                       "excluded; non-starters are excluded from starts.",
+    "constructor_profile": "Active seasons and races count Grand Prix entries stored for the team name in the data; a "
+                           "team that changed its name (Toleman to Benetton, Jordan to Midland) counts as separate teams; "
+                           "the Indianapolis 500 of 1950-1960 counts as a race.",
+    "cf_by_nationality": "Nationality is the team's registered nationality as stored, not where its drivers come from.",
 }
 POINTS_TYPES = {"dp_season_stats", "dp_career_totals", "dp_with_constructor", "cp_season_stats", "hh_season_points",
                 "hh_career", "hh_constructors"}
@@ -88,7 +94,8 @@ FEW_SHOT = [
      "rows": [{"driver": "Lando Norris", "first_season": 2021, "last_season": 2021, "race_entries": 22, "points": 160.0,
                "wins": 0, "podiums": 4, "pole_starts": 1, "best_finish": 2}],
      "answer": "Lando Norris finished on the podium 4 times in 2021, from 22 race entries, without a win; his best "
-               "finish was 2nd and he scored 160.0 points. These are Grand Prix points as stored, without sprint points."},
+               "finish was 2nd and he scored 160.0 points. Points are the Grand Prix points stored per race; sprint races "
+               "are not in the data, so totals can differ from the official championship table."},
     {"question": "Between Leclerc and Sainz, who came out on top in races they both finished?",
      "intent": "head_to_head", "qtype": "hh_finish_ahead",
      "entities": {"driver": "Charles Leclerc", "driver2": "Carlos Sainz"},
@@ -97,24 +104,30 @@ FEW_SHOT = [
                "driver_b_finished_ahead": 43}],
      "answer": "Charles Leclerc came out on top: in the 109 races where both were classified, he finished ahead 66 "
                "times and Carlos Sainz 43 times. They shared 148 races between 2018 and 2024, 89 of them as "
-               "teammates. Only races both drivers entered are compared."},
-    {"question": "Who won the 2019 German Grand Prix?",
-     "intent": "race_circuit_facts", "qtype": "rc_winner_podium",
-     "entities": {"race": "2019 German Grand Prix"},
-     "rows": [{"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 1,
-               "driver": "Max Verstappen", "team": "Red Bull", "race_time": "1:44:31.275", "points": 26.0},
-              {"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 2,
-               "driver": "Sebastian Vettel", "team": "Ferrari", "race_time": "+7.333", "points": 18.0},
-              {"season": 2019, "race": "German Grand Prix", "circuit": "Hockenheimring", "position": 3,
-               "driver": "Daniil Kvyat", "team": "Toro Rosso", "race_time": "+8.305", "points": 15.0}],
-     "answer": "Max Verstappen won the 2019 German Grand Prix at the Hockenheimring for Red Bull in 1:44:31.275. "
-               "Sebastian Vettel (Ferrari) was second, +7.333 behind, and Daniil Kvyat (Toro Rosso) third, +8.305 "
-               "behind. The result covers this one race."},
+               "teammates. Only races both drivers entered are compared, and 'ahead' counts races where both were "
+               "classified."},
+    {"question": "Who made the fastest pit stop in the 2019 Hungarian Grand Prix?",
+     "intent": "pit_stops", "qtype": "ps_fastest_in_race",
+     "entities": {"race": "2019 Hungarian Grand Prix"},
+     "rows": [{"season": 2019, "race": "Hungarian Grand Prix", "driver": "Max Verstappen", "lap": 67, "stop_number": 2,
+               "duration": "21.164", "milliseconds": 21164},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "George Russell", "lap": 16, "stop_number": 1,
+               "duration": "21.333", "milliseconds": 21333},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Lewis Hamilton", "lap": 48, "stop_number": 2,
+               "duration": "21.390", "milliseconds": 21390},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Lance Stroll", "lap": 50, "stop_number": 2,
+               "duration": "21.563", "milliseconds": 21563},
+              {"season": 2019, "race": "Hungarian Grand Prix", "driver": "Charles Leclerc", "lap": 27, "stop_number": 1,
+               "duration": "21.575", "milliseconds": 21575}],
+     "answer": "Max Verstappen made the fastest pit stop of the 2019 Hungarian Grand Prix: 21.164 seconds, on his "
+               "second stop on lap 67. George Russell was next with 21.333 seconds on lap 16, and Lewis Hamilton third "
+               "with 21.390 seconds on lap 48. Pit-stop data covers 2011 to 2024, and a stop's time is the time spent "
+               "in the pit lane, from entry to exit, not the stationary time."},
     {"question": "How many wins did Oscar Piastri have in 2025?",
      "intent": "driver_performance", "qtype": "dp_season_stats", "entities": {"driver": "Oscar Piastri", "season": "2025"},
      "rows": [],
-     "answer": "The knowledge graph has no data for that. I looked for Oscar Piastri's results in the 2025 season, "
-               "but the data only covers races up to the end of 2024."},
+     "answer": "The knowledge graph has no data for that. I looked for Oscar Piastri's results in the 2025 season. "
+               "The data covers World Championship races from 1950 to the end of 2024."},
 ]
 
 
@@ -138,6 +151,19 @@ def build_messages(question, intent, qtype, entities, rows, notes=(), few_shot=F
     return msgs
 
 
+def no_rows_answer(intent, qtype, entities):
+    """brief 2b: the template returned no rows -> say the graph has no data; the language model is not asked, so it
+    cannot fill the gap. Fixed wording: what was searched, then the scope of the data."""
+    ents = dict(entities or {})
+    if ents.get("race_name"):                   # "race id 1998 Monaco Grand Prix" repeats season + race name
+        ents.pop("race_id", None)
+    label = {"race_name": "race", "race_id": "race", "circuit_id": "circuit"}
+    searched = ", ".join(f"{label.get(k, k.replace('_', ' '))} {', '.join(map(str, v)) if isinstance(v, (list, tuple)) else v}"
+                         for k, v in ents.items() if v not in (None, "", [], ()))
+    note = " ".join(scope_notes(intent, qtype).split())
+    return f"{NO_DATA}{f' I searched for: {searched}.' if searched else ''}{' ' + note if note else ''}"
+
+
 def fallback_answer(question, rows):
     """Wording taken straight from the retrieved rows, shown when the model call fails (no language model used)."""
     if not rows:
@@ -149,35 +175,57 @@ def fallback_answer(question, rows):
     return "From the knowledge graph: " + " | ".join(parts) + more
 
 
-def generate(model, messages, max_tokens=500):
-    """-> {"answer", "latency_s", "prompt_tokens", "completion_tokens", "error"}"""
-    params = {"temperature": 0.2, "max_tokens": max_tokens, **MODEL_PARAMS.get(model, {})}
+def generate(model, messages, max_tokens=500, temperature=0.2, budget=None):
+    """-> {"answer", "latency_s", "prompt_tokens", "completion_tokens", "error"}. The app uses 0.2; evaluation runs 0."""
+    params = {"temperature": temperature, "max_tokens": max_tokens, **MODEL_PARAMS.get(model, {})}
     t0 = time.perf_counter()
     try:
-        out = pool().chat(model, messages, **params)
+        out = pool().chat(model, messages, budget=budget, **params)
         u = out["usage"]
+        # latency_s = wall time the user waits (rate-limit waits included); request_s = the successful request alone
         return {"answer": out["content"].strip(), "latency_s": round(time.perf_counter() - t0, 3),
+                "request_s": out["latency_s"],
                 "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": u.get("completion_tokens"), "error": None}
     except (GroqError, Exception) as e:                       # missing key, rate limit, network, bad model ...
-        return {"answer": None, "latency_s": round(time.perf_counter() - t0, 3), "prompt_tokens": None,
+        return {"answer": None, "latency_s": round(time.perf_counter() - t0, 3), "request_s": None, "prompt_tokens": None,
                 "completion_tokens": None, "error": f"API connection error ({type(e).__name__})"}
 
 
-def answer(question, nlu, retrieval, model, few_shot=False, log=True):
-    """nlu = Session.handle(...) result; retrieval = templates.retrieve(...) result. Returns a full turn record."""
+def answer(question, nlu, retrieval, model, few_shot=False, log=True, budget=None, message=None):
+    """nlu = Session.handle(...) result; retrieval = templates.retrieve(...) result. Returns a full turn record.
+    message = what the user typed, when the question is longer (a reply to a clarifying question); logged as is."""
     entities = nlu.get("slots", {})
     notes = list(nlu.get("notes", ())) + ([retrieval["order"]] if retrieval.get("order") else [])
     msgs = build_messages(question, nlu["intent"], nlu["qtype"], entities, retrieval["rows"], notes, few_shot)
-    gen = generate(model, msgs)
-    shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
-    record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": question, "intent": nlu["intent"],
+    if not retrieval["rows"]:                   # no rows: fixed "no data" answer, the model is not called (brief 2b)
+        gen = {"answer": None, "latency_s": None, "request_s": None, "prompt_tokens": None, "completion_tokens": None,
+               "error": None}
+        shown = no_rows_answer(nlu["intent"], nlu["qtype"], entities)
+    else:
+        gen = generate(model, msgs, budget=budget)
+        shown = gen["answer"] if gen["answer"] else fallback_answer(question, retrieval["rows"])
+    record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": message or question, "question": question,
+              "intent": nlu["intent"],
               "question_type": nlu["qtype"], "entities": entities, "template": retrieval["template"],
               "cypher": retrieval["cypher"], "params": retrieval["params"], "results": retrieval["rows"],
               "graph_seconds": retrieval["seconds"], "prompt": msgs, "model": model, "few_shot": few_shot,
               "answer": shown, "llm_answer": gen["answer"], "error": gen["error"], "latency_s": gen["latency_s"],
-              "prompt_tokens": gen["prompt_tokens"], "completion_tokens": gen["completion_tokens"]}
+              "prompt_tokens": gen["prompt_tokens"], "completion_tokens": gen["completion_tokens"],
+              "no_rows": not retrieval["rows"]}
     if log:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(LOG_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+        write_log(record)
     return record
+
+
+def write_log(record):
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+
+
+def log_turn(question, nlu):
+    """a turn with no answer from a model (clarify, out of scope, rephrase, no data, opening the prediction view):
+    logged too ("log every turn"), with what the session decided and the message the user saw"""
+    write_log({"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "message": question, "action": nlu["action"],
+               "intent": nlu.get("intent"), "question_type": nlu.get("qtype"), "entities": nlu.get("slots", {}),
+               "params": nlu.get("params"), "reply": nlu.get("message"), "trace": nlu.get("trace")})

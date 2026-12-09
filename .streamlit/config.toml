@@ -1,0 +1,21 @@
+# Theme of the F1 Graph-RAG assistant (Milestone3/app.py). Streamlit reads this file from the folder the app is
+# started in: run `streamlit run Milestone3/app.py` from the repository root (see Milestone3/README.md).
+# F1-inspired, not F1-branded: Titillium Web is an open-source Google Font (SIL OFL); no logo, no official marks.
+# Tokens are mirrored in Milestone3/ui.py (THEME) for the charts and the custom HTML.
+
+[theme]
+base = "dark"
+primaryColor = "#E10600"                 # racing red: interface accent only (buttons, focus, active tab), never data
+backgroundColor = "#15151E"              # carbon
+secondaryBackgroundColor = "#1F1F2B"     # cards, inputs, code
+textColor = "#F3F3F5"
+borderColor = "#2C2C3A"
+showWidgetBorder = true
+baseRadius = "0.375rem"
+font = "Titillium Web:https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+headingFont = "Titillium Web:https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+codeFont = "monospace"
+
+[theme.sidebar]
+backgroundColor = "#101018"
+secondaryBackgroundColor = "#1F1F2B"

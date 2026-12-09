@@ -1,0 +1,24 @@
+id,text,gold,predicted,asked,outcome,all_correct
+K01,which country is the williams team from,constructor=williams,{'constructor': ['williams']},[],{'constructor': 'correct'},True
+K02,How long has Ferrari been racing in Formula 1?,constructor=ferrari,{'constructor': ['ferrari']},[],{'constructor': 'correct'},True
+K03,tell me the nationality of the Haas outfit,constructor=haas,{'constructor': ['haas']},[],{'constructor': 'correct'},True
+K04,When did the Silver Arrows first race in F1?,constructor=mercedes,{'constructor': ['mercedes']},[],{'constructor': 'correct'},True
+K05,What was Alpine's first ever Grand Prix?,constructor=alpine,{'constructor': ['alpine']},[],{'constructor': 'correct'},True
+K06,whens the first race of toro rosso,constructor=toro_rosso,{'constructor': ['toro_rosso']},[],{'constructor': 'correct'},True
+K07,When did Red Bull get their maiden win?,constructor=red_bull,{'constructor': ['red_bull']},[],{'constructor': 'correct'},True
+K08,Whats the latest victory for Williams?,constructor=williams,{'constructor': ['williams']},[],{'constructor': 'correct'},True
+K09,Has Haas ever won a Grand Prix?,constructor=haas,{'constructor': ['haas']},[],{'constructor': 'correct'},True
+K10,Name the drivers who have won for Benetton,constructor=benetton,{'constructor': ['benetton']},[],{'constructor': 'correct'},True
+K11,who are the race winners for the prancing horse since 2010,constructor=ferrari;season_from=2010;season_to=2024,"{'season_from': 2010, 'season_to': 2024, 'constructor': ['ferrari']}",[],"{'constructor': 'correct', 'season_range': 'correct'}",True
+K12,Which German constructors have competed in F1?,nationality=German,{'nationality': 'German'},[],{'nationality': 'correct'},True
+K13,list the american teams,nationality=American,{'nationality': 'American'},[],{'nationality': 'correct'},True
+K14,When was Brabham's first win as a team?,constructor=brabham,"{'constructor': ['brabham', 'brabham-alfa_romeo', 'brabham-brm', 'brabham-climax', 'brabham-ford', 'brabham-repco']}",[],{'constructor': 'correct'},True
+N01,How many wins did Williams get in 1992?,constructor=williams;season=1992,"{'season': 1992, 'constructor': ['williams']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+N02,Who drove for Ferrari in 2004?,constructor=ferrari;season=2004,"{'season': 2004, 'constructor': ['ferrari']}",[],"{'constructor': 'correct', 'season': 'correct'}",True
+N03,Which constructor has the most wins of all time?,,{},[],{},True
+N04,How reliable was Renault from 2005 to 2010?,constructor=renault;season_from=2005;season_to=2010,"{'season_from': 2005, 'season_to': 2010, 'constructor': ['renault']}",[],"{'constructor': 'correct', 'season_range': 'correct'}",True
+N05,Which teams has Hamilton driven for?,driver=?hamilton,{},['driver'],{'driver:?hamilton': 'correct'},True
+N06,What nationality is Lando Norris?,driver=norris,{'driver': 'norris'},[],{'driver:norris': 'correct'},True
+N07,When did Lewis Hamilton make his F1 debut?,driver=hamilton,{'driver': 'hamilton'},[],{'driver:hamilton': 'correct'},True
+N08,Which British drivers have raced in F1?,nationality=British,{'nationality': 'British'},[],{'nationality': 'correct'},True
+N09,Which nationality has won the most at Monza?,circuit=monza,{'circuit_id': 14},[],{'circuit': 'correct'},True
