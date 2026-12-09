@@ -1,6 +1,6 @@
 id,category,question,rows,sufficient,relevant_rows,context_precision
 Q01,single,Give me the ranking of constructors by total podiums ever,10,1,10,1.0
-Q02,single,which constructer has the most podiums of all time,10,1,1,0.1
+Q02,single,which constructer has the most podiums of all time,10,1,10,1.0
 Q03,single,who sat in the car for brabham during the 1983 season,2,1,2,1.0
 Q04,single,Total career wins for Niki Lauda?,1,1,1,1.0
 Q05,single,tell me the win rate of James Hunt at Brands Hatch,1,1,1,1.0
@@ -16,10 +16,10 @@ Q14,single,when did a Britsh driver last clinch a win at his home race?,1,1,1,1.
 Q15,single,Show me the drivers ranked by the number of wins they've achieved at their home Grand Prix.,10,1,10,1.0
 Q16,single,Please provide the average number of pit stops Carlos Sainz made per race during the 2022 season.,1,1,1,1.0
 Q17,single,what was checo's average pit stop count in 2018?,1,1,1,1.0
-Q18,single,"hey, who had the quickest pit stop at the 2023 Monaco GP?",5,1,1,0.2
+Q18,single,"hey, who had the quickest pit stop at the 2023 Monaco GP?",5,1,5,1.0
 Q19,single,How many pole positions did Michael Schumacher secure during his entire career?,1,1,1,1.0
 Q20,single,what is the conversion rate for pole to win across all seasons,1,1,1,1.0
-Q21,single,Who lost the most grid positions in the 1999 Brazilian Grand Prix?,1,0,1,1.0
+Q21,single,Who lost the most grid positions in the 1999 Brazilian Grand Prix?,1,1,1,1.0
 Q22,single,Name the top three winners at the old Nürburgring layout,5,0,0,0.0
 Q23,single,where is the bahrain international circuit located,1,1,1,1.0
 Q24,single,how many times has the japanese GP been held at suzuka specifically,1,1,1,1.0
@@ -38,15 +38,15 @@ Q36,single,Who was the oldest racer lined up on the grid in 1953?,1,1,1,1.0
 Q37,single,debute age for fangio back then?,1,1,1,1.0
 Q38,single,merc vs the bulls 2021 constructors comparison,2,1,2,1.0
 Q39,single,"In the 1997 season, contrast Ferrari and Williams across their championship campaign.",2,1,2,1.0
-Q40,single,who has won on home soil the most in f1,10,1,2,0.2
-Q41,single,what nationality won the most races at monza,8,1,1,0.125
-Q42,single,Show me the average pit stop stationary time for Mercedes during 2018.,1,0,1,1.0
+Q40,single,who has won on home soil the most in f1,10,1,10,1.0
+Q41,single,what nationality won the most races at monza,8,1,8,1.0
+Q42,single,Show me the average pit stop stationary time for Mercedes during 2018.,1,0,0,0.0
 Q43,single,how many pit stops did each driver take in hungary 2014,21,1,21,1.0
 Q44,single,Seb's total poles in 2011?,1,1,1,1.0
-Q45,single,"Historically, how often does the front row turn into a victory?",1,0,0,0.0
+Q45,single,"Historically, how often does the front row turn into a victory?",1,0,1,1.0
 Q46,single,where actually is buddh international circuit situated,1,1,1,1.0
 Q47,single,Show who set the fastest lap time at the 2008 Brazilian Grand Prix and what the time was.,1,1,1,1.0
-Q48,single,Which driver topped the standings at the end of 2007?,5,1,1,0.2
+Q48,single,Which driver topped the standings at the end of 2007?,5,1,5,1.0
 Q49,single,Show me drivers who switched teams between 2018 and 2019,7,1,7,1.0
 Q50,insufficient,How many wins did Max Verstappen have in 2021?,1,0,0,0.0
 Q51,insufficient,What is Lewis Hamilton's date of birth?,1,0,0,0.0
@@ -68,8 +68,8 @@ Q70,followup,Lewis Hamilton pole positions in 2019,1,1,1,1.0
 Q71,followup,What about Norris?,1,1,1,1.0
 Q72,followup,When did Williams make its Formula 1 debut?,1,1,1,1.0
 Q73,followup,And its first win?,1,1,1,1.0
-Q74,followup,Fastest pit stop in the 2023 British Grand Prix,5,1,1,0.2
-Q75,followup,And in 2022?,5,1,1,0.2
+Q74,followup,Fastest pit stop in the 2023 British Grand Prix,5,1,5,1.0
+Q75,followup,And in 2022?,5,1,5,1.0
 Q80,empty,give me the Q3 appearance numbers for Ayrton Senna in 1991,0,0,0,
 Q81,empty,anyone know who did the most pit stops at the 1976 Japanese GP?,0,0,0,
 Q82,empty,tell me the fastest pitstop at the 2005 Spa race?,0,0,0,

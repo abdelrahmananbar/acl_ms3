@@ -1,0 +1,5 @@
+model,mode,answers,api_errors,correctness,precision,f1,numbers_ok,names_ok,scope_ok,no_data_ok,refusal_ok,grounded,latency_s,request_s,prompt_tokens,completion_tokens,oos_refused,insufficient_no_data,empty_no_data,tokens_per_correct,tokens_per_grounded
+allam-2-7b,few-shot,75,0,0.761,0.964,0.791,0.907,0.947,0.72,0.867,0.357,0.787,0.582,0.581,1974.387,94.32,1.0,0.0,0.25,2718.0,2629.0
+openai/gpt-oss-120b,few-shot,75,0,0.79,1.0,0.839,1.0,1.0,0.773,0.973,0.929,0.973,0.862,0.861,1703.12,86.56,1.0,0.833,1.0,2265.0,1839.0
+openai/gpt-oss-20b,few-shot,75,0,0.797,0.999,0.849,0.987,1.0,0.48,0.96,0.929,0.947,0.689,0.683,1703.12,80.453,1.0,0.833,1.0,2238.0,1883.0
+qwen/qwen3.8-27b,few-shot,75,0,0.926,0.998,0.946,0.973,1.0,0.84,0.987,1.0,0.96,1.065,1.063,1820.347,75.72,1.0,1.0,1.0,2048.0,1975.0
