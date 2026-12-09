@@ -184,7 +184,9 @@ def main():
     names = feature_names()
     predict = lambda Z: model.predict_proba(np.asarray(Z, dtype=float))[:, 1]
     bg = shap.sample(Ztr, 200, random_state=0)
-    explainer = shap.Explainer(predict, shap.maskers.Independent(bg), feature_names=names, algorithm="permutation")
+    # seed: a rebuild gives the same global SHAP (the committed global_importance.json predates the seed; a seeded rebuild
+    # differs in the 4th decimal, e.g. team form 0.0245 vs 0.0244, so the file is kept as evaluated)
+    explainer = shap.Explainer(predict, shap.maskers.Independent(bg), feature_names=names, algorithm="permutation", seed=0)
     idx = np.random.default_rng(0).choice(len(Zt), size=min(400, len(Zt)), replace=False)
     sv = explainer(Zt[idx], max_evals=2 * Zt.shape[1] + 1, silent=True)
     mean_abs = dict(zip(names, np.abs(sv.values).mean(axis=0).round(4).tolist()))

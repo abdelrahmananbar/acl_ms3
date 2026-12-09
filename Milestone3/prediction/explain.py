@@ -124,11 +124,11 @@ def setup():
     return art, d["shap_background"], d["lime_training"]
 
 
-def predict_and_explain(row, field=None):
+def predict_and_explain(row, field=None, unknown=None):
     """row: {feature: value} (a form value may be None: filled by MICE). -> {"ok": False, "messages"} or the probability,
     class, SHAP + LIME contributions (podium direction, largest |SHAP| first), top up / down and their agreement."""
     import shap
-    ok, msgs = validate(row, field)
+    ok, msgs = validate(row, field, unknown)
     if not ok:
         return {"ok": False, "messages": msgs}
     art, bg, Ztr = setup()

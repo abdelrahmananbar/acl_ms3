@@ -18,7 +18,7 @@ import ui  # noqa: E402
 from answer import MODELS, answer, log_turn  # noqa: E402
 from db import run  # noqa: E402
 from explain import context, explain_row, predict_and_explain  # noqa: E402
-from features import FEATURES, META, RANGES, features_for, ordinal, validate  # noqa: E402
+from features import FEATURES, FILLABLE, META, RANGES, features_for, ordinal, validate  # noqa: E402
 from groq_client import APP_BUDGET  # noqa: E402
 from session import QTYPES, Session, deployed_classifier  # noqa: E402
 from subgraph import FULL_CAP, FULL_PATHS, graphical, subgraph  # noqa: E402
@@ -328,6 +328,8 @@ def load(case):
         v = shown.get(k)
         ss[f"in_{k}"] = bool(v) if k == "pit_lane" else None if v is None else \
             int(round(np.expm1(v))) if k == "log_prior_starts" else int(v) if k == "grid_eff" else float(v)
+        if k in FILLABLE:                         # no previous race / new team in the graph: "unknown" ticked
+            ss[f"unk_{k}"] = "features" in ff and v is None
 
 
 def actual(ff):
@@ -354,8 +356,15 @@ def field(col, k, ff, errors):
                              help=f"{help_}; whole number {int(rng['min'])}-{int(rng['max'])}")
         v = None if n is None else float(to_model(n))
     else:
+        unk = k in FILLABLE and ss.get(f"unk_{k}", False)
         v = col.number_input(f"{label} ({unit})", float(RANGES[k]["min"]), float(RANGES[k]["max"]),
-                             step=1.0 if k == "grid_eff" else 0.05, key=f"in_{k}", help=help_)
+                             step=1.0 if k == "grid_eff" else 0.05, key=f"in_{k}", help=help_, disabled=unk)
+        if k in FILLABLE:                         # brief 4a: an empty rate is refused unless marked unknown
+            col.checkbox("unknown (first race)" if k == "drv_pod_20" else "unknown (new team)", key=f"unk_{k}",
+                         help="No previous race to compute it from: the model fills it in, as in Milestone 1")
+            if unk:
+                col.caption(":gray[unknown: filled in by the model]")
+                return None
     was, who = ss.pred.get("carried", {}).get(k, (None, None))
     if was is not None and ss.get(f"in_{k}") == was:
         col.caption(f":orange[from your previous question ({who}): check it]")
@@ -420,13 +429,14 @@ def prediction():
     few = st.sidebar.toggle("Few-shot prompt", True)
     if st.button("Predict", type="primary", icon=":material/sports_score:", width="stretch"):
         fld = ff["field"] if ff else None
-        ok, msgs = validate(row, fld)
+        unknown = {k for k in FILLABLE if ss.get(f"unk_{k}")}
+        ok, msgs = validate(row, fld, unknown)
         if not ok:                                   # refused: no probability; messages under the fields
             ss.pred |= {"out": None, "errors": msgs}
             st.rerun()
         ss.pred["errors"] = []
         with st.spinner("Strategy room: scoring with the Milestone 1 model, then explaining ..."):
-            ex = predict_and_explain(row, fld)
+            ex = predict_and_explain(row, fld, unknown)
             src = {k: ff["source"][k] if ff and row[k] == ff["features"][k] else "user" for k in FEATURES}
             f2 = {**(ff or {"race": None, "team": None, "driver": None, "field": None}), "features": row, "source": src}
             ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few, budget=APP_BUDGET), actual(ff))

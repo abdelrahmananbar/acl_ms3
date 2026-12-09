@@ -35,8 +35,8 @@ step adds itself.
 |---|---|---|---|
 | Starting grid position (`grid_eff`) | 1 = pole; a pit-lane start counts as the field size + 1 | whole number | 1 to the race's field size (+1 for a pit-lane start); at most 34, the largest field in the data |
 | Pit-lane start (`pit_lane`) | the car starts from the pit lane | checkbox | 0 or 1 |
-| Driver's podium rate, last 20 races (`drv_pod_20`) | podiums / races over his previous 20 races | share, step 0.05 | 0 to 1, or empty (first race) |
-| Team's podium rate, last 3 races (`team_pod_3`) | team podiums / cars over its previous 3 race days | share, step 0.05 | 0 to 1, or empty (new team) |
+| Driver's podium rate, last 20 races (`drv_pod_20`) | podiums / races over his previous 20 races | share, step 0.05, plus an "unknown (first race)" box | 0 to 1, or "unknown" ticked |
+| Team's podium rate, last 3 races (`team_pod_3`) | team podiums / cars over its previous 3 race days | share, step 0.05, plus an "unknown (new team)" box | 0 to 1, or "unknown" ticked |
 | Driver's experience (`log_prior_starts`) | previous starts; the model gets log(1 + starts) | whole number of starts | 0 to 350 (the most starts in the data) |
 
 The ranges are taken from the training data and saved in `artifacts/feature_ranges.json`. Each field has a label,
@@ -68,6 +68,11 @@ The user can pick no driver and no race and type the five values. `validate(row,
 per problem and **no probability**:
 
 - a missing grid position or experience ("starting grid position is missing.");
+- an empty form rate that is not marked "unknown" ("driver's podium rate in his last 20 races is missing: enter it, or
+  tick 'unknown' if the driver has no previous race."). Ticking "unknown" is the only way to leave a rate empty; the
+  saved MICE imputer then fills it, as in MS1. Coming from the chat, the box is ticked when the graph has no previous
+  race (a debut, a new team, a hypothetical driver);
+- an experience outside 0–403 previous starts (the message is in starts, the unit the form asks for);
 - a value outside its range ("driver's podium rate in his last 20 races must be between 0 and 1 (share 0-1); got 1.4.");
 - a pit-lane value other than 0 / 1;
 - a grid position that does not fit the race ("starting grid position 23 does not fit this race: 20 cars on the grid
@@ -77,12 +82,19 @@ The same check runs again inside `predict_and_explain`, so no code path can scor
 
 ## 3. Prediction (brief 4b)
 
-- **Saved model, no refit.** The joblib file holds the imputer, scaler, model, threshold and metadata. It was saved
+- **Saved model, no refit.** The MS1 notebook chose the final model but did not write it to disk. So
+  `prediction/build_model_artifacts.py` re-ran the notebook's exact steps once, offline (same CSVs, same seeds, same
+  settings: MICE `random_state=0`, logistic regression `C=0.1`), and saves the file only if six MS1 figures match within
+  0.0015 (threshold 0.334, validation PR-AUC 0.711, test PR-AUC 0.709, ROC-AUC 0.934, F1 0.665, Norris-pole-2024 0.597).
+  A second rebuild gives identical coefficients (largest difference 1.5e-16). The app only loads this file; nothing is
+  fit at run time.
+- The joblib file holds the imputer, scaler, model, threshold and metadata. It was saved
   with scikit-learn 1.6.1; under 1.8 the MICE imputer's inner SimpleImputer lacks `_fill_dtype`, so
   `load_artifacts` sets it equal to `_fit_dtype` (the value 1.8's `fit` stores). The file is not changed, nothing is
   refit, and the MS1 test metrics reproduce exactly (PR-AUC 0.7093, ROC-AUC 0.9338, F1 0.6652).
 - **Class** at the MS1 threshold, **0.334** (chosen in MS1 for the best F1 on validation).
-- **SHAP, live, MS1 setup:** permutation explainer on the saved 200-row background, `seed=0` so the same row always
+- **SHAP, live, MS1 setup:** permutation explainer on the saved 200-row background (SHAP uses 100 of them, its
+  `max_samples` default, exactly as in MS1), `seed=0` so the same row always
   gets the same explanation. The code asserts that the average car (12.5%) plus the contributions equals the
   probability.
 - **LIME, live, MS1 setup:** `LimeTabularExplainer` on the saved training matrix, `random_state=42`, weights turned

@@ -20,7 +20,8 @@ every decade) also matched 155/155.
 
 The ranges come from `artifacts/feature_ranges.json`: the smallest and largest value of each input over every car in
 the data (1950–2024), so any real driver and race can be entered. The manual form (`validate`) refuses any value outside them, a
-missing grid position or experience, and a grid position that does not fit the race's field. A refused input gets no
+missing grid position or experience, an empty form rate not marked "unknown", and a grid position that does not fit the
+race's field. A refused input gets no
 probability.
 
 **Missing values.** An empty driver or team form (first race, new team, hypothetical driver) is filled by the saved

@@ -101,16 +101,29 @@ def default_grid(f, field):
     return round(float(np.clip(load_artifacts()["imputer"].transform(x)[0, 0], 1, field)), 1)
 
 
-def validate(row, field=None):
-    """-> (ok, messages). Ranges from artifacts/feature_ranges.json; drv_pod_20 / team_pod_3 may be empty (filled)."""
+FILLABLE = ("drv_pod_20", "team_pod_3")         # empty = unknown (a first race / a new team): filled by the saved MICE
+
+
+def validate(row, field=None, unknown=None):
+    """-> (ok, messages). Ranges from artifacts/feature_ranges.json.
+    unknown: the form rates the user marked "unknown" (no previous race / new team); only those may be empty, and the
+    saved MICE imputer fills them (brief 4a: any other missing value is refused). None = rows built from the graph,
+    where an empty rate already means "no previous race" (the explanation cases, the chat's pre-filled row)."""
     msgs = []
     for k in FEATURES:
         v, lo, hi = row.get(k), RANGES[k]["min"], RANGES[k]["max"]
         if v is None or v != v:
-            if k not in ("drv_pod_20", "team_pod_3"):
+            if k not in FILLABLE:
                 msgs.append(f"{META[k][0]} is missing.")
+            elif unknown is not None and k not in unknown:
+                who = "the driver has no previous race" if k == "drv_pod_20" else "the team is new"
+                msgs.append(f"{META[k][0]} is missing: enter it, or tick 'unknown' if {who}.")
         elif not lo <= v <= hi:
-            msgs.append(f"{META[k][0]} must be between {lo:g} and {hi:g} ({META[k][1]}); got {v:g}.")
+            if k == "log_prior_starts":                 # the form asks for previous starts, not log(1 + starts)
+                n, top = round(float(np.expm1(v)), 1), int(RANGES["prev_races"]["max"])
+                msgs.append(f"{META[k][0]} must be between 0 and {top} previous starts; got {n:g}.")
+            else:
+                msgs.append(f"{META[k][0]} must be between {lo:g} and {hi:g} ({META[k][1]}); got {v:g}.")
     g, pit = row.get("grid_eff"), row.get("pit_lane")
     if pit not in (None, 0, 1, 0.0, 1.0):
         msgs.append("pit-lane start must be 0 or 1.")

@@ -3,6 +3,7 @@
                                                               # (needs a working Groq key: see test_single_node_answer)
   GROQ_KEYS=none python Milestone3/test_app.py api_failure prediction_nokey   # no working key: fallback wording + error
   python Milestone3/test_app.py no_rows graph_down             # no rows -> fixed "no data" answer; Neo4j down -> message
+  python Milestone3/test_app.py unknown                        # empty form rate refused unless marked "unknown"
 """
 import sys
 from pathlib import Path
@@ -318,12 +319,36 @@ def test_graph_down():
     assert not any(e.label.startswith("Retrieval trace") for e in at.expander), "trace shown without a retrieval"
 
 
+def test_prediction_unknown():
+    """brief 4a: a missing value is refused. A form rate may be empty only when "unknown" is ticked (a debut: ticked
+    for you from the graph); untick it and leave the rate empty, and Predict refuses with a message, no probability"""
+    at = AppTest.from_file(APP, default_timeout=600)
+    at.run()
+    at.chat_input[0].set_value("Predict Oscar Piastri at the 2023 Bahrain Grand Prix from P18").run()   # his debut
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state.view == "Prediction", at.session_state.view
+    assert at.session_state.unk_drv_pod_20 is True, "a debut's empty driver rate is not marked unknown"
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    ex, rec, fin = at.session_state.pred["out"]
+    assert ex["ok"] and "drv_pod_20" in ex["filled"], ex
+    at.session_state["unk_drv_pod_20"] = False                      # untick: the rate is now just missing
+    at.session_state["in_drv_pod_20"] = None
+    at.run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state.pred["out"] is None, "a missing rate still got a probability"
+    errs = at.session_state.pred["errors"]
+    assert any("tick 'unknown'" in m for m in errs), errs
+
+
 if __name__ == "__main__":
     tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view,
              "prediction_nokey": test_prediction_nokey, "experience": test_experience_range,
              "graphs": test_subgraph_and_full_graph, "graph_views": test_graph_views_in_app,
              "value_only": test_value_only_answer, "minimum": test_trace_minimum,
-             "chat": test_chat_requirements, "no_rows": test_no_rows, "graph_down": test_graph_down}
+             "chat": test_chat_requirements, "no_rows": test_no_rows, "graph_down": test_graph_down,
+             "unknown": test_prediction_unknown}
     for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum", "chat",
                                  "no_rows", "graph_down"]:
         tests[name]()
