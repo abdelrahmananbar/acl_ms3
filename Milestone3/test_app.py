@@ -4,6 +4,7 @@
   GROQ_KEYS=none python Milestone3/test_app.py api_failure prediction_nokey   # no working key: fallback wording + error
   python Milestone3/test_app.py no_rows graph_down             # no rows -> fixed "no data" answer; Neo4j down -> message
   python Milestone3/test_app.py unknown                        # empty form rate refused unless marked "unknown"
+  python Milestone3/test_app.py manual_after_chat retry prediction_down   # S5-01, S5-02, S5-03
 """
 import sys
 from pathlib import Path
@@ -342,13 +343,96 @@ def test_prediction_unknown():
     assert any("tick 'unknown'" in m for m in errs), errs
 
 
+def test_manual_after_chat():
+    """S5-01: after a chat prediction, picking "hypothetical" / "not given" without loading makes the form a manual
+    entry: no actual finish, no facts of the race loaded before, the old result gone"""
+    at = AppTest.from_file(APP, default_timeout=600)
+    at.run()
+    at.chat_input[0].set_value("Predict Norris at the 2024 Miami Grand Prix from P5").run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert at.session_state.pred["out"][2].endswith("podium)"), at.session_state.pred["out"][2]
+    at.selectbox(key="sel_driver").set_value(None).run()
+    at.selectbox(key="sel_race").set_value(None).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert not at.session_state.pred.get("out"), "the old result is still shown"
+    at.session_state["in_grid_eff"] = 2
+    at.run()
+    next(b for b in at.button if b.label == "Predict").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    ex, rec, fin = at.session_state.pred["out"]
+    ctx = (rec.get("prompt") or [{}])[-1].get("content", "")
+    assert fin == "race not given", fin
+    assert "Norris" not in ctx and "Miami" not in ctx, ctx[:300]
+
+
+def test_retry_models():
+    """S5-02: a failed call can be tried again on the same question and rows; a call that worked is kept"""
+    sys.path[:0] = [str(Path(APP).parent / "llm")]
+    import groq_client as G
+    real = G.GroqPool.chat
+
+    def fail(models):
+        def chat(pool, model, messages, budget=None, **p):
+            if model in models:
+                raise G.GroqError("test: simulated failure")
+            return real(pool, model, messages, budget=budget, **p)
+        return chat
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    a, b = [s.value for s in at.sidebar.selectbox[:2]]
+    G.GroqPool.chat = fail({a, b})
+    try:
+        at.chat_input[0].set_value("Who won the 2019 German Grand Prix?").run()
+    finally:
+        G.GroqPool.chat = real
+    assert all(x["error"] for x in at.session_state.turns[-1]["answers"]), "the simulated failure did not happen"
+    assert at.session_state.stopped == [a, b]
+    n = len(at.session_state.turns)
+    next(x for x in at.button if x.label == "Try the models again").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    t = at.session_state.turns[-1]
+    assert len(at.session_state.turns) == n and not any(x["error"] for x in t["answers"]), [x["error"] for x in t["answers"]]
+    assert at.session_state.stopped is None and not [e.value for e in at.error], [e.value for e in at.error]
+    G.GroqPool.chat = fail({b})                                       # only B fails: A's answer is kept on retry
+    try:
+        at.chat_input[0].set_value("Who won the 2020 Turkish Grand Prix?").run()
+    finally:
+        G.GroqPool.chat = real
+    kept = at.session_state.turns[-1]["answers"][0]
+    next(x for x in at.button if x.label == "Try the models again").click().run()
+    t = at.session_state.turns[-1]
+    assert t["answers"][0] is kept or t["answers"][0] == kept, "the answer that worked was asked again"
+    assert not t["answers"][1]["error"], t["answers"][1]["error"]
+
+
+def test_prediction_graph_down():
+    """S5-03: Neo4j unreachable while the prediction view loads a race: a message, not a traceback"""
+    sys.path[:0] = [str(Path(APP).parent / "graph")]
+    import db
+    from neo4j.exceptions import ServiceUnavailable
+    at = AppTest.from_file(APP, default_timeout=300)
+    at.run()
+    real = db.driver
+
+    def down():
+        raise ServiceUnavailable("test: Neo4j stopped")
+    db.driver = down
+    try:
+        at.chat_input[0].set_value("Predict Leclerc at the 2022 Bahrain Grand Prix from P1").run()
+    finally:
+        db.driver = real
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("not reachable" in w.value for w in at.warning), [w.value for w in at.warning]
+
+
 if __name__ == "__main__":
     tests = {"single": test_single_node_answer, "api_failure": test_api_failure, "prediction": test_prediction_view,
              "prediction_nokey": test_prediction_nokey, "experience": test_experience_range,
              "graphs": test_subgraph_and_full_graph, "graph_views": test_graph_views_in_app,
              "value_only": test_value_only_answer, "minimum": test_trace_minimum,
              "chat": test_chat_requirements, "no_rows": test_no_rows, "graph_down": test_graph_down,
-             "unknown": test_prediction_unknown}
+             "unknown": test_prediction_unknown, "manual_after_chat": test_manual_after_chat,
+             "retry": test_retry_models, "prediction_down": test_prediction_graph_down}
     for name in sys.argv[1:] or ["single", "prediction", "experience", "graphs", "graph_views", "value_only", "minimum", "chat",
                                  "no_rows", "graph_down"]:
         tests[name]()
