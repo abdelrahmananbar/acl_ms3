@@ -43,7 +43,8 @@
     5. a context with pre-race graph facts;
     6. a language-model explanation (`prediction/explain.py`).
 - **Failure paths:**
-    - A failed model call shows "API connection error" plus an answer worded directly from the rows.
+    - A failed model call shows "API connection error" plus an answer worded directly from the rows; a "Try the models
+    again" button re-asks only the failed model(s).
     - Empty rows get a fixed "no data" answer without a model call.
     - A Neo4j outage shows a "not reachable" message.
 - **Logging:** every turn is logged to `logs/turns.jsonl`.
@@ -419,6 +420,11 @@ races dated strictly before the scored race are read. All **24,705 of 24,705** c
     notebook's exact steps once, offline. It saves the file only if six MS1 figures match: threshold 0.334, test PR-AUC
     0.709, ROC-AUC 0.934, F1 0.665, and the others listed in PART4 §3. A second rebuild gives identical coefficients.
 - **Class** at the MS1 threshold **0.3337**.
+- **Seen and unseen races.** The model was trained on 1950–2021 and tested on 2022–2024. The inputs never use the
+    scored race or later ones (no leakage), but for a 1950–2021 race the model saw its result as a training example,
+    so that probability is in-sample. Only 2022–2024 races are true unseen predictions (test PR-AUC 0.709). The view
+    is an explainer: for a past race it shows what the model would have said before the race, next to the actual
+    finish.
 - **Live SHAP** (permutation, MS1 setup, seed 0; the contributions add up exactly to the probability) and **live
     LIME** (`random_state` 42), shown side by side.
 
@@ -727,7 +733,7 @@ Files: `summary_before.csv`, `summary_after_v1.csv`, `summary_after_v2.csv`, `be
     - the subgraph drawing (40-node cap) can leave out the Race / Circuit edges of wide results.
 - **Intent:** the scope guard's vocabulary refuses unknown F1 wording ("osterreichring", "outfits"). These were kept
     as future work so set #4 stays a blind test.
-- **Prediction:** only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
+- **Prediction:** probabilities for 1950–2021 races are in-sample (§6); only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
     on the top two inputs in only 6 of 16 cases. The explanation says how the model reads the inputs, not why a
     driver finishes where he does.
 - **Evaluation size:** 16 prediction cases and 4–6 items per special category. One answer moves a share by 6–25

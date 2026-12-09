@@ -37,7 +37,7 @@ step adds itself.
 | Pit-lane start (`pit_lane`) | the car starts from the pit lane | checkbox | 0 or 1 |
 | Driver's podium rate, last 20 races (`drv_pod_20`) | podiums / races over his previous 20 races | share, step 0.05, plus an "unknown (first race)" box | 0 to 1, or "unknown" ticked |
 | Team's podium rate, last 3 races (`team_pod_3`) | team podiums / cars over its previous 3 race days | share, step 0.05, plus an "unknown (new team)" box | 0 to 1, or "unknown" ticked |
-| Driver's experience (`log_prior_starts`) | previous starts; the model gets log(1 + starts) | whole number of starts | 0 to 350 (the most starts in the data) |
+| Driver's experience (`log_prior_starts`) | previous starts; the model gets log(1 + starts) | whole number of starts | 0 to 403 (the most starts in the data) |
 
 The ranges are taken from the training data and saved in `artifacts/feature_ranges.json`. Each field has a label,
 a unit and a help text (`features.META`), and the form's number limits are the same ranges, so an out-of-range value
