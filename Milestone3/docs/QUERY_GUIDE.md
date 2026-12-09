@@ -43,7 +43,7 @@ Starts at one Driver (fixed by `$driver_id`) and walks to every Result row of th
 ### dp_season_stats: points / wins / podiums of a driver in a season
 
 - **Example:** "How many podiums did Leclerc get in 2022?"
-- **Entities:** required driver, season; optional none. **Hops:** 2
+- **Entities:** required driver, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 10, question type matched 7
 
@@ -66,7 +66,7 @@ RETURN d.forename + ' ' + d.surname AS driver, min(s.year) AS first_season, max(
 ### dp_career_totals: career wins / podiums / starts of a driver
 
 - **Example:** "How many career wins does Fernando Alonso have?"
-- **Entities:** required driver; optional none. **Hops:** 1
+- **Entities:** required driver; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 6, question type matched 6
 
@@ -113,7 +113,7 @@ RETURN d.forename + ' ' + d.surname AS driver, c.circuit_name AS circuit, count(
 ### dp_with_constructor: results of a driver while driving for a given team
 
 - **Example:** "How many wins did Alonso get with Ferrari?"
-- **Entities:** required driver, constructor; optional season_from, season_to. **Hops:** 2
+- **Entities:** required driver, constructor; optional season_from, season_to. **Hops:** 3
 - **Adds to the generic pattern:** Constructor
 - **Test questions of this type:** 7, question type matched 6
 
@@ -171,7 +171,7 @@ Starts at the team: every Constructor whose id is in `$constructor_ids` (a list,
 ### cp_season_stats: points / wins / podiums of a team in a season
 
 - **Example:** "How many points did McLaren score in 2023?"
-- **Entities:** required constructor, season; optional none. **Hops:** 2
+- **Entities:** required constructor, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 9, question type matched 9
 
@@ -275,7 +275,7 @@ RETURN ci.circuit_name AS circuit, collect(DISTINCT c.constructor_name) AS team,
 ### cp_all_time: all-time wins / podiums of a team, or the all-time team ranking
 
 - **Example:** "Which constructor has won the most races ever?"
-- **Entities:** required none; optional constructor, season_from, season_to. **Hops:** 1
+- **Entities:** required none; optional constructor, season_from, season_to. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 8, question type matched 7
 
@@ -314,7 +314,7 @@ Two drivers (or two teams) are compared. Either both Results meet at the **same 
 ### hh_finish_ahead: who finished ahead more often in races both drivers finished
 
 - **Example:** "Who finished ahead more often, Norris or Ricciardo at McLaren?"
-- **Entities:** required driver, driver2; optional constructor, season. **Hops:** 2
+- **Entities:** required driver, driver2; optional constructor, season. **Hops:** 4
 - **Adds to the generic pattern:** Constructor, Driver, Result
 - **Test questions of this type:** 9, question type matched 9
 
@@ -343,7 +343,7 @@ LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks
 ### hh_season_points: points / wins of two drivers in the same season
 
 - **Example:** "Compare Hamilton and Rosberg's points in 2016."
-- **Entities:** required driver, driver2, season; optional none. **Hops:** 2
+- **Entities:** required driver, driver2, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 7, question type matched 5
 
@@ -368,7 +368,7 @@ LIMIT 2
 ### hh_career: career wins / podiums of two drivers side by side
 
 - **Example:** "Who has more career podiums, Vettel or Alonso?"
-- **Entities:** required driver, driver2; optional none. **Hops:** 1
+- **Entities:** required driver, driver2; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 7, question type matched 6
 
@@ -393,7 +393,7 @@ LIMIT 2
 ### hh_qualifying: who out-qualified whom in shared races
 
 - **Example:** "Who out-qualified whom more in 2021, Verstappen or Perez?"
-- **Entities:** required driver, driver2; optional season. **Hops:** 2
+- **Entities:** required driver, driver2; optional season. **Hops:** 4
 - **Adds to the generic pattern:** Driver, Qualifying
 - **Test questions of this type:** 7, question type matched 5
 
@@ -419,7 +419,7 @@ LIMIT 1  // one aggregated row: ends with LIMIT as the brief asks
 ### hh_constructors: two teams compared in a season
 
 - **Example:** "Did Ferrari or Mercedes score more points in 2022?"
-- **Entities:** required constructor, constructor2, season; optional none. **Hops:** 2
+- **Entities:** required constructor, constructor2, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** Constructor
 - **Test questions of this type:** 7, question type matched 7
 
@@ -456,7 +456,7 @@ Starts at one Race (`$race_id`, the Grand Prix of that year) or one Circuit (`$c
 ### rc_winner_podium: winner / podium of a race
 
 - **Example:** "Who won the 2019 German Grand Prix?"
-- **Entities:** required race, season; optional none. **Hops:** 2
+- **Entities:** required race, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** Constructor
 - **Test questions of this type:** 8, question type matched 8
 
@@ -481,7 +481,7 @@ LIMIT 3
 ### rc_races_at_circuit: how many / which Grands Prix were held at a circuit
 
 - **Example:** "How many races has Suzuka hosted?"
-- **Entities:** required circuit; optional none. **Hops:** 1
+- **Entities:** required circuit; optional none. **Hops:** 2
 - **Adds to the generic pattern:** Season
 - **Test questions of this type:** 7, question type matched 7
 
@@ -586,7 +586,7 @@ Uses the starting grid stored on Result (`grid = 1` = started from pole) or the 
 ### qg_race_pole: who started from pole in a race
 
 - **Example:** "Who was on pole for the 2023 Monaco Grand Prix?"
-- **Entities:** required race, season; optional none. **Hops:** 2
+- **Entities:** required race, season; optional none. **Hops:** 4
 - **Adds to the generic pattern:** Constructor, Driver, Qualifying
 - **Test questions of this type:** 7, question type matched 6
 
@@ -609,7 +609,7 @@ LIMIT 1
 ### qg_driver_poles: number of poles of a driver (career or season)
 
 - **Example:** "How many pole positions did Leclerc take in 2022?"
-- **Entities:** required driver; optional season. **Hops:** 2
+- **Entities:** required driver; optional season. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 7, question type matched 7
 
@@ -656,7 +656,7 @@ RETURN ra.year AS season, ra.name AS race, rows[..5] AS most_places_gained, reve
 ### qg_q3_appearances: Q3 appearances of a driver in a season (2006+)
 
 - **Example:** "How many times did Albon reach Q3 in 2023?"
-- **Entities:** required driver, season; optional none. **Hops:** 2
+- **Entities:** required driver, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** Qualifying
 - **Test questions of this type:** 8, question type matched 8
 
@@ -678,7 +678,7 @@ RETURN d.forename + ' ' + d.surname AS driver, min(s.year) AS first_season, max(
 ### qg_pole_conversion: how often pole / front row turned into a win
 
 - **Example:** "How often does pole position turn into a win at Barcelona?"
-- **Entities:** required none; optional driver, circuit, season_from, season_to. **Hops:** 2
+- **Entities:** required none; optional driver, circuit, season_from, season_to. **Hops:** 3
 - **Adds to the generic pattern:** Circuit
 - **Test questions of this type:** 7, question type matched 5
 
@@ -743,7 +743,7 @@ LIMIT 5
 ### ps_avg_stops_driver: average number of stops per race for a driver in a season
 
 - **Example:** "How many stops per race did Sainz average in 2022?"
-- **Entities:** required driver, season; optional none. **Hops:** 2
+- **Entities:** required driver, season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 7, question type matched 7
 
@@ -766,7 +766,7 @@ RETURN d.forename + ' ' + d.surname AS driver, min(s.year) AS first_season, max(
 ### ps_team_stop_times: average / fastest stop time of a team, or team ranking, in a season
 
 - **Example:** "Which team had the quickest pit stops in 2019?"
-- **Entities:** required season; optional constructor, race, constructor2. **Hops:** 3
+- **Entities:** required season; optional constructor, race, constructor2. **Hops:** 5
 - **Adds to the generic pattern:** Constructor, Result
 - **Test questions of this type:** 11, question type matched 10
 
@@ -831,7 +831,7 @@ Starts at a Season and aggregates over every Driver or Constructor that has a Re
 ### sh_points_leader: driver with the most Grand Prix points in a season
 
 - **Example:** "Who scored the most points in 2008?"
-- **Entities:** required season; optional none. **Hops:** 2
+- **Entities:** required season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 8, question type matched 8
 
@@ -854,7 +854,7 @@ LIMIT 5
 ### sh_constructor_leader: team with the most points in a season
 
 - **Example:** "Which team scored the most points in 2010?"
-- **Entities:** required season; optional none. **Hops:** 2
+- **Entities:** required season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 7, question type matched 2
 
@@ -877,7 +877,7 @@ LIMIT 5
 ### sh_driver_count: how many drivers started a race in a season
 
 - **Example:** "How many drivers raced in 1990?"
-- **Entities:** required season; optional none. **Hops:** 2
+- **Entities:** required season; optional none. **Hops:** 3
 - **Adds to the generic pattern:** Status
 - **Test questions of this type:** 6, question type matched 4
 
@@ -1062,7 +1062,7 @@ RETURN rows[..3] AS youngest, reverse(rows)[..3] AS oldest
 ### pf_by_nationality: drivers of a nationality
 
 - **Example:** "Which Finnish drivers have raced in Formula 1?"
-- **Entities:** required nationality; optional season. **Hops:** 0
+- **Entities:** required nationality; optional season. **Hops:** 3
 - **Adds to the generic pattern:** Season
 - **Test questions of this type:** 8, question type matched 8
 
@@ -1247,7 +1247,7 @@ Who a team *is* rather than how it raced: every question starts from `Constructo
 ### cf_bio: nationality and active seasons of a team
 
 - **Example:** "Where is McLaren from and since when has it raced in Formula 1?"
-- **Entities:** required constructor; optional none. **Hops:** 2
+- **Entities:** required constructor; optional none. **Hops:** 3
 - **Adds to the generic pattern:** nothing (generic joins only)
 - **Test questions of this type:** 6, question type matched 6
 
