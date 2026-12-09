@@ -5,11 +5,11 @@ flowchart TB
 
     subgraph UIIN["① Streamlit interface: input · app.py, ui.py"]
         CHAT["<b>Chat view: user message</b><br/>follow-ups, replies to clarifying questions"]
-        FORM["<b>Prediction view: input form</b><br/>pre-filled from the chat or filled by hand<br/>driver / race lists read from ④"]
+        FORM["<b>Prediction view: input form</b><br/>pre-filled from the chat or filled by hand<br/>driver / race lists read from ④ · “unknown” boxes for empty rates<br/>a new driver or race without loading → manual entry"]
     end
 
     subgraph PRE["② Input preprocessing · intent/session.py → Session.handle()"]
-        CLS["<b>Intent classification</b><br/>scope guard (rules) → LLM qwen3.8-27b on ⑥<br/>→ rule classifier if the API fails · 12 intents"]
+        CLS["<b>Intent classification</b><br/>scope guard (rules) → LLM qwen3.8-27b on ⑥<br/>→ rule classifier if the API fails, or as a 2nd opinion when qwen refuses · 12 intents"]
         ENT["<b>Entity extraction and resolution</b><br/>drivers · teams · circuits · races · seasons"]
         SES["<b>Session state</b><br/>entity cache · follow-ups · clarifying questions"]
         ROUTE{"<b>Route</b><br/>by action"}
@@ -17,19 +17,19 @@ flowchart TB
     end
 
     subgraph QA["③ Question answering · graph retrieval → language models"]
-        TPL["<b>Template retrieval</b><br/>graph/templates.py → retrieve()<br/>49 parameterised Cypher templates"]
+        TPL["<b>Template retrieval</b><br/>graph/templates.py → retrieve()<br/>49 parameterised Cypher templates<br/>0 rows → fixed “no data” answer, no model call"]
         SUB["<b>Subgraph for the trace</b><br/>graph/subgraph.py"]
-        PROMPT["<b>Grounded prompt</b> · llm/answer.py<br/>persona · rows · task · scope notes<br/>zero- or few-shot · same for every model"]
+        PROMPT["<b>Grounded prompt</b> · llm/answer.py<br/>persona · rows · 7 task rules · scope notes<br/>LIST line when more than one row<br/>zero- or few-shot · same for every model"]
         MA["<b>Model A</b> (sidebar)"]
         MB["<b>Model B</b> (sidebar)"]
-        FB["<b>Fallback when a call fails</b><br/>'API connection error' + answer worded from the rows"]
+        FB["<b>Fallback when a call fails</b><br/>'API connection error' + answer worded from the rows<br/>“Try the models again” retries the failed model(s)"]
     end
 
-    KG[("<b>④ Shared Neo4j knowledge graph</b><br/>Milestone 2 schema, read only<br/>one connection: graph/db.py<br/>used by ③ and ⑤")]
+    KG[("<b>④ Shared Neo4j knowledge graph</b><br/>Milestone 2 schema, read only<br/>one connection: graph/db.py<br/>used by ③ and ⑤<br/>down → “not reachable” message")]
 
     subgraph PP["⑤ Podium prediction · prediction/"]
         FEAT["<b>Pre-race features</b> · features.py<br/>one query: results before the race<br/>(race's own finish masked) → M1 feature code"]
-        VAL["<b>Validation</b> · validate()<br/>data-derived ranges"]
+        VAL["<b>Validation</b> · validate()<br/>data-derived ranges · empty rate only if “unknown”"]
         MODEL["<b>Saved Milestone 1 model</b> · podium_model.py<br/>MICE → scaler → logistic regression<br/>threshold 0.3337 · never refit"]
         XAI["<b>Live local explanation</b><br/>SHAP permutation + LIME"]
         FACTS["<b>Pre-race graph facts</b><br/>circuit history · last 5 results · team reliability<br/>date &lt; scored race"]
