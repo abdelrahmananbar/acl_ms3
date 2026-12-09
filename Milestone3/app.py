@@ -58,7 +58,11 @@ def reset():
 
 
 if "sess" not in ss:
-    reset()
+    try:
+        reset()                                      # the classifier reads the data range from the graph once
+    except GRAPH_ERRORS:                             # Neo4j down at start-up: a message; the next run tries again
+        st.error(GRAPH_DOWN)
+        st.stop()
     ss.pred = {}
 
 
@@ -114,6 +118,15 @@ def ask(q, models, few, status):
                               for s, f in (("grid", "grid_eff"), ("pit_lane", "pit_lane")) if s in carried and p.get(s)}
         ss.goto = "Prediction"                       # the view switch happens on the next run
     ss.turns.append(t)
+
+
+def retry(few):
+    """the last answer again, for the model(s) whose call failed, on the same question and the same retrieved rows
+    (an answer that worked is kept). Like asking a chat assistant to "go again" once its limit or the network is back"""
+    t = ss.turns[-1]
+    t["answers"] = [answer(ss.asked, t["r"], t["ret"], rec["model"], few, budget=APP_BUDGET, message=t["q"])
+                    if rec["error"] else rec for rec in t["answers"]]
+    ss.stopped = None if any(not x["error"] for x in t["answers"]) else [x["model"] for x in t["answers"]]
 
 
 def tables(g):
@@ -267,6 +280,11 @@ def show(t, i, last):
             ctx = "" if rec.get("no_rows") else \
                 (rec.get("prompt") or [{}])[-1].get("content", "")    # what the model was given: rows + notes
             ui.answer_card(slot, rec["model"], rec["answer"], ctx, meta, card)
+        if last and any(x["error"] for x in t["answers"]):
+            if st.button("Try the models again", icon=":material/refresh:", key=f"retry{i}",
+                         help="Asks the model(s) that failed again, on the same question and the same rows"):
+                ss.retry = True
+                st.rerun()
         trace(t, i)
 
 
@@ -302,11 +320,15 @@ def chat():
     models = [sb.selectbox("Model A", MODELS, 0), sb.selectbox("Model B", MODELS, 1)]
     few = sb.toggle("Few-shot prompt", True)
     if ss.get("stopped") == models:
-        sb.caption("Both models failed on the last question: answers come from the retrieved rows until you change "
-                   "Model A or B.")
+        sb.caption("Both models failed on the last question: answers come from the retrieved rows until you press "
+                   "\"Try the models again\" or change Model A or B.")
     if sb.button("New conversation", width="stretch"):
         reset()
     sidebar_cache(sb)
+    if ss.pop("retry", False) and ss.turns and "answers" in ss.turns[-1]:
+        with st.status("Pit wall: asking the models again ...", expanded=False):
+            retry(few)
+        st.rerun()
     if not ss.turns:
         welcome()
     for i, t in enumerate(ss.turns):
@@ -380,9 +402,13 @@ def field(col, k, ff, errors):
 
 
 def prediction():
-    drivers, races = choices()
-    if ss.pred.get("case") and "ff" not in ss.pred:
-        load(ss.pred["case"])
+    try:
+        drivers, races = choices()
+        if ss.pred.get("case") and "ff" not in ss.pred:
+            load(ss.pred["case"])
+    except GRAPH_ERRORS:                             # Neo4j down: a message, not a traceback (S5-03)
+        st.warning(GRAPH_DOWN)
+        return
     ff = ss.pred.get("ff")
     if ss.turns and st.sidebar.button("← Back to chat", width="stretch"):
         ss.goto = "Chat"
@@ -390,6 +416,12 @@ def prediction():
     a, b, c = st.columns([2, 3, 1], vertical_alignment="bottom")
     d = a.selectbox("Driver", [None, *drivers], key="sel_driver", format_func=lambda k: drivers.get(k, "hypothetical"))
     r = b.selectbox("Race", [None, *races], key="sel_race", format_func=lambda k: races.get(k, "not given (manual)"))
+    case = ss.pred.get("case") or {}
+    if case and (d, r) != (case.get("driver"), case.get("race")):
+        # the driver or race was changed but not loaded: the form no longer describes the race loaded before, so it
+        # becomes a manual entry (the values stay, as the user's): no facts, no actual finish, no field check of that
+        # race, and the old result goes. "Load from graph" fetches the new driver / race (S5-01)
+        ss.pred, ff = {}, None
     if c.button("Load from graph", disabled=r is None, width="stretch"):
         # keep the grid / pit lane the user entered (typed, or given in the chat): only a grey default is recomputed
         # for the new driver / race, with experience and the form rates (brief 4a: the user can edit any value)
@@ -439,7 +471,11 @@ def prediction():
             ex = predict_and_explain(row, fld, unknown)
             src = {k: ff["source"][k] if ff and row[k] == ff["features"][k] else "user" for k in FEATURES}
             f2 = {**(ff or {"race": None, "team": None, "driver": None, "field": None}), "features": row, "source": src}
-            ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few, budget=APP_BUDGET), actual(ff))
+            try:                                     # the pre-race facts and the actual finish come from the graph
+                ss.pred["out"] = (ex, explain_row(f2, ex, context(f2, ex), model, few, budget=APP_BUDGET), actual(ff))
+            except GRAPH_ERRORS:
+                st.warning(GRAPH_DOWN)
+                return
     if ss.pred.get("out"):
         results(*ss.pred["out"], drivers.get(d) or "A hypothetical driver", races.get(r))
 
