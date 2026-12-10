@@ -13,9 +13,15 @@
 
 ## 1. System architecture
 
-![System architecture](architecture/architecture_current.png)
+![System overview](architecture/architecture_overview.png)
 
-*Figure 1. `docs/architecture/architecture_current.png` (source: `architecture_current.mmd`).*
+*Figure 1. System overview: question path (top, steps 1–6) and prediction path (bottom, steps A–E), sharing one
+read-only Neo4j graph (`docs/architecture/architecture_overview.svg`).*
+
+![System architecture, detailed](architecture/architecture_current.png)
+
+*Figure 2. Detailed view of the same system: every block with its file, function and key settings
+(`docs/architecture/architecture_current.svg`, source: `architecture_current.mmd`).*
 
 - **Two workflows, one knowledge graph.** Questions and predictions both read Milestone 2 Neo4j graph
     through one connection (`graph/db.py`). The graph is read-only. No label or relationship was renamed, removed or

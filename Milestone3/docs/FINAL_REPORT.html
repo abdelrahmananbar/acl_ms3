@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Milestone 3 – Final report: F1 Graph-RAG assistant and podium-prediction explainer</title><style>@page{size:A4;margin:12mm 12mm 13mm 12mm}
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Milestone 3 Final report: F1 Graph-RAG assistant and podium-prediction explainer</title><style>@page{size:A4;margin:12mm 12mm 13mm 12mm}
 body{font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:9pt;line-height:1.38;color:#1b1b1b;margin:0}
 h1{font-size:17pt;color:#b00010;margin:0 0 2mm}
 h2{font-size:12pt;margin:5mm 0 2mm;padding:1mm 2.5mm;background:#1d2733;color:#fff;border-left:4px solid #e10600;
@@ -14,14 +14,8 @@ pre{background:#f4f5f7;border:1px solid #d8dce2;padding:1.6mm 2.4mm;white-space:
 pre code{background:none;padding:0;font-size:7.8pt}
 img{max-width:100%;page-break-inside:avoid;display:block;margin:1mm 0}
 details summary{font-weight:600;color:#555;font-size:8.4pt;margin-top:1mm}
-</style></head><body><h1 id="milestone-3-final-report-f1-graph-rag-assistant-and-podium-prediction-explainer">Milestone 3 – Final report: F1 Graph-RAG assistant and podium-prediction explainer</h1>
-<p><strong>Team 119</strong> · branch <code>Milestone3</code> · paths are relative to <code>Milestone3/</code>.</p>
-<blockquote>
-<p><strong>Draft status (9 December 2026).</strong> Every number in this draft comes from a committed file, named next to it.
-Boxes marked <strong>⚠ PENDING S3</strong> depend on the Section 3 decisions (OI-01…OI-06) and the evaluation rerun
-(<code>python llm/compare_models.py --save final</code>). Replace those numbers after the rerun, then delete the boxes.
-Boxes marked <strong>TODO (team)</strong> need information only the team has.</p>
-</blockquote>
+</style></head><body><h1 id="milestone-3-final-report-f1-graph-rag-assistant-and-podium-prediction-explainer">Milestone 3 Final report: F1 Graph-RAG assistant and podium-prediction explainer</h1>
+<p><strong>Team 119</strong>, paths are relative to <code>Milestone3/</code>.</p>
 <table>
 <thead>
 <tr>
@@ -33,40 +27,44 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 <tbody>
 <tr>
 <td>1. Intent classification and entity extraction</td>
-<td><strong>TODO (team)</strong></td>
+<td><strong>TODO</strong></td>
 <td><code>docs/PART1_REPORT.md</code></td>
 </tr>
 <tr>
 <td>2. Graph retrieval, prediction, QA test set, error analysis</td>
-<td><strong>TODO (team)</strong></td>
+<td><strong>TODO</strong></td>
 <td><code>docs/PART2_REPORT.md</code>, <code>docs/PART4_REPORT.md</code></td>
 </tr>
 <tr>
 <td>3. LLM layer</td>
-<td><strong>TODO (team)</strong></td>
+<td><strong>TODO</strong></td>
 <td><code>docs/PART3_REPORT.md</code></td>
 </tr>
 <tr>
 <td>4. Session state, integration and the Streamlit app</td>
-<td><strong>TODO (team)</strong></td>
+<td><strong>TODO</strong></td>
 <td><code>README.md</code>, this report §7</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="1-system-architecture">1. System architecture</h2>
-<p><img alt="System architecture" src="architecture/architecture_current.png" /></p>
-<p><em>Figure 1. <code>docs/architecture/architecture_current.png</code> (source: <code>architecture_current.mmd</code>).</em></p>
+<p><img alt="System overview" src="architecture/architecture_overview.png" /></p>
+<p><em>Figure 1. System overview: question path (top, steps 1–6) and prediction path (bottom, steps A–E), sharing one
+read-only Neo4j graph (<code>docs/architecture/architecture_overview.svg</code>).</em></p>
+<p><img alt="System architecture, detailed" src="architecture/architecture_current.png" /></p>
+<p><em>Figure 2. Detailed view of the same system: every block with its file, function and key settings
+(<code>docs/architecture/architecture_current.svg</code>, source: <code>architecture_current.mmd</code>).</em></p>
 <ul>
-<li><strong>Two workflows, one knowledge graph.</strong> Questions and predictions both read the unchanged Milestone 2 Neo4j graph
-    through one connection (<code>graph/db.py</code>). The graph is read-only; no label or relationship was renamed, removed or
+<li><strong>Two workflows, one knowledge graph.</strong> Questions and predictions both read Milestone 2 Neo4j graph
+    through one connection (<code>graph/db.py</code>). The graph is read-only. No label or relationship was renamed, removed or
     added.</li>
 <li><strong>Question answering:</strong><ol>
 <li><strong>Interface:</strong> the user writes in the chat (<code>app.py</code>, <code>ui.py</code>).</li>
 <li><strong>Input preprocessing</strong> (<code>intent/session.py</code>):<ul>
-<li>scope guard (rules);</li>
-<li>intent classifier: qwen3.8-27b, or the rule classifier if the API fails;</li>
-<li>entity extraction and the session cache;</li>
+<li>scope guard (rules),</li>
+<li>intent classifier: qwen3.8-27b, or the rule classifier if the API fails,</li>
+<li>entity extraction and the session cache,</li>
 <li>routing: answer, clarify, refuse, rephrase or predict.</li>
 </ul>
 </li>
@@ -77,16 +75,17 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 </ol>
 </li>
 <li><strong>Prediction (separate path):</strong><ol>
-<li>pre-race features from the graph, <code>date &lt; race date</code> (<code>prediction/features.py</code>);</li>
-<li>validation;</li>
-<li>the saved Milestone 1 model (<code>artifacts/podium_model.joblib</code>, never refit);</li>
-<li>live SHAP and LIME;</li>
-<li>a context with pre-race graph facts;</li>
+<li>pre-race features from the graph, <code>date &lt; race date</code> (<code>prediction/features.py</code>),</li>
+<li>validation,</li>
+<li>the saved Milestone 1 model (<code>artifacts/podium_model.joblib</code>, never refit),</li>
+<li>live SHAP and LIME,</li>
+<li>a context with pre-race graph facts,</li>
 <li>a language-model explanation (<code>prediction/explain.py</code>).</li>
 </ol>
 </li>
 <li><strong>Failure paths:</strong><ul>
-<li>A failed model call shows "API connection error" plus an answer worded directly from the rows.</li>
+<li>A failed model call shows "API connection error" plus an answer worded directly from the rows. A "Try the models
+again" button re-asks only the failed model(s).</li>
 <li>Empty rows get a fixed "no data" answer without a model call.</li>
 <li>A Neo4j outage shows a "not reachable" message.</li>
 </ul>
@@ -96,8 +95,8 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 <h2 id="2-question-types-and-examples">2. Question types and examples</h2>
 <p><strong>12 intents:</strong></p>
 <ul>
-<li>the 7 rows of the brief's table;</li>
-<li>3 extra intents: <code>driver_profile</code>, <code>home_advantage</code>, <code>constructor_profile</code>;</li>
+<li>the 7 rows of the brief's table,</li>
+<li>3 extra intents: <code>driver_profile</code>, <code>home_advantage</code>, <code>constructor_profile</code>,</li>
 <li><code>podium_prediction</code> and <code>out_of_scope</code>.</li>
 </ul>
 <p>The 10 answerable intents have <strong>49 question types</strong>, each with its own template (<code>data/intents.json</code>,
@@ -107,7 +106,7 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 <thead>
 <tr>
 <th>Intent</th>
-<th>Entities its question types need (required; <em>optional</em>)</th>
+<th>Entities its question types need (required/ <em>optional</em>)</th>
 <th>Example</th>
 <th>Template</th>
 <th>Result of the template</th>
@@ -116,14 +115,14 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 <tbody>
 <tr>
 <td>driver_performance</td>
-<td>driver, season, circuit, team, Grand Prix; <em>season range</em></td>
+<td>driver, season, circuit, team, Grand Prix/ <em>season range</em></td>
 <td>How many podiums did Leclerc get in 2022?</td>
 <td><code>dp_season_stats</code></td>
 <td>driver: Charles Leclerc; race_entries: 22; points: 291.0; wins: 3; podiums: 11</td>
 </tr>
 <tr>
 <td>constructor_performance</td>
-<td>team, season, circuit; <em>season range</em></td>
+<td>team, season, circuit/ <em>season range</em></td>
 <td>How many points did McLaren score in 2023?</td>
 <td><code>cp_season_stats</code></td>
 <td>team: McLaren; races: 22; car_entries: 44; points: 266.0; wins: 0</td>
@@ -137,21 +136,21 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 </tr>
 <tr>
 <td>race_circuit_facts</td>
-<td>Grand Prix, season, circuit; <em>season range</em></td>
+<td>Grand Prix, season, circuit/ <em>season range</em></td>
 <td>Who won the 2019 German Grand Prix?</td>
 <td><code>rc_winner_podium</code></td>
 <td>position: 1; driver: Max Verstappen; team: Red Bull; race_time: 1:44:31.275; points: 26.0 (+2 rows)</td>
 </tr>
 <tr>
 <td>qualifying_grid</td>
-<td>Grand Prix, season, driver; <em>circuit, season range</em></td>
+<td>Grand Prix, season, driver/ <em>circuit, season range</em></td>
 <td>Who was on pole for the 2023 Monaco Grand Prix?</td>
 <td><code>qg_race_pole</code></td>
 <td>started_from_pole: Max Verstappen; team: Red Bull; race_finish: 1; fastest_in_qualifying: Max Verstappen</td>
 </tr>
 <tr>
 <td>pit_stops</td>
-<td>Grand Prix, season, driver; <em>team, 2nd team, 2nd driver</em></td>
+<td>Grand Prix, season, driver/ <em>team, 2nd team, 2nd driver</em></td>
 <td>What was the fastest pit stop at the 2023 Qatar Grand Prix?</td>
 <td><code>ps_fastest_in_race</code></td>
 <td>driver: Oscar Piastri; lap: 43; stop_number: 3; duration: 27.489 (+4 rows)</td>
@@ -172,14 +171,14 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 </tr>
 <tr>
 <td>home_advantage</td>
-<td>driver, nationality; <em>Grand Prix, circuit, season range</em></td>
+<td>driver, nationality/ <em>Grand Prix, circuit, season range</em></td>
 <td>Does Lewis Hamilton get more podiums at home than away?</td>
 <td><code>ha_home_vs_away</code></td>
 <td>driver: Lewis Hamilton; nationality: British; venue: home; starts: 19; wins: 9 (+1 row)</td>
 </tr>
 <tr>
 <td>constructor_profile</td>
-<td>team, nationality; <em>season range</em></td>
+<td>team, nationality/ <em>season range</em></td>
 <td>Where is McLaren from and since when has it raced in F1?</td>
 <td><code>cf_bio</code></td>
 <td>team: McLaren (+ family); nationality: British; seasons: 59; races_entered: 973</td>
@@ -200,21 +199,10 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
 </tr>
 </tbody>
 </table>
-<p><strong>Coverage of the brief:</strong></p>
-<ul>
-<li>≥10 question types: <strong>12 intents / 49 types</strong>.</li>
-<li>≥3 crossing two or more hops: <strong>46 of 49</strong>, 37 of them three or more. Hops = the longest relationship chain in the
-    template, recomputed from the Cypher (<code>intents.json</code>).</li>
-<li>≥2 taking more than one entity: <strong>21</strong>.</li>
-<li>≥6 new compared with the five MS2 queries: <strong>44</strong>.</li>
-<li>Each intent has 5 genuinely different question types.</li>
-</ul>
-<p>Five of the results above were rechecked against the Kaggle CSVs: equal. Points are Grand Prix points as stored
-(no sprints); the scope note in the prompt says so.</p>
 <p><strong>Template design</strong> (<code>docs/PART2_REPORT.md</code> §3):</p>
 <ul>
 <li><strong>Parameters only:</strong> user text never enters the Cypher.</li>
-<li>One template serves every value of its entities; optional entities are <code>null</code>.</li>
+<li>One template serves every value of its entities/ optional entities are <code>null</code>.</li>
 <li>Named columns.</li>
 <li>A row-order note for every multi-row result.</li>
 <li>A deterministic last sort key.</li>
@@ -229,14 +217,14 @@ Boxes marked <strong>TODO (team)</strong> need information only the team has.</p
     4,000-term lexicon built from the CSVs.</li>
 <li><strong>Neural, two kinds, both evaluated:</strong><ul>
 <li><strong>Embedding similarity</strong> (<code>embedding_classifier.py</code>):<ul>
-<li>5 sentence-embedding models;</li>
-<li>nearest example (max) or intent centroid;</li>
-<li>entity masking;</li>
+<li>5 sentence-embedding models,</li>
+<li>nearest example (max) or intent centroid,</li>
+<li>entity masking,</li>
 <li>minimum score and margin tuned by leave-one-out on the build examples only.</li>
 </ul>
 </li>
 <li><strong>LLM classification</strong> (<code>llm_classifier.py</code>):<ul>
-<li>4 Groq models;</li>
+<li>4 Groq models,</li>
 <li>one label or "rephrase".</li>
 </ul>
 </li>
@@ -387,8 +375,7 @@ honest score.</p>
 <p>† Replay of saved predictions through the deployed logic, so not blind. A live rerun of the deployed chain gave
 16/16 on the vague set.</p>
 <h3 id="34-confusion-matrices">3.4 Confusion matrices</h3>
-<p>The matrices exist for every approach and set (<code>results/intent/**/confusion_*.{csv,png}</code>). Since the Section 1 fix,
-each one sums to n, with off-label and "rephrase" predictions kept as columns. Shown here: the rule-based and the
+<p>The matrices exist for every approach and set (<code>results/intent/**/confusion_*.{csv,png}</code>). Each one sums to n, with off-label and "rephrase" predictions kept as columns. Shown here: the rule-based and the
 deployed neural classifier on the development set and on the final blind set.</p>
 <table>
 <thead>
@@ -428,8 +415,8 @@ deployed neural classifier on the development set and on the final blind set.</p
     races (renamed Grands Prix handled), seasons and ranges ("the 80s", "since 2010", "from 2018 into 2019"),
     nationalities, grid slot, pit-lane start.</li>
 <li><strong>Ambiguity is asked, never guessed:</strong><ul>
-<li>"Schumacher" → "Michael, Ralf or Mick Schumacher?";</li>
-<li>names that are both a driver and a team are settled by context or asked;</li>
+<li>"Schumacher" → "Michael, Ralf or Mick Schumacher?",</li>
+<li>names that are both a driver and a team are settled by context or asked,</li>
 <li>a typo corrected into a name is always confirmed.</li>
 </ul>
 </li>
@@ -461,21 +448,21 @@ deployed neural classifier on the development set and on the final blind set.</p
 <h2 id="4-graph-retrieval">4. Graph retrieval</h2>
 <p><strong>Evaluation</strong> (<code>graph/run_templates.py</code>):</p>
 <ul>
-<li>65 answerable set #1 questions run end to end: 0 Cypher errors, 0 unexpected empty results;</li>
+<li>65 answerable set #1 questions run end to end: 0 Cypher errors, 0 unexpected empty results.</li>
 <li><code>no_data</code> questions return no row.</li>
 </ul>
-<p><strong>Cross-check against the CSVs</strong> (Section 2 audit):</p>
+<p><strong>Cross-check against the CSVs</strong>:</p>
 <ul>
-<li>exact match, including the order of ties;</li>
+<li>exact match, including the order of ties,</li>
 <li>grid-gain signs correct in 479 races.</li>
 </ul>
 <p><strong>Retrieval trace in the app:</strong></p>
 <ul>
-<li>intent and entities;</li>
+<li>intent and entities,</li>
 <li>the subgraph behind the rows: a drawing, a node table, an edge table, and relationship statements such as
-    <code>(Result)-[:BY_DRIVER]-&gt;(Driver)</code>;</li>
-<li>just the value for a single aggregate;</li>
-<li>the Cypher with <strong>all</strong> its parameters, the fixed ones included;</li>
+    <code>(Result)-[:BY_DRIVER]-&gt;(Driver)</code>,</li>
+<li>just the value for a single aggregate,</li>
+<li>the Cypher with <strong>all</strong> its parameters, the fixed ones included,</li>
 <li>the raw rows.</li>
 </ul>
 <h2 id="5-llm-layer-and-model-comparison">5. LLM layer and model comparison</h2>
@@ -487,30 +474,31 @@ deployed neural classifier on the development set and on the final blind set.</p
 </blockquote>
 <p><strong>Context</strong> (user message):</p>
 <ul>
-<li>the question;</li>
-<li>the detected intent and question type;</li>
-<li>the entities (JSON);</li>
-<li>the result rows (JSON, with the row count);</li>
-<li>the question type's <strong>scope note</strong>;</li>
+<li>the question,</li>
+<li>the detected intent and question type,</li>
+<li>the entities (JSON),</li>
+<li>the result rows (JSON, with the row count),</li>
+<li>the question type's <strong>scope note</strong>,</li>
 <li>session notes: an assumption made, team names grouped together, row order.</li>
 </ul>
 <p><strong>Task</strong> (system message, 7 rules):</p>
 <ol>
 <li>Use only the context.</li>
 <li>Quote numbers exactly; compute no new totals.</li>
-<li>Add no name, count, date or record that is not in the results.</li>
+<li>Add no name, count, date or record that is not in the results. <strong>Never count the rows yourself or state a total
+    that is not a value in the results; never add a fact the results do not state (titles, championships, other
+    races).</strong></li>
 <li>Empty or insufficient results: reply exactly "The knowledge graph has no data for that." plus what was searched.</li>
 <li>End with the scope of the figures.</li>
 <li>Follow the row-order notes.</li>
-<li>2–4 conversational sentences.</li>
+<li>2–4 conversational sentences, <strong>in this order: the direct answer, the other rows, a last sentence on the scope</strong>.</li>
 </ol>
-<p><strong>Few-shot</strong> adds 4 worked turns built from real graph rows: a single figure, a comparison, a pit-stop list and an
-empty result. <strong>Zero-shot</strong> is the same prompt without them.</p>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-01).</strong> If the team adds the rule "never count rows or list items yourself; never add a fact the
-results do not state", add it to the task list above. Evidence: §10, qwen Q43 and gpt-oss-120b "World Championship
-title".</p>
-</blockquote>
+<p><strong>LIST line.</strong> When the results have more than one row, the context adds, just before the scope note: "LIST: if these
+rows answer the question, name every row, each with the value the question asks about, in the order given." The words
+"if these rows answer the question" keep the model free to say "no data" when the rows are about something else.</p>
+<p><strong>Few-shot</strong> adds 4 worked turns built from real graph rows: a single figure, a comparison, a pit-stop list naming
+all 5 rows, and an empty result. <strong>Zero-shot</strong> is the same prompt without them. The bold parts are the changes
+measured in §11 (v5, v6), where every earlier version is kept in <code>results/llm/prompt_versions/</code>.</p>
 <p><strong>API key and failures:</strong></p>
 <ul>
 <li>Keys come from <code>.env</code> / environment variables and are never committed or printed. <code>llm/groq_client.py</code> rotates
@@ -521,9 +509,9 @@ title".</p>
 </ul>
 <p><strong>Logging:</strong> <code>logs/turns.jsonl</code> records every turn:</p>
 <ul>
-<li>message, intent, question type, entities;</li>
-<li>template, Cypher, parameters, rows;</li>
-<li>the full prompt, the model, the answer, the raw answer, the error;</li>
+<li>message, intent, question type, entities,</li>
+<li>template, Cypher, parameters, rows,</li>
+<li>the full prompt, the model, the answer, the raw answer, the error,</li>
 <li>latency and input / output tokens.</li>
 </ul>
 <h3 id="52-models">5.2 Models</h3>
@@ -570,11 +558,11 @@ title".</p>
 </table>
 <ul>
 <li><strong>Same prompts and context:</strong> every model gets the same messages for a turn. In the evaluation, 0 of 150
-    (turn × mode) contexts differ across models; in the app log, 101/101 turn pairs are identical.</li>
+    (turn × mode) contexts differ across models. In the app log, 101/101 turn pairs are identical.</li>
 <li><strong>Settings:</strong> temperature 0 for the evaluation (0.2 in the app) and <code>max_tokens</code> 500 for all.</li>
 </ul>
 <h3 id="53-metrics">5.3 Metrics</h3>
-<p>The script is <code>llm/compare_models.py</code>; the metric code is <code>checks()</code> and <code>summarise()</code>.</p>
+<p>The script is <code>llm/compare_models.py</code>. The metric code is <code>checks()</code> and <code>summarise()</code>.</p>
 <table>
 <thead>
 <tr>
@@ -593,7 +581,7 @@ title".</p>
 </tr>
 <tr>
 <td><strong>Out-of-scope refusal</strong></td>
-<td>Reported as three columns: out-of-scope questions refused by the pipeline (no model call); insufficient context → "no data"; empty rows → "no data"</td>
+<td>Reported as three columns: out-of-scope questions refused by the pipeline (no model call)/ insufficient context → "no data"/ empty rows → "no data"</td>
 </tr>
 <tr>
 <td><strong>Explanation fidelity</strong></td>
@@ -611,32 +599,27 @@ title".</p>
 </table>
 <p><strong>Extras:</strong></p>
 <ul>
-<li>precision and F1 next to correctness;</li>
-<li>the scope sentence (<code>scope_ok</code>);</li>
-<li>tokens per correct answer;</li>
-<li>stability at temperature 0.2;</li>
+<li>precision and F1 next to correctness,</li>
+<li>the scope sentence (<code>scope_ok</code>),</li>
+<li>tokens per correct answer,</li>
+<li>stability at temperature 0.2,</li>
 <li>an LLM judge from another family (Gemini): faithfulness, relevance, and agreement with the automatic checks.</li>
 </ul>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-03, OI-04, OI-05).</strong> The three refusal columns, the checker fixes (month names such as "May"
-read as drivers, "Formula <strong>1</strong>" read as a number) and <code>request_s</code> should be produced by the script in the rerun.
-The values below were split by hand from <code>answers_qa.csv</code>.</p>
-</blockquote>
+<p><strong>Checker fixes before the rerun:</strong> a month inside a date ("7 May 1985") is no longer read as the driver May or
+the team March, and the "1" of "Formula 1" / "F1" is not a number. On the earlier answers this turned 20 false
+failures into passes and created no new failure. The script writes the three refusal columns (<code>oos_refused</code>,
+<code>insufficient_no_data</code>, <code>empty_no_data</code>) and <code>request_s</code> itself.</p>
 <h3 id="54-results">5.4 Results</h3>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-02 rerun).</strong> The table below is the <strong>latest committed run</strong>:</p>
-<ul>
-<li><code>results/llm/summary_qa.csv</code>: 73 conversations / 83 turns, 75 model answers per model and mode;</li>
-<li>it was run <strong>before</strong> the Section 2 scope-note changes and the Section 3 prompt rule.</li>
-</ul>
-<p>After <code>--save final</code>, rebuild this table from the new <code>summary_final.csv</code> and keep the same columns.</p>
-</blockquote>
+<p><strong>Final prompt (v6), 83-turn set, 75 model answers per model and mode, 0 API errors.</strong> Source:
+<code>results/llm/summary_final.csv</code> (= <code>summary_v6_83.csv</code>), answers in <code>answers_qa_final.csv</code>. Fidelity from
+<code>results/prediction/summary.csv</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Model</th>
 <th>Mode</th>
 <th>Correct.</th>
+<th>F1</th>
 <th>Numbers ok</th>
 <th>Names ok</th>
 <th>Grounded</th>
@@ -654,262 +637,314 @@ The values below were split by hand from <code>answers_qa.csv</code>.</p>
 <td><strong>qwen3.8-27b</strong></td>
 <td>few-shot</td>
 <td><strong>0.936</strong></td>
-<td>0.960</td>
+<td><strong>0.960</strong></td>
+<td>1.000</td>
+<td>1.000</td>
 <td>0.987</td>
-<td>0.947</td>
-<td><strong>0.920</strong></td>
+<td><strong>0.933</strong></td>
 <td>4/4</td>
 <td>6/6</td>
 <td>4/4</td>
 <td>1.000</td>
-<td>2.51 / 1.23 s</td>
-<td>1,944 / 83</td>
+<td>1.05 / 1.05 s</td>
+<td>2,113 / 89</td>
 </tr>
 <tr>
 <td></td>
 <td>zero-shot</td>
-<td>0.850</td>
-<td>0.973</td>
-<td>0.973</td>
-<td>0.893</td>
-<td>0.787</td>
+<td>0.880</td>
+<td>0.908</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.960</td>
+<td>0.813</td>
 <td>4/4</td>
 <td>6/6</td>
 <td>4/4</td>
 <td>0.958</td>
-<td>2.41 / 1.33 s</td>
-<td>583 / 72</td>
+<td>1.05 / 1.05 s</td>
+<td>665 / 81</td>
 </tr>
 <tr>
 <td>gpt-oss-120b</td>
 <td>few-shot</td>
-<td>0.801</td>
-<td>0.987</td>
-<td>0.987</td>
-<td>0.947</td>
-<td>0.827</td>
+<td>0.890</td>
+<td>0.920</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.973</td>
+<td>0.867</td>
 <td>4/4</td>
-<td>4/6</td>
+<td>5/6</td>
 <td>4/4</td>
 <td>1.000</td>
-<td>1.75 / 1.19 s</td>
-<td>1,791 / 91</td>
+<td>1.00 / 0.99 s</td>
+<td>1,949 / 113</td>
 </tr>
 <tr>
 <td></td>
 <td>zero-shot</td>
-<td>0.769</td>
+<td>0.854</td>
+<td>0.899</td>
+<td>1.000</td>
 <td>1.000</td>
 <td>0.987</td>
-<td><strong>0.987</strong></td>
-<td>0.907</td>
+<td>0.827</td>
 <td>4/4</td>
 <td>6/6</td>
 <td>4/4</td>
 <td>1.000</td>
-<td>3.44 / 1.22 s</td>
-<td>597 / 105</td>
+<td>0.97 / 0.97 s</td>
+<td>678 / 112</td>
 </tr>
 <tr>
 <td>gpt-oss-20b</td>
 <td>few-shot</td>
-<td>0.772</td>
+<td>0.852</td>
+<td>0.898</td>
+<td>1.000</td>
+<td>1.000</td>
 <td>0.973</td>
-<td>0.973</td>
-<td>0.920</td>
-<td>0.667</td>
+<td>0.440</td>
 <td>4/4</td>
 <td>5/6</td>
 <td>4/4</td>
 <td>0.958</td>
-<td>1.24 / 1.09 s</td>
-<td>1,791 / 84</td>
+<td>0.92 / 0.92 s</td>
+<td>1,949 / 90</td>
 </tr>
 <tr>
 <td></td>
 <td>zero-shot</td>
-<td>0.803</td>
+<td>0.885</td>
+<td>0.917</td>
 <td>1.000</td>
 <td>1.000</td>
-<td>1.000</td>
-<td>0.693</td>
+<td>0.987</td>
+<td>0.573</td>
 <td>4/4</td>
 <td>6/6</td>
 <td>4/4</td>
 <td>0.958</td>
-<td>0.98 / 1.02 s</td>
-<td>597 / 84</td>
+<td>0.75 / 0.74 s</td>
+<td>678 / 101</td>
 </tr>
 <tr>
 <td>allam-2-7b</td>
 <td>few-shot</td>
-<td>0.731</td>
-<td>0.880</td>
-<td>0.880</td>
-<td>0.680</td>
-<td>0.587</td>
+<td>0.716</td>
+<td>0.755</td>
+<td>0.813</td>
+<td>0.947</td>
+<td>0.693</td>
+<td>0.493</td>
 <td>4/4</td>
-<td>0/6</td>
+<td>1/6</td>
 <td>0/4</td>
 <td>1.000</td>
-<td>4.84 / 0.98 s</td>
-<td>2,109 / 90</td>
+<td>0.64 / 0.62 s</td>
+<td>2,283 / 93</td>
 </tr>
 <tr>
 <td></td>
 <td>zero-shot</td>
-<td>0.824</td>
-<td>0.773</td>
-<td>0.893</td>
-<td>0.627</td>
-<td>0.867</td>
+<td>0.808</td>
+<td>0.841</td>
+<td>0.813</td>
+<td>0.933</td>
+<td>0.693</td>
+<td>0.747</td>
 <td>4/4</td>
 <td>0/6</td>
 <td>4/4</td>
 <td>0.938</td>
-<td>1.18 / 1.03 s</td>
-<td>630 / 134</td>
+<td>0.62 / 0.62 s</td>
+<td>715 / 162</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Sources:</strong></p>
 <ul>
-<li><code>summary_qa.csv</code>; the three refusal columns come from <code>answers_qa.csv</code> by category;</li>
-<li>fidelity from <code>results/prediction/summary.csv</code>;</li>
-<li>out-of-scope questions are refused by the pipeline, so they are 4/4 for every model by design;</li>
-<li>in the app, empty rows no longer reach a model (fixed answer), so "Empty → no data" is 4/4 for every model after
-    the rerun.</li>
+<li>Out-of-scope questions are refused by the pipeline before any model call, so they are 4/4 for every model by
+    design. In the app, empty rows get a fixed "no data" answer without a model call. The evaluation still asks the
+    model, to test it.</li>
+<li>Explanation fidelity is measured on the 16 prediction cases (§6), and the explanation prompt did not change.</li>
+<li>One answer moves a share by 0.013 (1/75), while one insufficient item by 0.167 (1/6).</li>
 </ul>
-<p><strong>LLM judge</strong> (<code>llm/judge.py</code>, Gemini; <code>results/llm/judge_summary.csv</code>), few-shot:</p>
+<p><strong>LLM judge</strong> (<code>llm/judge.py</code>. Gemini, a family not among the compared models, temperature 0. It sees the question,
+the context the model saw and the answers, shuffled and unlabelled). Run on the v6 answers, 75 per model and mode
+(<code>results/llm/judge_summary.csv</code>):</p>
 <table>
 <thead>
 <tr>
 <th>Model</th>
+<th>Mode</th>
 <th>Judge faithfulness</th>
-<th>Relevance (1–5)</th>
+<th>Answer relevance (1–5)</th>
 <th>Agreement with the grounded check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>qwen</td>
-<td>0.973</td>
-<td>4.89</td>
-<td>0.947</td>
+<td><strong>qwen3.8-27b</strong></td>
+<td>few-shot</td>
+<td><strong>0.973</strong></td>
+<td><strong>4.84</strong></td>
+<td><strong>0.987</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>zero-shot</td>
+<td>0.920</td>
+<td>4.69</td>
+<td>0.960</td>
 </tr>
 <tr>
 <td>gpt-oss-120b</td>
+<td>few-shot</td>
+<td><strong>0.973</strong></td>
+<td>4.75</td>
 <td>0.973</td>
-<td>4.67</td>
+</tr>
+<tr>
+<td></td>
+<td>zero-shot</td>
+<td>0.907</td>
+<td>4.79</td>
 <td>0.920</td>
 </tr>
 <tr>
 <td>gpt-oss-20b</td>
-<td>0.920</td>
-<td>4.61</td>
-<td>0.920</td>
+<td>few-shot</td>
+<td>0.947</td>
+<td>4.63</td>
+<td>0.947</td>
 </tr>
 <tr>
-<td>allam</td>
+<td></td>
+<td>zero-shot</td>
+<td>0.840</td>
+<td>4.65</td>
+<td>0.853</td>
+</tr>
+<tr>
+<td>allam-2-7b</td>
+<td>few-shot</td>
 <td>0.520</td>
-<td>3.45</td>
-<td>0.627</td>
+<td>3.43</td>
+<td>0.667</td>
+</tr>
+<tr>
+<td></td>
+<td>zero-shot</td>
+<td>0.507</td>
+<td>3.61</td>
+<td>0.680</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Stability at the app's temperature 0.2</strong> (<code>results/llm/stability.csv</code>, few-shot, 75 pairs), same facts as the
-temperature-0 run: qwen 0.96, gpt-oss-20b 0.96, gpt-oss-120b 0.88, allam 0.80.</p>
-<p><strong>Findings</strong> (to re-check after the rerun):</p>
 <ul>
-<li><strong>qwen3.8-27b few-shot is the best overall:</strong> highest correctness (0.936) and scope (0.920); all 6 insufficient
-    items answered "no data"; judge faithfulness 0.973. It is the default Model A.</li>
-<li><strong>gpt-oss-120b is the most faithful</strong> zero-shot (grounded 0.987) but less complete: its answers leave out values
-    from rows 2–3. It is the default Model B.</li>
-<li><strong>allam-2-7b is not reliable:</strong><ul>
-<li>it adds numbers and names that are not in the rows;</li>
-<li>it answers every insufficient item from memory (0/6);</li>
-<li>few-shot makes it worse.</li>
+<li><strong>The judge confirms the ranking of the automatic checks:</strong> qwen and gpt-oss-120b few-shot are the most faithful
+    (0.973), allam the least (about 0.5). Judge faithfulness is higher few-shot than zero-shot for every model; relevance
+    only for qwen.</li>
+<li><strong>Agreement with the lexical grounded check: 0.873 on 600 answers.</strong> The 76 disagreements are listed in
+    <code>results/llm/judge_vs_checks.csv</code> for reading by hand. The judge catches wrong claims built from right values,
+    which the lexical check cannot; the lexical check is exact on numbers, which the judge sometimes is not.</li>
+<li><strong>Retrieval, judged per test item</strong> (<code>judge_rag.csv</code>): context recall 0.939 and context precision 0.929 on the 49
+    single questions, 1.000 on follow-ups and ambiguous names. The insufficient and empty items score 0 by design:
+    their rows do not answer the question, or there are none.</li>
 </ul>
-</li>
-<li><strong>Cost:</strong> few-shot needs about 3× the input tokens; latency is about the same once rate-limit waits are taken out
-    (<code>request_s</code> ≈ 1.0–1.3 s for every model).</li>
+<p><strong>Stability</strong> was measured once on the earlier prompt (<code>results/llm/stability.csv</code>: the same facts at temperature
+0.2 as at 0 in 96% of qwen's answers, 88% of gpt-oss-120b's, 80% of allam's). It was not rerun for v6.</p>
+<p><strong>Findings:</strong></p>
+<ul>
+<li><strong>qwen3.8-27b few-shot is the best overall:</strong> highest correctness (0.936), F1 (0.960) and scope (0.933); no
+    unsupported number or name; all 6 insufficient items answered "no data"; judge faithfulness 0.973 and relevance
+    4.84. It is the default Model A.</li>
+<li><strong>gpt-oss-120b is the second best:</strong> correctness 0.890 few-shot, fully faithful (numbers and names 1.000 in both
+    modes). Its one failure is the Norris–Sainz item answered from the Norris–Piastri rows (§10). Default Model B.</li>
+<li><strong>The three larger models now add no unsupported number or name in either mode</strong> (numbers ok and names ok 1.000).</li>
+<li><strong>gpt-oss-20b rarely states the specific scope</strong> (0.440 few-shot): it ends with the general 1950–2024 sentence.</li>
+<li><strong>allam-2-7b is not reliable:</strong> numbers ok 0.813, 1 of 6 insufficient items refused in few-shot and 0 in
+    zero-shot (it answers from memory), and 0 of 4 empty results few-shot.</li>
+<li><strong>Cost:</strong> few-shot needs about 3× the input tokens (2,113 vs 665 for qwen). Model latency is 0.6–1.1 s per answer for every model (<code>request_s</code>).</li>
 </ul>
 <h3 id="55-zero-shot-vs-few-shot">5.5 Zero-shot vs few-shot</h3>
-<p>Same models, same rows, same system message, temperature and token limit (300/300 contexts identical); few-shot adds
-only the 4 worked turns. Questions that copy a worked example are excluded (Jaccard &gt; 0.6).</p>
+<p>Same models, same rows, same system message, temperature and token limit (300/300 result lines identical). Few-shot
+adds only the 4 worked turns. Questions that copy a worked example are excluded (Jaccard &gt; 0.6). Final prompt (v6):</p>
 <table>
 <thead>
 <tr>
 <th>Model</th>
-<th>Correctness zero → few</th>
-<th>Grounded zero → few</th>
-<th>Scope zero → few</th>
+<th>Correctness, zero → few</th>
+<th>Grounded, zero → few</th>
+<th>Scope, zero → few</th>
+<th>Insufficient (no data), zero → few</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>qwen3.8-27b</td>
-<td>0.850 → <strong>0.936</strong></td>
-<td>0.893 → <strong>0.947</strong></td>
-<td>0.787 → <strong>0.920</strong></td>
+<td>0.880 → <strong>0.936</strong></td>
+<td>0.960 → <strong>0.987</strong></td>
+<td>0.813 → <strong>0.933</strong></td>
+<td>6/6 → 6/6</td>
 </tr>
 <tr>
 <td>gpt-oss-120b</td>
-<td>0.769 → 0.801</td>
-<td>0.987 → 0.947</td>
-<td>0.907 → 0.827</td>
+<td>0.854 → <strong>0.890</strong></td>
+<td>0.987 → 0.973</td>
+<td>0.827 → <strong>0.867</strong></td>
+<td>6/6 → 5/6</td>
 </tr>
 <tr>
 <td>gpt-oss-20b</td>
-<td>0.803 → 0.772</td>
-<td>1.000 → 0.920</td>
-<td>0.693 → 0.667</td>
+<td>0.885 → 0.852</td>
+<td>0.987 → 0.973</td>
+<td>0.573 → 0.440</td>
+<td>6/6 → 5/6</td>
 </tr>
 <tr>
 <td>allam-2-7b</td>
-<td>0.824 → 0.731</td>
-<td>0.627 → 0.680</td>
-<td>0.867 → 0.587</td>
+<td>0.808 → 0.716</td>
+<td>0.693 → 0.693</td>
+<td>0.747 → 0.493</td>
+<td>0/6 → 1/6</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Few-shot helps the model we deploy most.</strong> Zero-shot qwen often said "no data" when the rows existed but did not
-    look like what it expected ("the results are sorted by wins rather than podiums"). The worked empty-result example
-    taught it that "no data" is only for empty rows.</li>
-<li><strong>For the others, few-shot trades faithfulness for completeness</strong> or copies the examples' endings. allam even
-    copies names from the examples: "Lando Norris' teammate, Carlos Sainz Jr., had 23 wins".</li>
-<li><strong>Deployed: few-shot</strong>, because it is the best mode for the best model.</li>
+<li><strong>Few-shot helps the two models we deploy:</strong> qwen gains 0.056 correctness and 0.120 scope, gpt-oss-120b 0.036 and
+    0.040. Zero-shot qwen says "no data" more often when rows exist (no-data ok 0.960 vs 0.987).</li>
+<li><strong>It hurts the smaller models:</strong> gpt-oss-20b and allam lose correctness and scope, and copy the examples'
+    wording. Gpt-oss-120b and gpt-oss-20b each answer one insufficient item from the wrong rows in few-shot only.</li>
+<li><strong>Default on app: few-shot</strong>, the best mode for the best two models. Source: <code>summary_final.csv</code>.</li>
 </ul>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-02).</strong> Rebuild this table from the rerun.</p>
-</blockquote>
 <h2 id="6-podium-prediction-and-explanation">6. Podium prediction and explanation</h2>
 <p>The full chapter is <code>docs/PART4_REPORT.md</code>.</p>
-<p><strong>Inputs</strong> (brief 4a): the five MS1 inputs, plus the two "filled" markers MICE adds:</p>
+<p><strong>Inputs</strong> : the five MS1 inputs, plus the two "filled" markers MICE adds:</p>
 <ul>
-<li>starting grid (pit lane = field + 1);</li>
-<li>pit-lane start;</li>
-<li>driver's podium rate over the last 20 races;</li>
-<li>team's podium rate over the last 3 races;</li>
+<li>starting grid (pit lane = field + 1),</li>
+<li>pit-lane start,</li>
+<li>driver's podium rate over the last 20 races,</li>
+<li>team's podium rate over the last 3 races,</li>
 <li>driver experience: log(1 + previous starts).</li>
 </ul>
 <p><strong>Chat mode.</strong> The inputs are computed from the graph with the <strong>same functions that built the MS1 table</strong>. Only
 races dated strictly before the scored race are read. All <strong>24,705 of 24,705</strong> cars match the MS1 table.</p>
 <p><strong>Defaults</strong> are shown in grey:</p>
 <ul>
-<li>grid not given → the saved imputer's estimate, "about 8th";</li>
+<li>grid not given → the saved imputer's estimate, "about 8th",</li>
 <li>no previous race → the rate is marked "unknown" and filled by MICE, as in MS1.</li>
 </ul>
 <p><strong>Manual mode.</strong> <code>validate()</code> refuses, with a message under the field and <strong>no probability</strong>:</p>
 <ul>
-<li>missing values;</li>
+<li>missing values,</li>
 <li>values outside the training ranges (<code>artifacts/feature_ranges.json</code>: shares 0–1, grid 1–34, 0–403 previous
-    starts);</li>
-<li>a grid that does not fit the race;</li>
+    starts),</li>
+<li>a grid that does not fit the race,</li>
 <li>an empty rate not marked "unknown".</li>
 </ul>
-<p><strong>Prediction</strong> (brief 4b):</p>
+<p><strong>Prediction</strong> :</p>
 <ul>
 <li><strong>Model:</strong> the saved MS1 logistic regression (MICE → scaler → LR, C = 0.1), loaded from
     <code>artifacts/podium_model.joblib</code> and never refit.</li>
@@ -917,18 +952,23 @@ races dated strictly before the scored race are read. All <strong>24,705 of 24,7
     notebook's exact steps once, offline. It saves the file only if six MS1 figures match: threshold 0.334, test PR-AUC
     0.709, ROC-AUC 0.934, F1 0.665, and the others listed in PART4 §3. A second rebuild gives identical coefficients.</li>
 <li><strong>Class</strong> at the MS1 threshold <strong>0.3337</strong>.</li>
-<li><strong>Live SHAP</strong> (permutation, MS1 setup, seed 0; the contributions add up exactly to the probability) and <strong>live
+<li><strong>Seen and unseen races.</strong> The model was trained on 1950–2021 and tested on 2022–2024. The inputs never use the
+    scored race or later ones (no leakage), but for a 1950–2021 race the model saw its result as a training example,
+    so that probability is in-sample. Only 2022–2024 races are true unseen predictions (test PR-AUC 0.709). The view
+    is an explainer: for a past race it shows what the model would have said before the race, next to the actual
+    finish.</li>
+<li><strong>Live SHAP</strong> (permutation, MS1 setup, seed 0. The contributions add up exactly to the probability) and <strong>live
     LIME</strong> (<code>random_state</code> 42), shown side by side.</li>
 </ul>
-<p><strong>Explanation</strong> (brief 4c). The context holds:</p>
+<p><strong>Explanation</strong>. The context holds:</p>
 <ul>
-<li>the feature values and their sources;</li>
-<li>every non-zero SHAP contribution in percentage points;</li>
-<li>MS1 global importance;</li>
+<li>the feature values and their sources,</li>
+<li>every non-zero SHAP contribution in percentage points,</li>
+<li>MS1 global importance,</li>
 <li>pre-race graph facts (circuit record, last 5 finishes, team reliability, all dated before the race).</li>
 </ul>
 <p>The prompt asks for up / down and roughly how much, plain words, no causal language and nothing invented.</p>
-<p><strong>Evaluation</strong> (16 cases × 4 models × 2 modes = 128 explanations; <code>results/prediction/summary.csv</code>, judge in
+<p><strong>Evaluation</strong> (16 cases × 4 models × 2 modes = 128 explanations. <code>results/prediction/summary.csv</code>, judge in
 <code>judge_explanations_summary.csv</code>):</p>
 <table>
 <thead>
@@ -999,24 +1039,24 @@ races dated strictly before the scored race are read. All <strong>24,705 of 24,7
 <p>Deployed: qwen3.8-27b few-shot. allam's fidelity of 1.00 shows why fidelity alone is not enough: it names the right
 inputs with the wrong signs, the wrong race (40%) and the wrong verdict (56%).</p>
 <h2 id="7-user-interface">7. User interface</h2>
-<p>The app is Streamlit (<code>app.py</code>, <code>ui.py</code>; <code>README.md</code> says how to run it).</p>
+<p>The app is Streamlit (<code>app.py</code>, <code>ui.py</code>. <code>README.md</code> says how to run it).</p>
 <p><strong>Chat view:</strong></p>
 <ul>
-<li>the conversation, with clarifying questions and reply buttons in the same thread;</li>
+<li>the conversation, with clarifying questions and reply buttons in the same thread,</li>
 <li>Model A and Model B chosen in the sidebar, answering side by side, each labelled with its model id, latency and
-    tokens;</li>
+    tokens,</li>
 <li>a retrieval trace under each turn: intent and entities, the subgraph (drawing, node table, edge table, statements)
-    or just the value, Cypher and parameters, raw rows with a CSV download;</li>
-<li>the entity cache in the sidebar, with "from cache" labels;</li>
-<li>out-of-domain refusals with no trace;</li>
-<li>"API connection error" plus the rows' wording when a model fails;</li>
+    or just the value, Cypher and parameters, raw rows with a CSV download,</li>
+<li>the entity cache in the sidebar, with "from cache" labels,</li>
+<li>out-of-domain refusals with no trace,</li>
+<li>"API connection error" plus the rows' wording when a model fails,</li>
 <li>a "Try the models again" button.</li>
 </ul>
 <p><strong>Prediction view:</strong></p>
 <ul>
-<li>reached from the chat pre-filled, or entered by hand;</li>
-<li>probability against the 33.4% line, predicted class, and the actual finish when the race is in the data;</li>
-<li>SHAP and LIME charts beside the language-model explanation;</li>
+<li>reached from the chat pre-filled, or entered by hand,</li>
+<li>probability against the 33.4% line, predicted class, and the actual finish when the race is in the data,</li>
+<li>SHAP and LIME charts beside the language-model explanation,</li>
 <li>"Back to chat" keeps the conversation.</li>
 </ul>
 <p>There is no upload, voice or generated-chart path.</p>
@@ -1024,7 +1064,7 @@ inputs with the wrong signs, the wrong race (40%) and the wrong verdict (56%).</
 <code>unknown</code>, <code>manual_after_chat</code>, <code>retry</code> and <code>prediction_down</code>.</p>
 <h2 id="8-test-sets">8. Test sets</h2>
 <p><strong>Question answering</strong> (<code>data/qa_test_set.csv</code>, built by <code>compare_models.py --build-set</code>): <strong>73 conversations, 83
-turns</strong> (≥30 required).</p>
+turns</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -1073,29 +1113,40 @@ turns</strong> (≥30 required).</p>
     the correct one. All 83 turns take the expected action (answer, ask or refuse).</li>
 <li><strong>Consequence:</strong> intent and entity errors cannot appear in the LLM comparison. They are measured in §3 and
     analysed in §10.</li>
+<li>The evaluation plays each conversation through the session with the <strong>rule</strong> classifier, so the run does not
+    depend on the classifier's API. The filter above guarantees that the correct template runs.</li>
 </ul>
 <p><strong>Prediction explanations</strong> (<code>data/prediction_cases.csv</code>): <strong>16 driver-and-race cases</strong>, <strong>5 predicted podium, 11
 not</strong>:</p>
 <ul>
-<li>front row, midfield, back of the grid;</li>
-<li>pit lane (2), debutant (2), hypothetical driver (2);</li>
-<li>old era (1957, 1965), recent (2020, 2024);</li>
+<li>front row, midfield, back of the grid,</li>
+<li>pit lane (2), debutant (2), hypothetical driver (2),</li>
+<li>old era (1957, 1965), recent (2020, 2024),</li>
 <li>no grid given (2), champion on pole.</li>
 </ul>
 <p>All 16 probabilities were recomputed independently from the saved feature table (equal to 4 decimals).</p>
 <h2 id="9-qualitative-evaluation-sheet">9. Qualitative evaluation sheet</h2>
 <ul>
 <li><strong>Script:</strong> <code>python llm/compare_models.py --qualitative</code> builds one workbook per prompt mode and prints every
-    item: <code>results/llm/qualitative_sheet_few-shot.xlsx</code> and <code>qualitative_sheet_zero-shot.xlsx</code>.</li>
+    item: <code>results/llm/qualitative_sheet_few-shot.xlsx</code> and <code>qualitative_sheet_zero-shot.xlsx</code> (with <code>.csv</code> copies).</li>
 <li><strong>Contents:</strong> 44 questions (4 per intent for the 10 answerable intents, plus 4 podium predictions) × 4 models = 176
-    rows per mode, 352 in all.</li>
-<li><strong>Per row:</strong> each of two raters gives fluency 1–5 and a causal-language flag (0/1). A <code>causal_words</code> column
-    highlights "because", "led to", "due to"…</li>
-<li><strong>Rubric:</strong> <strong>TODO (team):</strong> paste the rubric from the workbook's Instructions sheet. State whether an off-topic
-    or self-contradictory sentence lowers fluency (asked to the TA on 9 December).</li>
-<li><strong>Raters:</strong> <strong>TODO (team):</strong> names of rater 1 and rater 2.</li>
+    rows per mode, 352 in all. The answers are those of the final prompt (v6).</li>
+<li><strong>Per row:</strong> each of two raters gives fluency 1–5 and a causal-language flag (0/1), without seeing the other's
+    scores. A <code>causal_words</code> column lists candidate words ("because", "led to", "due to"…) as a hint only.</li>
+<li><strong>Rubric</strong> (the workbook's Instructions sheet):<ul>
+<li>Fluency: 1 = hard to read / broken; 2 = hard to follow in places; 3 = understandable but awkward; 4 = clear
+    with small slips; 5 = natural and clear. The language only, not whether the facts are right (correctness and
+    faithfulness are measured in §5).</li>
+<li>Causal flag: 1 if the answer says a feature or fact caused something ("won because of …", "thanks to his pole
+    position"), 0 otherwise.</li>
 </ul>
-<p><strong>Results</strong> (<code>python llm/compare_models.py --rate</code>; mean of both raters, 44 answers per cell):</p>
+</li>
+<li><strong>Raters:</strong> <strong>TODO (team):</strong> names of rater 1 and rater 2.</li>
+<li><strong>Re-rating for v6:</strong> 302 of the 352 answers changed with the final prompt and were rated again. The 50 unchanged
+    answers (the 32 podium explanations and 18 others) kept their scores; the raters revised 14 of them.</li>
+</ul>
+<p><strong>Results</strong> (<code>python llm/compare_models.py --rate</code> → <code>results/llm/rating_summary.csv</code>, <code>rating_agreement.csv</code>;
+mean of both raters, 44 answers per cell):</p>
 <table>
 <thead>
 <tr>
@@ -1103,63 +1154,77 @@ not</strong>:</p>
 <th>Fluency few-shot</th>
 <th>Fluency zero-shot</th>
 <th>Podium explanations only (8 answers)</th>
+<th>Earlier prompt, few / zero-shot</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>qwen3.8-27b</td>
-<td><strong>4.83</strong></td>
-<td><strong>4.83</strong></td>
+<td><strong>qwen3.8-27b</strong></td>
+<td><strong>4.69</strong></td>
+<td><strong>4.70</strong></td>
 <td><strong>4.94</strong></td>
-</tr>
-<tr>
-<td>gpt-oss-20b</td>
-<td>4.64</td>
-<td>4.59</td>
-<td>4.69</td>
+<td>4.83 / 4.83</td>
 </tr>
 <tr>
 <td>gpt-oss-120b</td>
-<td>4.56</td>
+<td>4.59</td>
+<td>4.58</td>
 <td>4.50</td>
-<td>4.56</td>
+<td>4.56 / 4.50</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>4.48</td>
+<td>4.48</td>
+<td>4.75</td>
+<td>4.64 / 4.59</td>
 </tr>
 <tr>
 <td>allam-2-7b</td>
-<td>3.50</td>
-<td>3.49</td>
-<td>2.25</td>
+<td>3.84</td>
+<td>3.68</td>
+<td>2.81</td>
+<td>3.50 / 3.49</td>
 </tr>
 </tbody>
 </table>
+<p>The last column is the same sheet rated on the earlier prompt's answers (before the §11.1 reruns), kept for
+reference.</p>
 <p><strong>Rater agreement (352 rows):</strong></p>
 <ul>
 <li><strong>Fluency:</strong><ul>
-<li>exact agreement 59.7%;</li>
-<li>within one point 96.0%;</li>
-<li>Cohen's κ 0.31 unweighted;</li>
-<li><strong>quadratic-weighted κ 0.70</strong>, the appropriate measure for an ordinal 1–5 scale: substantial agreement.</li>
+<li>exact agreement 52.6%; within one point 92.0% (97.3% without allam);</li>
+<li>Cohen's κ 0.18 unweighted (what <code>--rate</code> prints); <strong>quadratic-weighted κ 0.45</strong>, the measure that suits an
+    ordinal 1–5 scale: moderate agreement;</li>
+<li>κ stays low although the raters are almost always within one point, because most scores are 4 or 5 and κ
+    corrects for that expected agreement. 21 of the 28 disagreements of two points or more are on allam, which the
+    two raters judged very differently (rater 2 gave it 1 fourteen times).</li>
 </ul>
 </li>
-<li><strong>Causal flag:</strong> set on 2 of 352 rows, both by rater 1 (agreement 99.4%). At this prevalence κ is undefined, so we
-    report the counts.</li>
-<li><strong>Reading:</strong> the human ranking matches the automatic one: qwen first, allam last. Two raters found almost no causal
-    wording, which matches the automatic causal check for the deployed model (0.00).</li>
+<li><strong>Causal flag:</strong> set on 3 of 352 rows (gpt-oss-120b C048 by rater 2; allam pc1 and pc8 by rater 1), never by both
+    (agreement 99.1%). At this prevalence κ is undefined (≈ 0), so we report the counts.</li>
 </ul>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-02).</strong> The sheet rates the answers of the committed run. After the rerun, <code>--qualitative</code> keeps
-the scores of every unchanged answer (key: item, model, mode, answer text) and leaves the changed ones blank. Most
-of the 160 few-shot question rows will change, because the few-shot prompt changed; the 16 podium rows will not.
-Re-rate the blank rows, rerun <code>--rate</code> and update the table. Keep this table as "before" if the TA wants both.</p>
-</blockquote>
+<p><strong>Reading:</strong></p>
+<ul>
+<li><strong>The human ranking matches the automatic one:</strong> qwen &gt; gpt-oss-120b &gt; gpt-oss-20b &gt; allam in both modes, the same
+    order as correctness (§5.4).</li>
+<li><strong>Prompt mode barely changes fluency</strong> for the three larger models (±0.01); allam reads better few-shot
+    (3.84 vs 3.68).</li>
+<li><strong>The final prompt (v6) lowers fluency slightly for qwen and gpt-oss-20b</strong> (−0.14 and −0.16 few-shot) compared
+    with the earlier prompt, probably because naming every row (v5) makes the answers longer and more list-like: a
+    small price for the correctness gain in §11.1.</li>
+<li><strong>Almost no causal wording:</strong> 3 flags in 352 rows, none on the deployed qwen, matching the automatic causal check
+    for the explanations (0.00 for qwen, §6).</li>
+</ul>
 <h2 id="10-error-analysis-by-stage">10. Error analysis by stage</h2>
-<p>Failures are grouped by the stage where they happen. Sources: the intent sets (§3), <code>results/llm/answers_qa.csv</code>,
-the first-run answers in <code>results/llm/cache.jsonl</code>, and the live Section 3 checks.</p>
+<p>Failures are grouped by the stage where they happen. Sources: the intent sets (§3), the final answers
+<code>results/llm/answers_qa_final.csv</code> (v6), the earlier versions <code>answers_qa_&lt;version&gt;_83.csv</code>, and the first-run answers
+in <code>results/llm/cache.jsonl</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Stage</th>
-<th>How often</th>
+<th>How often (final prompt, 75 answers per model and mode)</th>
 <th>Real example</th>
 <th>Why it happens</th>
 </tr>
@@ -1169,7 +1234,7 @@ the first-run answers in <code>results/llm/cache.jsonl</code>, and the live Sect
 <td><strong>Intent</strong></td>
 <td>qwen: 9 of 107 on blind set #3, 2 of 119 on set #4</td>
 <td>Set #3: 5 <code>home_advantage</code> and 2 <code>podium_prediction</code> questions refused as out of scope. Set #4: "osterreichring" (an old circuit name) and "racers / outfits" refused by the scope guard</td>
-<td>The scope guard is a vocabulary list; unknown wording looks non-F1. The LLM does not separate home-vs-away questions from general results well</td>
+<td>The scope guard is a vocabulary list. Unknown wording looks non-F1. The LLM does not separate home-vs-away questions from general results well</td>
 </tr>
 <tr>
 <td><strong>Entity</strong></td>
@@ -1179,42 +1244,395 @@ the first-run answers in <code>results/llm/cache.jsonl</code>, and the live Sect
 </tr>
 <tr>
 <td><strong>Query</strong></td>
-<td>1 question, first run; 1 template bug, latest run</td>
-<td>Q13 "home advantage of Verstappen at Silverstone vs Norris at Monza": Monza is not Norris's home race, so no row exists. Q21 "Who lost the most grid positions in the 1999 Brazilian GP?": the old <code>qg_grid_gains</code> "lost" list held Häkkinen (0), Irvine (+1) and Wurz (+2), drivers who held or gained places, so qwen rightly said the rows list no losers. Fixed in Section 2 (lists filtered by sign)</td>
-<td>A question that no template answers as asked; a list built from the wrong end of the ranking</td>
+<td>1 template bug (fixed); 1 question no template answers as asked</td>
+<td>Q21 "Who lost the most grid positions in the 1999 Brazilian GP?": the old <code>qg_grid_gains</code> "lost" list held Häkkinen (0), Irvine (+1) and Wurz (+2), drivers who held or gained places. Fixed in Section 2 (lists filtered by sign); the template now returns the one real loser. First run: a two-driver home comparison at Monza, which is not Norris's home race, has no row</td>
+<td>A list built from the wrong end of the ranking. A comparison the templates do not model</td>
 </tr>
 <tr>
 <td><strong>Model misread the rows</strong></td>
-<td>4 (first run); gpt-oss-120b 2 of 6 insufficient items (latest)</td>
-<td>gpt-oss-120b, Q55 "Norris vs Sainz": "he was ahead 30 times while Oscar Piastri was ahead 12 times". It read the teammate rows it was given as if they answered the question. Q50 "Verstappen wins in 2021": "2 wins … which is 2020". First run: "no data" for James Hunt at Brands Hatch although the row exists</td>
-<td>It answers from rows that are about a different driver or season instead of saying "no data"; or it over-applies "no data"</td>
+<td>gpt-oss-120b and gpt-oss-20b: 1 of 6 insufficient items each, few-shot only</td>
+<td>Q55 "Who finished ahead more often, Lando Norris or Carlos Sainz?" with the Norris–Piastri rows. gpt-oss-120b: "Lando Norris finished ahead more often, with 30 'finished ahead' races compared with Oscar Piastri's 12". qwen: "no data"</td>
+<td>The rows have the right first driver and the right statistic, so the model takes them as the answer instead of checking the rival</td>
 </tr>
 <tr>
 <td><strong>Hallucination</strong></td>
-<td>allam: numbers ok 0.77–0.88, insufficient 0/6; rare for the others</td>
-<td>allam Q51 "What is Lewis Hamilton's date of birth?" with rows that do not give it: "born on January 7, 1985" (from memory). allam Q01: "Lando Norris' teammate, Carlos Sainz Jr., had 23 wins" (names copied from a worked example). qwen Q43 (pit stops, Hungary 2014): "Ten drivers took two stops" followed by 9 names (a count it made itself). gpt-oss-120b (live check): "that victory also secured his World Championship title", a fact not in the rows</td>
-<td>Small models fall back on memory. Larger models count or summarise rows themselves, which rule 2 forbids only implicitly</td>
+<td>allam only: numbers ok 0.813 in both modes (14 answers each), insufficient 1/6 and 0/6. The other three models: 0 unsupported numbers or names</td>
+<td>allam Q51 "What is Lewis Hamilton's date of birth?" with 2019 season rows: "Lewis Hamilton was born on January 7, 1985" (from memory; the other three models say "no data"). allam Q50 "wins in 2021" with 2020 rows: "Max Verstappen had 2 wins in the 2020 season"</td>
+<td>A 7B model falls back on what it knows. The larger models follow rule 3</td>
 </tr>
 <tr>
-<td><em>(extra)</em> Copied a worked example</td>
-<td>3 (first run)</td>
-<td>gpt-oss-20b, "And in 2019?" after a Monza question: "I searched for Oscar Piastri's results in the 2019 season"</td>
-<td>Example wording leaks into answers</td>
+<td><em>(fixed)</em> Counting rows</td>
+<td>qwen, v2 → 0 since v5</td>
+<td>Q43 pit stops, Hungary 2014, v2: "Ten drivers took two stops" followed by 9 names. v5 and v6: the names grouped by stop count, with no total of its own</td>
+<td>Fixed by naming the rows in order (v5) and the no-counting rule (v6)</td>
+</tr>
+<tr>
+<td><em>(fixed for the larger models)</em> Copied a worked example</td>
+<td>first run: 3; final run: 0 for qwen and the gpt-oss models</td>
+<td>First run, gpt-oss-20b: "I searched for Oscar Piastri's results in the 2019 season" (Piastri is in an example, not in the question). Final run: no answer of the three larger models names a driver or team that is not in its own context (names ok 1.000); allam: 4–5 answers per mode</td>
+<td>Example wording leaks into weaker models' answers</td>
 </tr>
 <tr>
 <td><em>(extra)</em> Incomplete answer</td>
-<td>most of the correctness gap</td>
-<td>gpt-oss-120b Q26 gives Barrichello's points but not Button's 85.0</td>
-<td>Long result lists are summarised to the first row or two</td>
+<td>correctness &lt; 1 in 12 of qwen's few-shot answers, 19–30 for the others</td>
+<td>qwen Q41 "what nationality won the most races at Monza": gives every nationality with its wins but not the drivers listed in the first rows (Hamilton, Rosberg, Barrichello), which the checker counts as key values. Q13 home wins: names the drivers but not their nationalities</td>
+<td>Long result lists are summarised. V5 cut this down (correctness +0.023 few-shot, +0.040 zero-shot)</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-01, OI-02).</strong> After the prompt rule and the rerun, recount each row from the new
-<code>answers_*.csv</code> and check whether the qwen Q43 count error and the gpt-oss-120b title claim are gone.</p>
-</blockquote>
 <h2 id="11-before-and-after">11. Before and after</h2>
-<h3 id="111-the-weakest-metric-of-the-first-run-the-scope-sentence">11.1 The weakest metric of the first run: the scope sentence</h3>
+<h3 id="111-five-prompt-versions-on-the-same-83-turn-set">11.1 Five prompt versions on the same 83-turn set</h3>
+<p>Every version was rerun on the <strong>same 83 turns, the same code and the same rows</strong> (300/300 result lines identical
+across versions), so the numbers compare directly. The versions differ only in <code>llm/answer.py</code>. Their files are in
+<code>results/llm/prompt_versions/</code> and <code>llm/answer.py</code> (v6), and <code>llm/run_versions.py</code> runs them.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Change</th>
+<th>Aimed at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>original</td>
+<td>worked examples of the first commit (Norris podiums, Leclerc vs Sainz, 2019 German GP winner, Piastri 2025 empty); short endings</td>
+<td>—</td>
+</tr>
+<tr>
+<td>v1</td>
+<td>each example answer ends with a sentence from its own scope note</td>
+<td>scope ok</td>
+</tr>
+<tr>
+<td>v2</td>
+<td>the German GP example replaced by the 2019 Hungarian GP pit stops (5 rows, 3 named)</td>
+<td>scope ok</td>
+</tr>
+<tr>
+<td>v5</td>
+<td>rule 7 "answer in this order: direct answer, other rows, scope"; the LIST line for results with more than one row; the pit-stop example names all 5 rows</td>
+<td>correctness (answers that cut a list short)</td>
+</tr>
+<tr>
+<td>v6 (final)</td>
+<td>rule 3 + "never count the rows yourself … never add a fact the results do not state"</td>
+<td>faithfulness</td>
+</tr>
+</tbody>
+</table>
+<p>v1 was never committed. Its file is a reconstruction: the Norris, Leclerc and Piastri endings are certain (unchanged
+in v2), and the German GP ending ("The data covers World Championship races from 1950 to the end of 2024.") is our
+best guess. original, v1 and v2 share the zero-shot prompt, so original and v1 were run few-shot only.</p>
+<p><strong>The weakest metric of the original run</strong> (few-shot means of the seven metrics, <code>summary_original_83.csv</code>):
+correctness 0.836, numbers ok 0.967, names ok 0.990, <strong>scope ok 0.713</strong>, no-data ok 0.947, refusal ok 0.786,
+grounded 0.920. Scope was the weakest again, as on the first 43-item run (§11.2).</p>
+<p><strong>Which metric each later step aimed at.</strong> Scope ok is not one of the brief's seven metrics; it measures the task
+rule "state the scope of the figures". Among the brief's own metrics, <strong>answer correctness was the lowest</strong> in the
+original run (0.836; faithfulness grounded 0.920, numbers ok 0.967, names ok 0.990, out-of-scope refusal 1.000,
+explanation fidelity ≥ 0.938) and still the lowest before v5 (0.814 few-shot, 0.807 zero-shot). v5 aimed at it.
+<strong>Faithfulness was the next lowest</strong> (grounded 0.903 before v5 and after it), and v6 aimed at it after two concrete
+failures (qwen counting rows, a title not in the rows). The insufficient-context "no data" rate (0.666, the task
+rule "acknowledge insufficient context") was lower still; v5 raised it to 0.708.</p>
+<p><strong>Few-shot, mean of the four models</strong> (<code>summary_&lt;version&gt;_83.csv</code>; <code>before_after.csv</code> puts them side by side):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>original</th>
+<th>v1</th>
+<th>v2</th>
+<th>v5</th>
+<th>v6 (final)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correctness</td>
+<td>0.836</td>
+<td>0.819</td>
+<td>0.814</td>
+<td>0.837</td>
+<td><strong>0.848</strong></td>
+</tr>
+<tr>
+<td>F1</td>
+<td>0.870</td>
+<td>0.856</td>
+<td>0.854</td>
+<td>0.875</td>
+<td><strong>0.883</strong></td>
+</tr>
+<tr>
+<td>Numbers ok</td>
+<td>0.967</td>
+<td>0.967</td>
+<td>0.970</td>
+<td>0.960</td>
+<td>0.953</td>
+</tr>
+<tr>
+<td>Names ok</td>
+<td>0.990</td>
+<td>0.987</td>
+<td>0.980</td>
+<td>0.977</td>
+<td>0.987</td>
+</tr>
+<tr>
+<td>Grounded</td>
+<td>0.920</td>
+<td>0.917</td>
+<td>0.903</td>
+<td>0.903</td>
+<td>0.906</td>
+</tr>
+<tr>
+<td>Scope ok</td>
+<td>0.713</td>
+<td>0.703</td>
+<td><strong>0.743</strong></td>
+<td>0.683</td>
+<td>0.683</td>
+</tr>
+<tr>
+<td>No-data ok</td>
+<td>0.947</td>
+<td>0.947</td>
+<td>0.933</td>
+<td>0.943</td>
+<td>0.947</td>
+</tr>
+<tr>
+<td>Insufficient → no data</td>
+<td>0.666</td>
+<td>0.666</td>
+<td>0.584</td>
+<td>0.708</td>
+<td>0.708</td>
+</tr>
+<tr>
+<td>Input / output tokens</td>
+<td>1,755 / 75</td>
+<td>1,800 / 84</td>
+<td>1,936 / 87</td>
+<td>2,038 / 96</td>
+<td>2,073 / 96</td>
+</tr>
+<tr>
+<td>Request time</td>
+<td>0.72 s</td>
+<td>0.80 s</td>
+<td>0.99 s</td>
+<td>0.93 s</td>
+<td>0.89 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Few-shot per model</strong> (scope ok · correctness · grounded, original → v1 → v2 → v5 → v6):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Scope ok</th>
+<th>Correctness</th>
+<th>Grounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qwen3.8-27b</td>
+<td>0.813 → 0.840 → 0.893 → 0.933 → <strong>0.933</strong></td>
+<td>0.923 → 0.926 → 0.935 → 0.936 → <strong>0.936</strong></td>
+<td>0.973 → 0.960 → 0.973 → 1.000 → 0.987</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>0.813 → 0.773 → 0.853 → 0.827 → 0.867</td>
+<td>0.842 → 0.790 → 0.822 → 0.890 → 0.890</td>
+<td>0.960 → 0.973 → 0.947 → 0.947 → 0.973</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>0.680 → 0.480 → 0.627 → 0.520 → 0.440</td>
+<td>0.825 → 0.797 → 0.778 → 0.816 → 0.852</td>
+<td>0.960 → 0.947 → 0.933 → 0.960 → 0.973</td>
+</tr>
+<tr>
+<td>allam-2-7b</td>
+<td>0.547 → 0.720 → 0.600 → 0.453 → 0.493</td>
+<td>0.755 → 0.761 → 0.721 → 0.708 → 0.716</td>
+<td>0.787 → 0.787 → 0.760 → 0.707 → 0.693</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Zero-shot</strong> (original = v1 = v2 for zero-shot; v2 → v5 → v6):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Correctness</th>
+<th>Scope ok</th>
+<th>Grounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qwen3.8-27b</td>
+<td>0.850 → 0.883 → 0.880</td>
+<td>0.800 → 0.853 → 0.813</td>
+<td>0.933 → 0.960 → 0.960</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>0.761 → 0.819 → 0.854</td>
+<td>0.893 → 0.867 → 0.827</td>
+<td>0.973 → 1.000 → 0.987</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>0.797 → 0.860 → 0.885</td>
+<td>0.707 → 0.520 → 0.573</td>
+<td>0.987 → 0.973 → 0.987</td>
+</tr>
+<tr>
+<td>allam-2-7b</td>
+<td>0.820 → 0.826 → 0.808</td>
+<td>0.893 → 0.800 → 0.747</td>
+<td>0.720 → 0.773 → 0.693</td>
+</tr>
+<tr>
+<td><strong>mean</strong></td>
+<td>0.807 → 0.847 → <strong>0.857</strong></td>
+<td>0.823 → 0.760 → 0.740</td>
+<td>0.903 → 0.926 → 0.907</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Are the gains larger than chance?</strong> Each version was run once, so we checked the key differences with a paired
+bootstrap: the same test items in both versions, resampled 10,000 times by test item (seed 0), 95% interval of the
+mean difference. Script: <code>llm/bootstrap_ci.py</code> → <code>results/llm/bootstrap_ci.csv</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Models</th>
+<th>Answers paired</th>
+<th>Difference</th>
+<th>95% interval</th>
+<th>Beyond chance?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correctness v2 → v5, zero-shot</td>
+<td>all 4</td>
+<td>252</td>
+<td>+0.040</td>
+<td>+0.010 to +0.073</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>Correctness v2 → v6, zero-shot</td>
+<td>all 4</td>
+<td>252</td>
+<td>+0.050</td>
+<td>+0.014 to +0.090</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>Correctness v2 → v5, few-shot</td>
+<td>gpt-oss-120b</td>
+<td>63</td>
+<td>+0.068</td>
+<td>+0.024 to +0.120</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>Scope ok original → v6, few-shot</td>
+<td>qwen (Model A)</td>
+<td>75</td>
+<td>+0.120</td>
+<td>+0.040 to +0.200</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>Correctness v2 → v5, few-shot</td>
+<td>all 4</td>
+<td>252</td>
+<td>+0.023</td>
+<td>−0.009 to +0.057</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Correctness v5 → v6, few-shot</td>
+<td>all 4</td>
+<td>252</td>
+<td>+0.011</td>
+<td>−0.005 to +0.028</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Correctness original → v6, few-shot</td>
+<td>all 4</td>
+<td>252</td>
+<td>+0.012</td>
+<td>−0.023 to +0.050</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Scope ok original → v2, few-shot</td>
+<td>all 4</td>
+<td>300</td>
+<td>+0.030</td>
+<td>−0.020 to +0.080</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Scope ok original → v6, few-shot</td>
+<td>all 4</td>
+<td>300</td>
+<td>−0.030</td>
+<td>−0.073 to +0.017</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Grounded v5 → v6, few-shot</td>
+<td>all 4</td>
+<td>300</td>
+<td>+0.003</td>
+<td>−0.020 to +0.027</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Correctness is defined for the 63 items per model that have gold values; the other metrics for all 75 answers. So
+the list-naming change (v5) gives a real correctness gain zero-shot and for gpt-oss-120b, and the scope endings a real
+scope gain for the deployed qwen. The pooled few-shot changes, including the scope drop for gpt-oss-20b and allam and
+the v6 step, are within run-to-run noise: the brief sets no threshold, and we report them as measured.</p>
+<p><strong>What improved, and what got worse at each step</strong> (one answer = 0.013, one insufficient item = 0.167):</p>
+<ul>
+<li><strong>original → v1 (scope endings): no gain.</strong> Scope 0.713 → 0.703; correctness 0.836 → 0.819. qwen and allam gained
+    scope, but gpt-oss-20b fell from 0.680 to 0.480 and gpt-oss-120b from 0.813 to 0.773.</li>
+<li><strong>v1 → v2 (pit-stop example): scope rises to 0.743</strong>, the best of all versions, mostly from qwen (0.840 → 0.893)
+    and gpt-oss-120b. <strong>Worse:</strong> insufficient → no data 0.666 → 0.584 (gpt-oss-120b and gpt-oss-20b each answered one
+    more insufficient item), grounded 0.917 → 0.903, correctness 0.819 → 0.814.</li>
+<li><strong>v2 → v5 (name every row): correctness up in both modes</strong>, few-shot 0.814 → 0.837 and zero-shot 0.807 → 0.847;
+    gpt-oss-120b few-shot 0.822 → 0.890; insufficient 0.584 → 0.708. <strong>Worse:</strong> scope 0.743 → 0.683 few-shot and
+    0.823 → 0.760 zero-shot, mostly gpt-oss-20b and allam, whose answers more often end without the question's own scope
+    sentence; numbers ok 0.970 → 0.960 (mostly allam); ~100 more input tokens.</li>
+<li><strong>v5 → v6 (no counting, no outside facts): correctness up again</strong>, 0.837 → 0.848 few-shot and 0.847 → 0.857
+    zero-shot; <strong>numbers ok and names ok reach 1.000 for qwen, gpt-oss-120b and gpt-oss-20b in both modes.</strong>
+    <strong>Worse:</strong> allam's numbers ok 0.867 → 0.813 (both modes) and its zero-shot grounded 0.773 → 0.693; qwen few-shot
+    grounded 1.000 → 0.987 (Q06 "races won by Senna with Williams": it says "no data" for a row of 0 wins);
+    gpt-oss-120b's few-shot insufficient 6/6 → 5/6 (Q55, §10); zero-shot scope 0.760 → 0.740.</li>
+<li><strong>Net, original → v6 few-shot:</strong> correctness +0.012, F1 +0.013, insufficient → no data +0.042, but scope −0.030
+    and numbers ok −0.014 (allam alone). For the deployed qwen: scope +0.120, correctness +0.013, numbers ok
+    0.973 → 1.000.</li>
+<li><strong>Deployed: v6.</strong> It has the best correctness and F1 in both modes, and the three usable models make no
+    unsupported number or name. The scope drop comes from the two models that are not defaults.</li>
+</ul>
+<h3 id="112-history-the-first-run-43-items-older-code">11.2 History: the first run (43 items, older code)</h3>
 <p><strong>First run:</strong> 43 items / 51 turns; <code>results/llm/summary_before.csv</code>. The few-shot means of the seven metrics:</p>
 <table>
 <thead>
@@ -1308,10 +1726,10 @@ without sprints, pit stops from 2011, …).</p>
 <ul>
 <li>The mean scope score rises from 0.732 to 0.785, and qwen's from 0.837 to 0.977.</li>
 <li>The cost is stated: gpt-oss-120b's correctness falls (shorter answers), and allam's grounded score falls.</li>
-<li>v2 is the deployed prompt. On the later 83-turn run the few-shot scope mean is 0.750 (§5.4), still the weakest
-    metric. The gpt-oss models keep copying the general ending.</li>
+<li>These numbers are not comparable with §11.1: another, smaller set, older templates and older scope notes. That is
+    why every version was rerun on the 83-turn set; there, v1 alone did not raise scope (§11.1).</li>
 </ul>
-<h3 id="112-two-more-measured-fixes">11.2 Two more measured fixes</h3>
+<h3 id="113-two-more-measured-fixes">11.3 Two more measured fixes</h3>
 <ul>
 <li><strong><code>cp_all_time</code> ranked by the wrong statistic</strong> (<code>results/intent/cp_all_time_edge.csv</code>,
     <code>results/llm/cp_all_time_qa_before_after.csv</code>):<ul>
@@ -1319,7 +1737,7 @@ without sprints, pit stops from 2011, …).</p>
     answered "no data … the results are sorted by wins rather than podiums".</li>
 <li><strong>Fix:</strong> a <code>rank_by</code> parameter (races, wins, podiums, points) taken from the question.</li>
 <li><strong>Result:</strong> on the 10-question edge set, the template answers the asked statistic in 2/10 before and 10/10
-    after; correctness on the two QA items 0.56 → 0.63.</li>
+    after, Correctness on the two QA items 0.56 → 0.63.</li>
 </ul>
 </li>
 <li><strong>"Points" read as championship points in explanations</strong> (<code>results/prediction/points_fix_before_after.csv</code>):<ul>
@@ -1329,10 +1747,6 @@ without sprints, pit stops from 2011, …).</p>
 </ul>
 </li>
 </ul>
-<blockquote>
-<p><strong>⚠ PENDING S3 (OI-02).</strong> If the rerun changes the weakest metric of the reported run, say so in one sentence.
-Keep 11.1 as the historical first-run record: its prompts v0 / v1 are no longer in the code.</p>
-</blockquote>
 <h2 id="12-improvements-issues-we-hit-and-what-we-did">12. Improvements: issues we hit and what we did</h2>
 <table>
 <thead>
@@ -1345,18 +1759,33 @@ Keep 11.1 as the historical first-run record: its prompts v0 / v1 are no longer 
 <tbody>
 <tr>
 <td>The LLM classifier refused vague F1 messages (0/16)</td>
-<td>Rules give a second opinion when qwen refuses a message the scope guard passed; otherwise the user is asked to rephrase</td>
+<td>Rules give a second opinion when qwen refuses a message the scope guard passed, otherwise the user is asked to rephrase</td>
 <td>Vague set 0/16 → 15/16 (replay), 16/16 live</td>
 </tr>
 <tr>
 <td>Zero-shot qwen said "no data" when rows existed</td>
 <td>Few-shot with a worked empty-result example</td>
-<td>Correctness 0.850 → 0.936 (§5.5)</td>
+<td>qwen correctness 0.880 zero-shot → 0.936 few-shot (§5.5)</td>
 </tr>
 <tr>
 <td>The scope sentence was the weakest metric</td>
-<td>Two prompt versions (§11.1)</td>
-<td>0.732 → 0.785</td>
+<td>Scope endings in the worked examples, then a pit-stop example (v1, v2; §11.1)</td>
+<td>Few-shot scope 0.713 → 0.743 on the 83-turn set (0.732 → 0.785 on the first run)</td>
+</tr>
+<tr>
+<td>Answers cut a ranking or list short</td>
+<td>Rule 7 answer order, the LIST line, the pit-stop example naming all 5 rows (v5)</td>
+<td>Correctness 0.814 → 0.837 few-shot, 0.807 → 0.847 zero-shot</td>
+</tr>
+<tr>
+<td>qwen counted rows itself ("Ten drivers…" with 9 names); a model added a championship title not in the rows</td>
+<td>Rule 3: never count rows or add a fact the results do not state (v6)</td>
+<td>Q43 fixed; numbers ok and names ok 1.000 for the three larger models</td>
+</tr>
+<tr>
+<td>The faithfulness checker read "May" / "March" as drivers and the "1" of "Formula 1" as a number</td>
+<td>Months inside dates and "Formula 1" / "F1" ignored</td>
+<td>20 false failures removed, 0 new failures, on the earlier answers</td>
 </tr>
 <tr>
 <td>Wrong statistic in the all-time constructor ranking</td>
@@ -1402,12 +1831,13 @@ Keep 11.1 as the historical first-run record: its prompts v0 / v1 are no longer 
 </table>
 <h2 id="13-remaining-limitations-and-further-work">13. Remaining limitations and further work</h2>
 <ul>
-<li><strong>Models still sometimes count or add facts</strong> (§10). A prompt rule helps but cannot guarantee it. A
-    code-side check that flags numbers not in the rows is already in the UI (underlined), and could block them.</li>
+<li><strong>allam-2-7b still answers from memory</strong> (numbers ok 0.813; 1 of 12 insufficient items refused) and a larger
+    model can still take near-miss rows as the answer (Q55). A prompt rule cannot guarantee it; the UI already
+    underlines numbers not in the rows, and a code-side check could block them.</li>
 <li><strong>The automatic checks are lexical.</strong> A wrong claim with correct numbers ("finished ahead" for "behind") passes;
     the LLM judge and the raters cover that partly.</li>
-<li><strong>The gpt-oss models ignore the specific scope note</strong> about half the time. Appending the scope sentence in code
-    would fix it.</li>
+<li><strong>The scope sentence:</strong> v5's list order lowered scope for gpt-oss-20b (0.440 few-shot) and allam. Appending the
+    question's scope note in code, after the model's answer, would make it independent of the model.</li>
 <li><strong>Retrieval gaps:</strong><ul>
 <li>a two-driver home comparison at a circuit that is neither driver's home race;</li>
 <li><code>age_today</code> is shown for drivers who have died, because the data has no date of death (team decision);</li>
@@ -1416,12 +1846,14 @@ Keep 11.1 as the historical first-run record: its prompts v0 / v1 are no longer 
 </li>
 <li><strong>Intent:</strong> the scope guard's vocabulary refuses unknown F1 wording ("osterreichring", "outfits"). These were kept
     as future work so set #4 stays a blind test.</li>
-<li><strong>Prediction:</strong> only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
+<li><strong>Prediction:</strong> probabilities for 1950–2021 races are in-sample (§6); only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
     on the top two inputs in only 6 of 16 cases. The explanation says how the model reads the inputs, not why a
     driver finishes where he does.</li>
 <li><strong>Evaluation size:</strong> 16 prediction cases and 4–6 items per special category. One answer moves a share by 6–25
     points.</li>
-<li><strong>Free-tier quota</strong> limits how often the full evaluation can be rerun (~600 calls).</li>
+<li><strong>Free-tier quota</strong> limits how often the full evaluation can be rerun (~600 calls per version, 2,400 for the five
+    versions of §11.1). Each version was run once at temperature 0, so differences of one or two answers are within
+    run-to-run noise.</li>
 </ul>
 <h2 id="14-how-to-reproduce">14. How to reproduce</h2>
 <pre><code># Neo4j Desktop with the Milestone 2 graph; keys and connection in Milestone3/.env (never committed)
@@ -1433,8 +1865,11 @@ python Milestone3/intent/test_session.py                         # multi-turn ca
 python Milestone3/graph/run_templates.py                         # every answerable set #1 question end to end
 python Milestone3/llm/compare_models.py --build-set              # QA test set (needs Neo4j)
 python Milestone3/llm/compare_models.py --save final             # 4 models x zero/few-shot; answers cached
+python Milestone3/llm/run_versions.py                            # the five prompt versions of §11.1 (cached)
+python Milestone3/llm/compare_models.py --compare original_83,v1_83,v2_83,v5_83,v6_83
 python Milestone3/llm/compare_models.py --qualitative            # rating sheets (prints every item)
-python Milestone3/llm/compare_models.py --rate                   # fluency and rater agreement
+python Milestone3/llm/compare_models.py --rate                   # fluency and rater agreement (rating_*.csv)
+python Milestone3/llm/bootstrap_ci.py                            # 95% intervals of §11.1 (bootstrap_ci.csv)
 python Milestone3/llm/judge.py                                   # LLM judge (Gemini key)
 python Milestone3/prediction/build_model_artifacts.py            # once: rebuild + verify the MS1 model
 python Milestone3/prediction/evaluate_explanations.py            # 16 cases x 4 models x 2 modes

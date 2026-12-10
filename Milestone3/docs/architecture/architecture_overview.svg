@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="890" viewBox="0 0 1800 890" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b3b3b"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a6f00"/></marker>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f6f6f"/></marker>
+</defs>
+<rect width="1800" height="890" fill="#ffffff"/>
+<text x="24" y="32" font-size="21" font-weight="700" fill="#1d2633">Milestone 3 system architecture: overview</text>
+<text x="24" y="52" font-size="13" fill="#5b6b82">Graph-RAG Formula 1 assistant (top) and podium prediction (bottom) · one Neo4j knowledge graph shared by both</text>
+<rect x="150" y="80" width="240" height="680" rx="14" fill="#eef2f7" fill-opacity="0.45" stroke="#5b6b82" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="164" y="102" font-size="15" font-weight="700" fill="#5b6b82">① Interface: input</text>
+<rect x="420" y="110" width="480" height="190" rx="14" fill="#f1ecfb" fill-opacity="0.45" stroke="#7356b8" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="434" y="132" font-size="15" font-weight="700" fill="#7356b8">② Input preprocessing</text>
+<rect x="930" y="110" width="570" height="190" rx="14" fill="#e7f1fb" fill-opacity="0.45" stroke="#2f6db5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="944" y="132" font-size="15" font-weight="700" fill="#2f6db5">③ Question answering</text>
+<rect x="420" y="515" width="1080" height="175" rx="14" fill="#e7f5eb" fill-opacity="0.45" stroke="#2e8b57" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="434" y="685" font-size="15" font-weight="700" fill="#2e8b57">⑤ Podium prediction</text>
+<rect x="1530" y="80" width="250" height="680" rx="14" fill="#eef2f7" fill-opacity="0.45" stroke="#5b6b82" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1544" y="102" font-size="15" font-weight="700" fill="#5b6b82">① Interface: output</text>
+<rect x="22" y="355" width="106" height="50" rx="25" fill="#ffffff" stroke="#5b6b82" stroke-width="1.6"/>
+<text x="75" y="385.0" font-size="12.5" text-anchor="middle" fill="#1d2633"><tspan font-weight="700" font-size="14.5">User</tspan></text>
+<rect x="175" y="145" width="190" height="100" rx="8" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.6"/>
+<text x="270.0" y="183.0" font-size="12.5" text-anchor="middle" fill="#1d2633"><tspan font-weight="700" font-size="14.5">Chat view</tspan></text>
+<text x="270.0" y="200.0" font-size="12.5" text-anchor="middle" fill="#1d2633">question, follow-up,</text>
+<text x="270.0" y="217.0" font-size="12.5" text-anchor="middle" fill="#1d2633">reply to a clarification</text>
+<rect x="175" y="555" width="190" height="100" rx="8" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.6"/>
+<text x="270.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#1d2633"><tspan font-weight="700" font-size="14.5">Prediction view</tspan></text>
+<text x="270.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#1d2633">input form: pre-filled</text>
+<text x="270.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#1d2633">from the chat or by hand</text>
+<rect x="440" y="145" width="230" height="100" rx="8" fill="#f1ecfb" stroke="#7356b8" stroke-width="1.6"/>
+<text x="555.0" y="183.0" font-size="12.5" text-anchor="middle" fill="#22163f"><tspan font-weight="700" font-size="14.5">Understand the message</tspan></text>
+<text x="555.0" y="200.0" font-size="12.5" text-anchor="middle" fill="#22163f">intent: qwen on ⑥, rules as backup</text>
+<text x="555.0" y="217.0" font-size="12.5" text-anchor="middle" fill="#22163f">entities · session cache</text>
+<polygon points="800,135 860,195 800,255 740,195" fill="#f1ecfb" stroke="#7356b8" stroke-width="1.6"/>
+<text x="800" y="191.5" font-size="12.5" text-anchor="middle" fill="#22163f"><tspan font-weight="700" font-size="14.5">Route</tspan></text>
+<text x="800" y="208.5" font-size="12.5" text-anchor="middle" fill="#22163f">by action</text>
+<rect x="950" y="145" width="230" height="100" rx="8" fill="#e7f1fb" stroke="#2f6db5" stroke-width="1.6"/>
+<text x="1065.0" y="183.0" font-size="12.5" text-anchor="middle" fill="#0f2a47"><tspan font-weight="700" font-size="14.5">Template retrieval</tspan></text>
+<text x="1065.0" y="200.0" font-size="12.5" text-anchor="middle" fill="#0f2a47">49 Cypher templates</text>
+<text x="1065.0" y="217.0" font-size="12.5" text-anchor="middle" fill="#0f2a47">0 rows → fixed “no data”</text>
+<rect x="1215" y="145" width="265" height="100" rx="8" fill="#e7f1fb" stroke="#2f6db5" stroke-width="1.6"/>
+<text x="1347.5" y="183.0" font-size="12.5" text-anchor="middle" fill="#0f2a47"><tspan font-weight="700" font-size="14.5">Grounded answer</tspan></text>
+<text x="1347.5" y="200.0" font-size="12.5" text-anchor="middle" fill="#0f2a47">prompt: persona · rows · task</text>
+<text x="1347.5" y="217.0" font-size="12.5" text-anchor="middle" fill="#0f2a47">→ Model A and Model B</text>
+<rect x="1555" y="145" width="200" height="100" rx="8" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.6"/>
+<text x="1655.0" y="183.0" font-size="12.5" text-anchor="middle" fill="#1d2633"><tspan font-weight="700" font-size="14.5">Answers + trace</tspan></text>
+<text x="1655.0" y="200.0" font-size="12.5" text-anchor="middle" fill="#1d2633">two answers side by side</text>
+<text x="1655.0" y="217.0" font-size="12.5" text-anchor="middle" fill="#1d2633">Cypher · rows · subgraph</text>
+<rect x="1555" y="555" width="200" height="100" rx="8" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.6"/>
+<text x="1655.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#1d2633"><tspan font-weight="700" font-size="14.5">Prediction result</tspan></text>
+<text x="1655.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#1d2633">probability · class</text>
+<text x="1655.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#1d2633">SHAP / LIME chart · text</text>
+<path d="M1565,360 L1565,440 A90.0,8 0 0 0 1745,440 L1745,360" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<ellipse cx="1655.0" cy="360" rx="90.0" ry="8" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="1655.0" y="400.5" font-size="12.5" text-anchor="middle" fill="#2b2b2b"><tspan font-weight="700" font-size="14.5">logs/turns.jsonl</tspan></text>
+<text x="1655.0" y="417.5" font-size="12.5" text-anchor="middle" fill="#2b2b2b">every turn</text>
+<rect x="440" y="555" width="230" height="100" rx="8" fill="#e7f5eb" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="555.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#113d24"><tspan font-weight="700" font-size="14.5">Pre-race features</tspan></text>
+<text x="555.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#113d24">from the graph (date &lt; race)</text>
+<text x="555.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#113d24">+ validation (data ranges)</text>
+<rect x="700" y="555" width="230" height="100" rx="8" fill="#e7f5eb" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="815.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#113d24"><tspan font-weight="700" font-size="14.5">Milestone 1 model</tspan></text>
+<text x="815.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#113d24">saved, never refit</text>
+<text x="815.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#113d24">probability · class</text>
+<rect x="960" y="555" width="230" height="100" rx="8" fill="#e7f5eb" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1075.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#113d24"><tspan font-weight="700" font-size="14.5">Local explanation</tspan></text>
+<text x="1075.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#113d24">live SHAP + LIME</text>
+<text x="1075.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#113d24">top contributions</text>
+<rect x="1220" y="555" width="260" height="100" rx="8" fill="#e7f5eb" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1350.0" y="593.0" font-size="12.5" text-anchor="middle" fill="#113d24"><tspan font-weight="700" font-size="14.5">LLM explanation</tspan></text>
+<text x="1350.0" y="610.0" font-size="12.5" text-anchor="middle" fill="#113d24">contributions + graph facts</text>
+<text x="1350.0" y="627.0" font-size="12.5" text-anchor="middle" fill="#113d24">→ plain-language text</text>
+<path d="M860,335 L860,455 A150.0,12 0 0 0 1160,455 L1160,335" fill="#fff1c7" stroke="#b8860b" stroke-width="2.4"/>
+<ellipse cx="1010.0" cy="335" rx="150.0" ry="12" fill="#fff1c7" stroke="#b8860b" stroke-width="2.4"/>
+<text x="1010.0" y="389.0" font-size="12.5" text-anchor="middle" fill="#3d2c00"><tspan font-weight="700" font-size="14.5">④ Neo4j knowledge graph</tspan></text>
+<text x="1010.0" y="406.0" font-size="12.5" text-anchor="middle" fill="#3d2c00">Milestone 2 schema · read only</text>
+<text x="1010.0" y="423.0" font-size="12.5" text-anchor="middle" fill="#3d2c00">shared by ③ and ⑤</text>
+<rect x="1230" y="340" width="240" height="95" rx="8" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="1350.0" y="384.0" font-size="12.5" text-anchor="middle" fill="#2b2b2b"><tspan font-weight="700" font-size="14.5">⑥ Groq API (external)</tspan></text>
+<text x="1350.0" y="401.0" font-size="12.5" text-anchor="middle" fill="#2b2b2b">4 models · keys round-robin</text>
+<rect x="420" y="715" width="1080" height="45" rx="8" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="960" y="743" font-size="13" text-anchor="middle" fill="#2b2b2b"><tspan font-weight="700">Offline, built once: </tspan>Milestone 1 notebook steps → artifacts/ (model · feature ranges · SHAP / LIME data · global importance)</text>
+<path d="M75,355 L75,195 L173,195" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="44" y="288" width="61" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="75" y="301" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">question</text>
+<path d="M75,405 L75,605 L173,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="44" y="468" width="61" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="75" y="481" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">features</text>
+<path d="M365,195 L438,195" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="402" cy="195" r="11" fill="#1d2633"/>
+<text x="402" y="199.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<circle cx="555" cy="245" r="11" fill="#1d2633"/>
+<text x="555" y="249.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">2</text>
+<path d="M670,195 L738,195" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="705" cy="195" r="11" fill="#1d2633"/>
+<text x="705" y="199.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">3</text>
+<path d="M800,135 L800,71 L335,71 L335,143" fill="none" stroke="#1f1f1f" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="437" y="59" width="266" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="570" y="72" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">clarify · refuse · rephrase (fixed text)</text>
+<path d="M860,195 L948,195" fill="none" stroke="#1f1f1f" stroke-width="3" marker-end="url(#ar)"/>
+<circle cx="904" cy="195" r="11" fill="#1d2633"/>
+<text x="904" y="199.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<path d="M1065,245 L1065,333" fill="none" stroke="#9a6f00" stroke-width="2.6" marker-end="url(#ak)"/>
+<rect x="1006" y="288" width="119" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="1065" y="301" font-size="12" font-style="italic" text-anchor="middle" fill="#9a6f00">Cypher, read only</text>
+<path d="M1180,195 L1213,195" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="1197" cy="195" r="11" fill="#1d2633"/>
+<text x="1197" y="199.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">5</text>
+<path d="M1290,245 L1290,338" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<rect x="1256" y="288" width="68" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="1290" y="301" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">LLM calls</text>
+<path d="M1480,195 L1553,195" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="1517" cy="195" r="11" fill="#1d2633"/>
+<text x="1517" y="199.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">6</text>
+<path d="M800,255 L800,320 L300,320 L300,553" fill="none" stroke="#1f1f1f" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="457" y="308" width="196" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="555" y="321" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">predict: driver · race · grid</text>
+<path d="M365,605 L438,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="402" cy="605" r="11" fill="#2e8b57"/>
+<text x="402" y="609.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<path d="M620,553 L620,395 L858,395" fill="none" stroke="#9a6f00" stroke-width="2.6" marker-end="url(#ak)"/>
+<rect x="661" y="383" width="157" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="740" y="396" font-size="12" font-style="italic" text-anchor="middle" fill="#9a6f00">results before the race</text>
+<path d="M670,605 L698,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="684" cy="605" r="11" fill="#2e8b57"/>
+<text x="684" y="609.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+<path d="M930,605 L958,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="944" cy="605" r="11" fill="#2e8b57"/>
+<text x="944" y="609.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">C</text>
+<path d="M1190,605 L1218,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="1204" cy="605" r="11" fill="#2e8b57"/>
+<text x="1204" y="609.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">D</text>
+<path d="M1130,465 L1130,495 L1300,495 L1300,553" fill="none" stroke="#9a6f00" stroke-width="2.6" marker-end="url(#ak)"/>
+<rect x="1165" y="483" width="100" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="1215" y="496" font-size="12" font-style="italic" text-anchor="middle" fill="#9a6f00">pre-race facts</text>
+<path d="M1400,553 L1400,437" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<rect x="1369" y="493" width="61" height="17" fill="#ffffff" opacity="0.92"/>
+<text x="1400" y="506" font-size="12" font-style="italic" text-anchor="middle" fill="#3b3b3b">LLM call</text>
+<path d="M1480,605 L1553,605" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="1517" cy="605" r="11" fill="#2e8b57"/>
+<text x="1517" y="609.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">E</text>
+<path d="M815,715 L815,657" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<path d="M1075,715 L1075,657" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<path d="M555,715 L555,657" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<text x="24" y="805" font-size="13" font-weight="700" fill="#1d2633">Legend</text>
+<path d="M95,800 L140,800" fill="none" stroke="#1f1f1f" stroke-width="3" marker-end="url(#ar)"/>
+<text x="150" y="804.5" font-size="12.5" fill="#1d2633">routing decision</text>
+<path d="M285.6,800 L330.6,800" fill="none" stroke="#3b3b3b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="340.6" y="804.5" font-size="12.5" fill="#1d2633">data flow</text>
+<path d="M430.0,800 L475.0,800" fill="none" stroke="#9a6f00" stroke-width="2.6" marker-end="url(#ak)"/>
+<text x="485.0" y="804.5" font-size="12.5" fill="#1d2633">graph query (read only)</text>
+<path d="M666.8,800 L711.8,800" fill="none" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ad)"/>
+<text x="721.8" y="804.5" font-size="12.5" fill="#1d2633">LLM call · file read</text>
+<circle cx="893.8" cy="800" r="11" fill="#1d2633"/>
+<text x="893.8" y="804.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+<text x="911.8" y="804.5" font-size="12.5" fill="#1d2633">question steps: 1 message · 2 understand · 3 route · 4 retrieve · 5 prompt and models · 6 answers</text>
+<rect x="95" y="821" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b82"/>
+<text x="120" y="833" font-size="12.5" fill="#1d2633">① interface</text>
+<rect x="229.8" y="821" width="18" height="14" rx="3" fill="#f1ecfb" stroke="#7356b8"/>
+<text x="254.8" y="833" font-size="12.5" fill="#1d2633">② preprocessing</text>
+<rect x="391.8" y="821" width="18" height="14" rx="3" fill="#e7f1fb" stroke="#2f6db5"/>
+<text x="416.8" y="833" font-size="12.5" fill="#1d2633">③ question answering</text>
+<rect x="587.8" y="821" width="18" height="14" rx="3" fill="#fff1c7" stroke="#b8860b"/>
+<text x="612.8" y="833" font-size="12.5" fill="#1d2633">④ shared graph</text>
+<rect x="743.0" y="821" width="18" height="14" rx="3" fill="#e7f5eb" stroke="#2e8b57"/>
+<text x="768.0" y="833" font-size="12.5" fill="#1d2633">⑤ prediction</text>
+<rect x="884.6" y="821" width="18" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a"/>
+<text x="909.6" y="833" font-size="12.5" fill="#1d2633">⑥ external service / local files</text>
+<circle cx="1172.2" cy="828" r="11" fill="#2e8b57"/>
+<text x="1172.2" y="832.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<text x="1190.2" y="833" font-size="12.5" fill="#1d2633">prediction steps</text>
+<text x="24" y="870" font-size="12.5" fill="#5b6b82">Overview. Every box is shown in detail, with file names, in Figure 2 (architecture_current).</text>
+</svg>
