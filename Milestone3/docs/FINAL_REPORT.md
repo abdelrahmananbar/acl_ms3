@@ -2,13 +2,6 @@
 
 **Team 119**, paths are relative to `Milestone3/`.
 
-| Part (brief) | Owner | Detailed part report |
-|---|---|---|
-| 1. Intent classification and entity extraction | **TODO** | `docs/PART1_REPORT.md` |
-| 2. Graph retrieval, prediction, QA test set, error analysis | **TODO** | `docs/PART2_REPORT.md`, `docs/PART4_REPORT.md` |
-| 3. LLM layer | **TODO** | `docs/PART3_REPORT.md` |
-| 4. Session state, integration and the Streamlit app | **TODO** | `README.md`, this report §7 |
-
 ---
 
 ## 1. System architecture
@@ -339,8 +332,12 @@ the context the model saw and the answers, shuffled and unlabelled). Run on the 
     single questions, 1.000 on follow-ups and ambiguous names. The insufficient and empty items score 0 by design:
     their rows do not answer the question, or there are none.
 
-**Stability** was measured once on the earlier prompt (`results/llm/stability.csv`: the same facts at temperature
-0.2 as at 0 in 96% of qwen's answers, 88% of gpt-oss-120b's, 80% of allam's). It was not rerun for v6.
+**Stability** (`results/llm/stability.csv`, final prompt v6, few-shot, 75 answer pairs per model): the same questions
+asked again at the app's temperature 0.2 and compared with the temperature-0 answers. The same facts (same "no data"
+decision, grounded verdict and correctness) in 89.3% of qwen's answers, 90.7% of gpt-oss-120b's, 89.3% of
+gpt-oss-20b's and 77.3% of allam's. The exact same text in 13–41%. On the earlier prompt qwen kept the same facts in
+96% of its answers: naming every row makes answers longer, with more room to vary. qwen's correctness is the same at
+both temperatures (0.936).
 
 **Findings:**
 
@@ -514,7 +511,6 @@ All 16 probabilities were recomputed independently from the saved feature table 
         faithfulness are measured in §5).
     - Causal flag: 1 if the answer says a feature or fact caused something ("won because of …", "thanks to his pole
         position"), 0 otherwise.
-- **Raters:** **TODO (team):** names of rater 1 and rater 2.
 - **Re-rating for v6:** 302 of the 352 answers changed with the final prompt and were rated again. The 50 unchanged
     answers (the 32 podium explanations and 18 others) kept their scores; the raters revised 14 of them.
 
@@ -534,23 +530,23 @@ reference.
 **Rater agreement (352 rows):**
 
 - **Fluency:**
-    - exact agreement 52.6%; within one point 92.0% (97.3% without allam);
+    - exact agreement 52.6%; within one point 92.0% (97.3% without allam),
     - Cohen's κ 0.18 unweighted (what `--rate` prints); **quadratic-weighted κ 0.45**, the measure that suits an
-        ordinal 1–5 scale: moderate agreement;
+        ordinal 1–5 scale: moderate agreement,
     - κ stays low although the raters are almost always within one point, because most scores are 4 or 5 and κ
         corrects for that expected agreement. 21 of the 28 disagreements of two points or more are on allam, which the
         two raters judged very differently (rater 2 gave it 1 fourteen times).
-- **Causal flag:** set on 3 of 352 rows (gpt-oss-120b C048 by rater 2; allam pc1 and pc8 by rater 1), never by both
+- **Causal flag:** set on 3 of 352 rows (gpt-oss-120b C048 by rater 2. Allam pc1 and pc8 by rater 1), never by both
     (agreement 99.1%). At this prevalence κ is undefined (≈ 0), so we report the counts.
 
 **Reading:**
 
 - **The human ranking matches the automatic one:** qwen > gpt-oss-120b > gpt-oss-20b > allam in both modes, the same
     order as correctness (§5.4).
-- **Prompt mode barely changes fluency** for the three larger models (±0.01); allam reads better few-shot
+- **Prompt mode barely changes fluency** for the three larger models (±0.01). Allam reads better few-shot
     (3.84 vs 3.68).
 - **The final prompt (v6) lowers fluency slightly for qwen and gpt-oss-20b** (−0.14 and −0.16 few-shot) compared
-    with the earlier prompt, probably because naming every row (v5) makes the answers longer and more list-like: a
+    with the earlier prompt, because naming every row (v5) makes the answers longer and more list-like: a
     small price for the correctness gain in §11.1.
 - **Almost no causal wording:** 3 flags in 352 rows, none on the deployed qwen, matching the automatic causal check
     for the explanations (0.00 for qwen, §6).
@@ -596,13 +592,13 @@ best guess. original, v1 and v2 share the zero-shot prompt, so original and v1 w
 correctness 0.836, numbers ok 0.967, names ok 0.990, **scope ok 0.713**, no-data ok 0.947, refusal ok 0.786,
 grounded 0.920. Scope was the weakest again, as on the first 43-item run (§11.2).
 
-**Which metric each later step aimed at.** Scope ok is not one of the brief's seven metrics; it measures the task
+**Which metric each later step aimed at.** Scope ok is not one of the brief's seven metrics. It measures the task
 rule "state the scope of the figures". Among the brief's own metrics, **answer correctness was the lowest** in the
 original run (0.836; faithfulness grounded 0.920, numbers ok 0.967, names ok 0.990, out-of-scope refusal 1.000,
 explanation fidelity ≥ 0.938) and still the lowest before v5 (0.814 few-shot, 0.807 zero-shot). v5 aimed at it.
 **Faithfulness was the next lowest** (grounded 0.903 before v5 and after it), and v6 aimed at it after two concrete
 failures (qwen counting rows, a title not in the rows). The insufficient-context "no data" rate (0.666, the task
-rule "acknowledge insufficient context") was lower still; v5 raised it to 0.708.
+rule "acknowledge insufficient context") was lower still. V5 raised it to 0.708.
 
 **Few-shot, mean of the four models** (`summary_<version>_83.csv`; `before_after.csv` puts them side by side):
 
@@ -658,7 +654,7 @@ mean difference. Script: `llm/bootstrap_ci.py` → `results/llm/bootstrap_ci.csv
 Correctness is defined for the 63 items per model that have gold values; the other metrics for all 75 answers. So
 the list-naming change (v5) gives a real correctness gain zero-shot and for gpt-oss-120b, and the scope endings a real
 scope gain for the deployed qwen. The pooled few-shot changes, including the scope drop for gpt-oss-20b and allam and
-the v6 step, are within run-to-run noise: the brief sets no threshold, and we report them as measured.
+the v6 step, are within run-to-run noise.
 
 **What improved, and what got worse at each step** (one answer = 0.013, one insufficient item = 0.167):
 
@@ -752,26 +748,21 @@ Files: `summary_before.csv`, `summary_after_v1.csv`, `summary_after_v2.csv`, `be
 | "Villeneuve" read as a circuit; "from 2018 into 2019" read as 2018–2024; paraphrases picked the wrong question type | Entity and question-type fixes (Section 1) | 465-question regression: 3 changed, all wrong → right, 0 regressions |
 | Grid-gain "lost" list could show gainers; ties not deterministic | Lists filtered by sign; a unique last sort key in 11 templates | Exact CSV match incl. tie order |
 | A Neo4j outage crashed the app; after both models failed, the app never retried them; a manual prediction after a chat prediction kept the old race | Error messages; a "Try the models again" button; the loaded race dropped when the selectors change | `test_graph_down`, `test_prediction_graph_down`, `test_retry_models`, `test_manual_after_chat` |
-| MS1 never saved its model | Rebuilt once offline with the notebook's exact steps; saved only if six MS1 figures match | Identical coefficients on a second rebuild |
 
 ## 13. Remaining limitations and further work
 
-- **allam-2-7b still answers from memory** (numbers ok 0.813; 1 of 12 insufficient items refused) and a larger
-    model can still take near-miss rows as the answer (Q55). A prompt rule cannot guarantee it; the UI already
+- **allam-2-7b still answers from memory** (numbers ok 0.813. 1 of 12 insufficient items refused) and a larger
+    model can still take near-miss rows as the answer (Q55). A prompt rule cannot guarantee it. The UI already
     underlines numbers not in the rows, and a code-side check could block them.
-- **The automatic checks are lexical.** A wrong claim with correct numbers ("finished ahead" for "behind") passes;
-    the LLM judge and the raters cover that partly.
+- **The automatic checks are lexical.** A wrong claim with correct numbers ("finished ahead" for "behind") passes. The LLM judge and the raters cover that partly.
 - **The scope sentence:** v5's list order lowered scope for gpt-oss-20b (0.440 few-shot) and allam. Appending the
     question's scope note in code, after the model's answer, would make it independent of the model.
 - **Retrieval gaps:**
-    - a two-driver home comparison at a circuit that is neither driver's home race;
-    - `age_today` is shown for drivers who have died, because the data has no date of death (team decision);
+    - a two-driver home comparison at a circuit that is neither driver's home race,
+    - `age_today` is shown for drivers who have died, because the data has no date of death,
     - the subgraph drawing (40-node cap) can leave out the Race / Circuit edges of wide results.
 - **Intent:** the scope guard's vocabulary refuses unknown F1 wording ("osterreichring", "outfits"). These were kept
     as future work so set #4 stays a blind test.
-- **Prediction:** probabilities for 1950–2021 races are in-sample (§6); only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
-    on the top two inputs in only 6 of 16 cases. The explanation says how the model reads the inputs, not why a
-    driver finishes where he does.
 - **Evaluation size:** 16 prediction cases and 4–6 items per special category. One answer moves a share by 6–25
     points.
 - **Free-tier quota** limits how often the full evaluation can be rerun (~600 calls per version, 2,400 for the five

@@ -1,5 +1,5 @@
 model,mode,pairs,same_text,stable_facts,same_no_data,same_grounded,same_correctness,jaccard,request_s_run2
-allam-2-7b,few-shot,75,0.2,0.8,0.987,0.88,0.88,0.724,0.872
-openai/gpt-oss-120b,few-shot,75,0.32,0.88,0.973,0.933,0.933,0.838,1.083
-openai/gpt-oss-20b,few-shot,75,0.413,0.96,1.0,0.987,0.96,0.885,0.947
-qwen/qwen3.8-27b,few-shot,75,0.373,0.96,0.987,0.973,0.987,0.906,1.052
+allam-2-7b,few-shot,75,0.133,0.773,0.96,0.933,0.84,0.721,1.323
+openai/gpt-oss-120b,few-shot,75,0.293,0.907,0.987,0.987,0.92,0.793,1.567
+openai/gpt-oss-20b,few-shot,75,0.413,0.893,0.987,0.987,0.893,0.865,1.396
+qwen/qwen3.8-27b,few-shot,75,0.293,0.893,0.973,0.973,0.907,0.868,1.804
