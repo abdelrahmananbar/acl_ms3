@@ -471,7 +471,7 @@ turns**.
 
 | Category | Conversations / turns | What is checked |
 |---|---|---|
-| Single questions | 49 / 49 | from the blind sets #2 and #3; all 10 answerable intents (5–14 turns each) |
+| Single questions | 49 / 49 | all 10 answerable intents (5–14 turns each) |
 | Ambiguous names | 4 / 8 | the assistant asks (Schumacher-type namesakes; "Brabham": driver or team?), then answers |
 | Follow-ups | 6 / 12 | the second turn uses the cache ("And in 2019?") |
 | Insufficient context | 6 / 6 | the rows do not answer the question → "no data", nothing from memory |
@@ -678,6 +678,25 @@ the v6 step, are within run-to-run noise.
 - **Deployed: v6.** It has the best correctness and F1 in both modes, and the three usable models make no
     unsupported number or name. The scope drop comes from the two models that are not defaults.
 
+**Judged before and after** (`llm/judge.py --answers original_83 --modes few-shot`; `judge_summary_original_83.csv`
+against `judge_summary.csv`, few-shot, 75 answers per model):
+
+| Model, few-shot | Judge faithfulness, original → v6 | Answer relevance (1–5) | Agreement with the grounded check |
+|---|---|---|---|
+| qwen3.8-27b | 0.947 → **0.973** | 4.75 → 4.84 | 0.947 → 0.987 |
+| gpt-oss-120b | 0.893 → **0.973** | 4.63 → 4.75 | 0.907 → 0.973 |
+| gpt-oss-20b | 0.920 → 0.947 | 4.65 → 4.63 | 0.933 → 0.947 |
+| allam-2-7b | 0.520 → 0.520 | 3.40 → 3.43 | 0.627 → 0.667 |
+| **mean** | 0.820 → **0.853** | 4.36 → 4.41 | 0.853 → 0.894 |
+
+- **The judge agrees with the automatic checks on the direction:** v6 is more faithful for three models and equal for
+    allam. The clearest gain is gpt-oss-120b, 6 answers more judged faithful. Qwen and gpt-oss-20b gain 2 each.
+- **Caveat:** the judge scores all answers to one question in a single call. The original was judged 4 answers per
+    call (few-shot only), v6 8 per call (both modes), so the judge saw different answers side by side. Its context
+    scores, which should not change (same rows), moved from 0.823 to 0.929 on single questions and from 0.867 to 1.000
+    on follow-ups. That is a measure of the judge's own noise, so we read gains of one or two answers as no change.
+- The 44 answers where the judge and the grounded check disagree on the original are in `judge_vs_checks_original_83.csv`.
+
 ### 11.2 History: the first run (43 items, older code)
 
 **First run:** 43 items / 51 turns; `results/llm/summary_before.csv`. The few-shot means of the seven metrics:
@@ -789,6 +808,7 @@ python Milestone3/llm/bootstrap_ci.py                            # 95% intervals
 python Milestone3/llm/judge.py                                   # LLM judge (Gemini key)
 python Milestone3/prediction/build_model_artifacts.py            # once: rebuild + verify the MS1 model
 python Milestone3/prediction/evaluate_explanations.py            # 16 cases x 4 models x 2 modes
+python Milestone3/llm/judge.py --answers original_83 --modes few-shot   # judge the original prompt
 ```
 
 Embedding models download once with `HF_HUB_OFFLINE=0`; afterwards they are read from the git-ignored `models/`

@@ -1050,7 +1050,7 @@ turns</strong>.</p>
 <tr>
 <td>Single questions</td>
 <td>49 / 49</td>
-<td>from the blind sets #2 and #3; all 10 answerable intents (5–14 turns each)</td>
+<td>all 10 answerable intents (5–14 turns each)</td>
 </tr>
 <tr>
 <td>Ambiguous names</td>
@@ -1604,6 +1604,59 @@ the v6 step, are within run-to-run noise.</p>
 <li><strong>Deployed: v6.</strong> It has the best correctness and F1 in both modes, and the three usable models make no
     unsupported number or name. The scope drop comes from the two models that are not defaults.</li>
 </ul>
+<p><strong>Judged before and after</strong> (<code>llm/judge.py --answers original_83 --modes few-shot</code>; <code>judge_summary_original_83.csv</code>
+against <code>judge_summary.csv</code>, few-shot, 75 answers per model):</p>
+<table>
+<thead>
+<tr>
+<th>Model, few-shot</th>
+<th>Judge faithfulness, original → v6</th>
+<th>Answer relevance (1–5)</th>
+<th>Agreement with the grounded check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qwen3.8-27b</td>
+<td>0.947 → <strong>0.973</strong></td>
+<td>4.75 → 4.84</td>
+<td>0.947 → 0.987</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>0.893 → <strong>0.973</strong></td>
+<td>4.63 → 4.75</td>
+<td>0.907 → 0.973</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>0.920 → 0.947</td>
+<td>4.65 → 4.63</td>
+<td>0.933 → 0.947</td>
+</tr>
+<tr>
+<td>allam-2-7b</td>
+<td>0.520 → 0.520</td>
+<td>3.40 → 3.43</td>
+<td>0.627 → 0.667</td>
+</tr>
+<tr>
+<td><strong>mean</strong></td>
+<td>0.820 → <strong>0.853</strong></td>
+<td>4.36 → 4.41</td>
+<td>0.853 → 0.894</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The judge agrees with the automatic checks on the direction:</strong> v6 is more faithful for three models and equal for
+    allam. The clearest gain is gpt-oss-120b, 6 answers more judged faithful. Qwen and gpt-oss-20b gain 2 each.</li>
+<li><strong>Caveat:</strong> the judge scores all answers to one question in a single call. The original was judged 4 answers per
+    call (few-shot only), v6 8 per call (both modes), so the judge saw different answers side by side. Its context
+    scores, which should not change (same rows), moved from 0.823 to 0.929 on single questions and from 0.867 to 1.000
+    on follow-ups. That is a measure of the judge's own noise, so we read gains of one or two answers as no change.</li>
+<li>The 44 answers where the judge and the grounded check disagree on the original are in <code>judge_vs_checks_original_83.csv</code>.</li>
+</ul>
 <h3 id="112-history-the-first-run-43-items-older-code">11.2 History: the first run (43 items, older code)</h3>
 <p><strong>First run:</strong> 43 items / 51 turns; <code>results/llm/summary_before.csv</code>. The few-shot means of the seven metrics:</p>
 <table>
@@ -1836,6 +1889,7 @@ python Milestone3/llm/bootstrap_ci.py                            # 95% intervals
 python Milestone3/llm/judge.py                                   # LLM judge (Gemini key)
 python Milestone3/prediction/build_model_artifacts.py            # once: rebuild + verify the MS1 model
 python Milestone3/prediction/evaluate_explanations.py            # 16 cases x 4 models x 2 modes
+python Milestone3/llm/judge.py --answers original_83 --modes few-shot   # judge the original prompt
 </code></pre>
 <p>Embedding models download once with <code>HF_HUB_OFFLINE=0</code>; afterwards they are read from the git-ignored <code>models/</code>
 folder.</p></body></html>

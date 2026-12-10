@@ -2,6 +2,9 @@
 
   python llm/judge.py [--until-done] [--pause 60]     -> results/llm/judge_answers.csv, judge_contexts.csv,
                                                          judge_summary.csv, judge_rag.csv, judge_vs_checks.csv
+  python llm/judge.py --answers original_83 --modes few-shot
+                       -> judges results/llm/answers_qa_original_83.csv instead; every output gets the suffix
+                          _original_83 (for a before/after of two prompt versions judged the same way)
 
 Why a judge: the automatic checks in compare_models.py are lexical. They catch a number or a name that is not in the
 rows, but not a wrong claim built from right values ("Leclerc finished ahead" when the rows say Sainz did). A model
@@ -148,11 +151,16 @@ def main():
     ap.add_argument("--until-done", action="store_true")
     ap.add_argument("--pause", type=int, default=60)
     ap.add_argument("--max-hours", type=float, default=12)
+    ap.add_argument("--answers", help="label of a saved run: judge answers_qa_<LABEL>.csv; outputs get _<LABEL>")
+    ap.add_argument("--modes", help="comma-separated prompt modes to judge (default: all in the file)")
     args = ap.parse_args()
-    df = pd.read_csv(OUT / "answers_qa.csv")
+    sfx = f"_{args.answers}" if args.answers else ""
+    df = pd.read_csv(OUT / f"answers_qa{sfx}.csv")
+    if args.modes:
+        df = df[df["mode"].isin(args.modes.split(","))]
     a, c = run(df, load_cache(), args.until_done, args.pause, args.max_hours)
-    a.to_csv(OUT / "judge_answers.csv", index=False)
-    c.to_csv(OUT / "judge_contexts.csv", index=False)
+    a.to_csv(OUT / f"judge_answers{sfx}.csv", index=False)
+    c.to_csv(OUT / f"judge_contexts{sfx}.csv", index=False)
 
     a["grounded_b"] = as_bool(a.grounded)
     both = a[a.judge_faithful.notna() & a.grounded_b.notna()].copy()
@@ -160,16 +168,16 @@ def main():
     s = a.groupby(["model", "mode"]).agg(judged=("id", "size"), judge_faithfulness=("judge_faithful", "mean"),
                                          answer_relevance=("judge_relevance", "mean")).round(3)
     s["agreement_with_grounded_check"] = both.groupby(["model", "mode"]).agree.mean().round(3)
-    s.to_csv(OUT / "judge_summary.csv")
+    s.to_csv(OUT / f"judge_summary{sfx}.csv")
     both.loc[~both.agree, ["id", "model", "mode", "grounded", "judge_faithful", "unsupported_claims", "answer"]] \
-        .to_csv(OUT / "judge_vs_checks.csv", index=False)
+        .to_csv(OUT / f"judge_vs_checks{sfx}.csv", index=False)
     # retrieval side, per category (single / follow-up / ambiguous / empty / insufficient)
     rag = c.groupby("category").agg(items=("id", "size"), context_recall=("sufficient", "mean"),
                                     context_precision=("context_precision", "mean")).round(3)
-    rag.to_csv(OUT / "judge_rag.csv")
+    rag.to_csv(OUT / f"judge_rag{sfx}.csv")
     with pd.option_context("display.width", 250, "display.max_columns", 20):
         print(s, "\n", rag, f"\n\njudge vs grounded check: {both.agree.mean():.3f} agreement on {len(both)} answers "
-              f"({(~both.agree).sum()} disagreements in judge_vs_checks.csv)")
+              f"({(~both.agree).sum()} disagreements in judge_vs_checks{sfx}.csv)")
 
 
 if __name__ == "__main__":
