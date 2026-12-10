@@ -1,0 +1,9 @@
+model,mode,rows,fluency,rater1,rater2,fluency_podium_explanations,fluency_questions
+allam-2-7b,few-shot,44,3.841,3.864,3.818,2.0,4.025
+allam-2-7b,zero-shot,44,3.682,3.773,3.591,3.625,3.688
+openai/gpt-oss-120b,few-shot,44,4.591,4.545,4.636,4.875,4.562
+openai/gpt-oss-120b,zero-shot,44,4.58,4.545,4.614,4.125,4.625
+openai/gpt-oss-20b,few-shot,44,4.477,4.318,4.636,5.0,4.425
+openai/gpt-oss-20b,zero-shot,44,4.477,4.341,4.614,4.5,4.475
+qwen/qwen3.8-27b,few-shot,44,4.693,4.682,4.705,5.0,4.662
+qwen/qwen3.8-27b,zero-shot,44,4.705,4.659,4.75,4.875,4.688

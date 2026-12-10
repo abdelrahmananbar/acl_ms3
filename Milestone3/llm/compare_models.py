@@ -43,6 +43,7 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
@@ -634,8 +635,19 @@ def kappa(a, b):
     return (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
+def weighted_kappa(a, b, k=5):
+    """quadratic-weighted Cohen's kappa for an ordinal 1..k scale: a 4-vs-5 disagreement costs less than 1-vs-5"""
+    o = np.zeros((k, k))
+    for x, y in zip(a.astype(int), b.astype(int)):
+        o[x - 1, y - 1] += 1
+    w = np.array([[(i - j) ** 2 / (k - 1) ** 2 for j in range(k)] for i in range(k)])
+    e = np.outer(o.sum(1), o.sum(0)) / o.sum()
+    return 1 - (w * o).sum() / (w * e).sum() if (w * e).sum() else 1.0
+
+
 def rate(path=None):
-    """path None: both per-mode sheets"""
+    """path None: both per-mode sheets. Prints mean fluency per model and mode, agreement and kappa, and saves
+    rating_summary.csv (means, podium explanations apart) and rating_agreement.csv"""
     paths = [path] if path else [sheet_path(m) for m in MODES if sheet_path(m).exists()]
     s = pd.concat([pd.read_excel(p, sheet_name="Ratings") if str(p).endswith(".xlsx") else pd.read_csv(p)
                    for p in paths])
@@ -645,11 +657,34 @@ def rate(path=None):
         return print("no rows rated yet: fill rater1_fluency and rater2_fluency (1-5) in the sheet")
     done = done.assign(fluency=(done.rater1_fluency + done.rater2_fluency) / 2)
     print(done.groupby(["model", "mode"]).fluency.agg(["mean", "count"]).round(2))
+    summary = done.groupby(["model", "mode"]).agg(rows=("fluency", "size"), fluency=("fluency", "mean"),
+                                                  rater1=("rater1_fluency", "mean"), rater2=("rater2_fluency", "mean"))
+    summary["fluency_podium_explanations"] = done[done.intent == "podium_prediction"].groupby(
+        ["model", "mode"]).fluency.mean().reindex(summary.index)
+    summary["fluency_questions"] = done[done.intent != "podium_prediction"].groupby(["model", "mode"]).fluency.mean()
+    agreement = []
     for name, (x, y) in pairs.items():
         r = s.dropna(subset=[x, y])
         if len(r):
             a, b = r[x].astype(str).str.strip().str.lower(), r[y].astype(str).str.strip().str.lower()
-            print(f"{name}: agreement {(a == b).mean():.1%}, Cohen's kappa {kappa(a, b):.2f} ({len(r)} rows)")
+            row = {"measure": name, "rows": len(r), "agreement": (a == b).mean(), "kappa": kappa(a, b)}
+            line = f"{name}: agreement {row['agreement']:.1%}, Cohen's kappa {row['kappa']:.2f}"
+            if name == "fluency":
+                d = (r[x].astype(float) - r[y].astype(float)).abs()
+                row.update(within_one=(d <= 1).mean(), weighted_kappa=weighted_kappa(r[x], r[y]))
+                line += f", within one point {row['within_one']:.1%}, quadratic-weighted kappa {row['weighted_kappa']:.2f}"
+            else:
+                ones = lambda v: v.str.replace(".0", "", regex=False) == "1"          # noqa: E731
+                row.update(flagged_rater1=int(ones(a).sum()), flagged_rater2=int(ones(b).sum()),
+                           flagged_both=int((ones(a) & ones(b)).sum()))
+                line += (f"; flagged by rater 1: {row['flagged_rater1']}, rater 2: {row['flagged_rater2']}, "
+                         f"both: {row['flagged_both']}")
+            print(line + f" ({len(r)} rows)")
+            agreement.append(row)
+    if path is None:                     # the full rating of both sheets: keep the figures the report quotes
+        summary.round(3).to_csv(OUT / "rating_summary.csv")
+        pd.DataFrame(agreement).round(3).to_csv(OUT / "rating_agreement.csv", index=False)
+        print("saved rating_summary.csv and rating_agreement.csv")
 
 
 def main():

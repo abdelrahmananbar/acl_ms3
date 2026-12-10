@@ -1,0 +1,3 @@
+measure,rows,agreement,kappa,within_one,weighted_kappa,flagged_rater1,flagged_rater2,flagged_both
+fluency,352,0.526,0.183,0.92,0.454,,,
+causal flag,352,0.991,-0.004,,,2.0,1.0,0.0
