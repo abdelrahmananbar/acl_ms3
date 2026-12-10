@@ -1,0 +1,11 @@
+mode,metric,before,after,models,answers_paired,difference,ci95_low,ci95_high,beyond_chance
+zero-shot,correctness,v2,v5,all 4,252,0.04,0.01,0.073,True
+zero-shot,correctness,v2,v6,all 4,252,0.05,0.014,0.09,True
+few-shot,correctness,v2,v5,gpt-oss-120b,63,0.068,0.024,0.12,True
+few-shot,scope_ok,original,v6,qwen,75,0.12,0.04,0.2,True
+few-shot,correctness,v2,v5,all 4,252,0.023,-0.009,0.057,False
+few-shot,correctness,v5,v6,all 4,252,0.011,-0.005,0.028,False
+few-shot,correctness,original,v6,all 4,252,0.012,-0.023,0.05,False
+few-shot,scope_ok,original,v2,all 4,300,0.03,-0.02,0.08,False
+few-shot,scope_ok,original,v6,all 4,300,-0.03,-0.073,0.017,False
+few-shot,grounded,v5,v6,all 4,300,0.003,-0.02,0.027,False

@@ -497,40 +497,57 @@ All 16 probabilities were recomputed independently from the saved feature table 
 ## 9. Qualitative evaluation sheet
 
 - **Script:** `python llm/compare_models.py --qualitative` builds one workbook per prompt mode and prints every
-    item: `results/llm/qualitative_sheet_few-shot.xlsx` and `qualitative_sheet_zero-shot.xlsx`.
+    item: `results/llm/qualitative_sheet_few-shot.xlsx` and `qualitative_sheet_zero-shot.xlsx` (with `.csv` copies).
 - **Contents:** 44 questions (4 per intent for the 10 answerable intents, plus 4 podium predictions) × 4 models = 176
-    rows per mode, 352 in all.
-- **Per row:** each of two raters gives fluency 1–5 and a causal-language flag (0/1). A `causal_words` column
-    highlights "because", "led to", "due to"…
-- **Rubric:** **TODO (team):** paste the rubric from the workbook's Instructions sheet. State whether an off-topic
-    or self-contradictory sentence lowers fluency (asked to the TA on 9 December).
+    rows per mode, 352 in all. The answers are those of the final prompt (v6).
+- **Per row:** each of two raters gives fluency 1–5 and a causal-language flag (0/1), without seeing the other's
+    scores. A `causal_words` column lists candidate words ("because", "led to", "due to"…) as a hint only.
+- **Rubric** (the workbook's Instructions sheet):
+    - Fluency: 1 = hard to read / broken; 2 = hard to follow in places; 3 = understandable but awkward; 4 = clear
+        with small slips; 5 = natural and clear. The language only, not whether the facts are right (correctness and
+        faithfulness are measured in §5).
+    - Causal flag: 1 if the answer says a feature or fact caused something ("won because of …", "thanks to his pole
+        position"), 0 otherwise.
 - **Raters:** **TODO (team):** names of rater 1 and rater 2.
+- **Re-rating for v6:** 302 of the 352 answers changed with the final prompt and were rated again. The 50 unchanged
+    answers (the 32 podium explanations and 18 others) kept their scores; the raters revised 14 of them.
 
-**Results** (`python llm/compare_models.py --rate`; mean of both raters, 44 answers per cell):
+**Results** (`python llm/compare_models.py --rate` → `results/llm/rating_summary.csv`, `rating_agreement.csv`;
+mean of both raters, 44 answers per cell):
 
-| Model | Fluency few-shot | Fluency zero-shot | Podium explanations only (8 answers) |
-|---|---|---|---|
-| qwen3.8-27b | **4.83** | **4.83** | **4.94** |
-| gpt-oss-20b | 4.64 | 4.59 | 4.69 |
-| gpt-oss-120b | 4.56 | 4.50 | 4.56 |
-| allam-2-7b | 3.50 | 3.49 | 2.25 |
+| Model | Fluency few-shot | Fluency zero-shot | Podium explanations only (8 answers) | Earlier prompt, few / zero-shot |
+|---|---|---|---|---|
+| **qwen3.8-27b** | **4.69** | **4.70** | **4.94** | 4.83 / 4.83 |
+| gpt-oss-120b | 4.59 | 4.58 | 4.50 | 4.56 / 4.50 |
+| gpt-oss-20b | 4.48 | 4.48 | 4.75 | 4.64 / 4.59 |
+| allam-2-7b | 3.84 | 3.68 | 2.81 | 3.50 / 3.49 |
+
+The last column is the same sheet rated on the earlier prompt's answers (before the §11.1 reruns), kept for
+reference.
 
 **Rater agreement (352 rows):**
 
 - **Fluency:**
-    - exact agreement 59.7%;
-    - within one point 96.0%;
-    - Cohen's κ 0.31 unweighted;
-    - **quadratic-weighted κ 0.70**, the appropriate measure for an ordinal 1–5 scale: substantial agreement.
-- **Causal flag:** set on 2 of 352 rows, both by rater 1 (agreement 99.4%). At this prevalence κ is undefined, so we
-    report the counts.
-- **Reading:** the human ranking matches the automatic one: qwen first, allam last. Two raters found almost no causal
-    wording, which matches the automatic causal check for the deployed model (0.00).
+    - exact agreement 52.6%; within one point 92.0% (97.3% without allam);
+    - Cohen's κ 0.18 unweighted (what `--rate` prints); **quadratic-weighted κ 0.45**, the measure that suits an
+        ordinal 1–5 scale: moderate agreement;
+    - κ stays low although the raters are almost always within one point, because most scores are 4 or 5 and κ
+        corrects for that expected agreement. 21 of the 28 disagreements of two points or more are on allam, which the
+        two raters judged very differently (rater 2 gave it 1 fourteen times).
+- **Causal flag:** set on 3 of 352 rows (gpt-oss-120b C048 by rater 2; allam pc1 and pc8 by rater 1), never by both
+    (agreement 99.1%). At this prevalence κ is undefined (≈ 0), so we report the counts.
 
-> **⚠ PENDING (re-rating on v6).** The table above rates the answers of the earlier prompt. `--qualitative` rebuilt
-> the sheets from the v6 answers: unchanged answers kept their scores (key: item, model, mode, answer text), changed
-> ones are blank. After both raters fill the blank rows, rerun `--rate`, replace the table and agreement figures, and
-> keep the table above as "before" if the TA wants both.
+**Reading:**
+
+- **The human ranking matches the automatic one:** qwen > gpt-oss-120b > gpt-oss-20b > allam in both modes, the same
+    order as correctness (§5.4).
+- **Prompt mode barely changes fluency** for the three larger models (±0.01); allam reads better few-shot
+    (3.84 vs 3.68).
+- **The final prompt (v6) lowers fluency slightly for qwen and gpt-oss-20b** (−0.14 and −0.16 few-shot) compared
+    with the earlier prompt, probably because naming every row (v5) makes the answers longer and more list-like: a
+    small price for the correctness gain in §11.1.
+- **Almost no causal wording:** 3 flags in 352 rows, none on the deployed qwen, matching the automatic causal check
+    for the explanations (0.00 for qwen, §6).
 
 ## 10. Error analysis by stage
 
@@ -573,6 +590,14 @@ best guess. original, v1 and v2 share the zero-shot prompt, so original and v1 w
 correctness 0.836, numbers ok 0.967, names ok 0.990, **scope ok 0.713**, no-data ok 0.947, refusal ok 0.786,
 grounded 0.920. Scope was the weakest again, as on the first 43-item run (§11.2).
 
+**Which metric each later step aimed at.** Scope ok is not one of the brief's seven metrics; it measures the task
+rule "state the scope of the figures". Among the brief's own metrics, **answer correctness was the lowest** in the
+original run (0.836; faithfulness grounded 0.920, numbers ok 0.967, names ok 0.990, out-of-scope refusal 1.000,
+explanation fidelity ≥ 0.938) and still the lowest before v5 (0.814 few-shot, 0.807 zero-shot). v5 aimed at it.
+**Faithfulness was the next lowest** (grounded 0.903 before v5 and after it), and v6 aimed at it after two concrete
+failures (qwen counting rows, a title not in the rows). The insufficient-context "no data" rate (0.666, the task
+rule "acknowledge insufficient context") was lower still; v5 raised it to 0.708.
+
 **Few-shot, mean of the four models** (`summary_<version>_83.csv`; `before_after.csv` puts them side by side):
 
 | Metric | original | v1 | v2 | v5 | v6 (final) |
@@ -606,6 +631,28 @@ grounded 0.920. Scope was the weakest again, as on the first 43-item run (§11.2
 | gpt-oss-20b | 0.797 → 0.860 → 0.885 | 0.707 → 0.520 → 0.573 | 0.987 → 0.973 → 0.987 |
 | allam-2-7b | 0.820 → 0.826 → 0.808 | 0.893 → 0.800 → 0.747 | 0.720 → 0.773 → 0.693 |
 | **mean** | 0.807 → 0.847 → **0.857** | 0.823 → 0.760 → 0.740 | 0.903 → 0.926 → 0.907 |
+
+**Are the gains larger than chance?** Each version was run once, so we checked the key differences with a paired
+bootstrap: the same test items in both versions, resampled 10,000 times by test item (seed 0), 95% interval of the
+mean difference. Script: `llm/bootstrap_ci.py` → `results/llm/bootstrap_ci.csv`.
+
+| Change | Models | Answers paired | Difference | 95% interval | Beyond chance? |
+|---|---|---|---|---|---|
+| Correctness v2 → v5, zero-shot | all 4 | 252 | +0.040 | +0.010 to +0.073 | **yes** |
+| Correctness v2 → v6, zero-shot | all 4 | 252 | +0.050 | +0.014 to +0.090 | **yes** |
+| Correctness v2 → v5, few-shot | gpt-oss-120b | 63 | +0.068 | +0.024 to +0.120 | **yes** |
+| Scope ok original → v6, few-shot | qwen (Model A) | 75 | +0.120 | +0.040 to +0.200 | **yes** |
+| Correctness v2 → v5, few-shot | all 4 | 252 | +0.023 | −0.009 to +0.057 | no |
+| Correctness v5 → v6, few-shot | all 4 | 252 | +0.011 | −0.005 to +0.028 | no |
+| Correctness original → v6, few-shot | all 4 | 252 | +0.012 | −0.023 to +0.050 | no |
+| Scope ok original → v2, few-shot | all 4 | 300 | +0.030 | −0.020 to +0.080 | no |
+| Scope ok original → v6, few-shot | all 4 | 300 | −0.030 | −0.073 to +0.017 | no |
+| Grounded v5 → v6, few-shot | all 4 | 300 | +0.003 | −0.020 to +0.027 | no |
+
+Correctness is defined for the 63 items per model that have gold values; the other metrics for all 75 answers. So
+the list-naming change (v5) gives a real correctness gain zero-shot and for gpt-oss-120b, and the scope endings a real
+scope gain for the deployed qwen. The pooled few-shot changes, including the scope drop for gpt-oss-20b and allam and
+the v6 step, are within run-to-run noise: the brief sets no threshold, and we report them as measured.
 
 **What improved, and what got worse at each step** (one answer = 0.013, one insufficient item = 0.167):
 
@@ -740,7 +787,8 @@ python Milestone3/llm/compare_models.py --save final             # 4 models x ze
 python Milestone3/llm/run_versions.py                            # the five prompt versions of §11.1 (cached)
 python Milestone3/llm/compare_models.py --compare original_83,v1_83,v2_83,v5_83,v6_83
 python Milestone3/llm/compare_models.py --qualitative            # rating sheets (prints every item)
-python Milestone3/llm/compare_models.py --rate                   # fluency and rater agreement
+python Milestone3/llm/compare_models.py --rate                   # fluency and rater agreement (rating_*.csv)
+python Milestone3/llm/bootstrap_ci.py                            # 95% intervals of §11.1 (bootstrap_ci.csv)
 python Milestone3/llm/judge.py                                   # LLM judge (Gemini key)
 python Milestone3/prediction/build_model_artifacts.py            # once: rebuild + verify the MS1 model
 python Milestone3/prediction/evaluate_explanations.py            # 16 cases x 4 models x 2 modes
