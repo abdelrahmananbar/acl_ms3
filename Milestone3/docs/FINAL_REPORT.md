@@ -1,17 +1,13 @@
-# Milestone 3 – Final report: F1 Graph-RAG assistant and podium-prediction explainer
+# Milestone 3 Final report: F1 Graph-RAG assistant and podium-prediction explainer
 
-**Team 119** · branch `Milestone3` · paths are relative to `Milestone3/`.
-
-> **Draft status (9 December 2026, after the Section 3 rerun).** Every number comes from a committed file, named next
-> to it. The LLM results are the final prompt (v6) on the 83-turn set. The box marked **⚠ PENDING** waits for the
-> re-rated sheet; boxes marked **TODO (team)** need information only the team has.
+**Team 119**, paths are relative to `Milestone3/`.
 
 | Part (brief) | Owner | Detailed part report |
 |---|---|---|
-| 1. Intent classification and entity extraction | **TODO (team)** | `docs/PART1_REPORT.md` |
-| 2. Graph retrieval, prediction, QA test set, error analysis | **TODO (team)** | `docs/PART2_REPORT.md`, `docs/PART4_REPORT.md` |
-| 3. LLM layer | **TODO (team)** | `docs/PART3_REPORT.md` |
-| 4. Session state, integration and the Streamlit app | **TODO (team)** | `README.md`, this report §7 |
+| 1. Intent classification and entity extraction | **TODO** | `docs/PART1_REPORT.md` |
+| 2. Graph retrieval, prediction, QA test set, error analysis | **TODO** | `docs/PART2_REPORT.md`, `docs/PART4_REPORT.md` |
+| 3. LLM layer | **TODO** | `docs/PART3_REPORT.md` |
+| 4. Session state, integration and the Streamlit app | **TODO** | `README.md`, this report §7 |
 
 ---
 
@@ -21,29 +17,29 @@
 
 *Figure 1. `docs/architecture/architecture_current.png` (source: `architecture_current.mmd`).*
 
-- **Two workflows, one knowledge graph.** Questions and predictions both read the unchanged Milestone 2 Neo4j graph
-    through one connection (`graph/db.py`). The graph is read-only; no label or relationship was renamed, removed or
+- **Two workflows, one knowledge graph.** Questions and predictions both read Milestone 2 Neo4j graph
+    through one connection (`graph/db.py`). The graph is read-only. No label or relationship was renamed, removed or
     added.
 - **Question answering:**
     1. **Interface:** the user writes in the chat (`app.py`, `ui.py`).
     2. **Input preprocessing** (`intent/session.py`):
-        - scope guard (rules);
-        - intent classifier: qwen3.8-27b, or the rule classifier if the API fails;
-        - entity extraction and the session cache;
+        - scope guard (rules),
+        - intent classifier: qwen3.8-27b, or the rule classifier if the API fails,
+        - entity extraction and the session cache,
         - routing: answer, clarify, refuse, rephrase or predict.
     3. **Retrieval:** one of 49 parameterised Cypher templates (`graph/templates.py`).
     4. **Language model:** a grounded prompt with persona, context and task (`llm/answer.py`), sent to two models side
         by side.
     5. **Interface:** the two answers, the retrieval trace and the subgraph.
 - **Prediction (separate path):**
-    1. pre-race features from the graph, `date < race date` (`prediction/features.py`);
-    2. validation;
-    3. the saved Milestone 1 model (`artifacts/podium_model.joblib`, never refit);
-    4. live SHAP and LIME;
-    5. a context with pre-race graph facts;
+    1. pre-race features from the graph, `date < race date` (`prediction/features.py`),
+    2. validation,
+    3. the saved Milestone 1 model (`artifacts/podium_model.joblib`, never refit),
+    4. live SHAP and LIME,
+    5. a context with pre-race graph facts,
     6. a language-model explanation (`prediction/explain.py`).
 - **Failure paths:**
-    - A failed model call shows "API connection error" plus an answer worded directly from the rows; a "Try the models
+    - A failed model call shows "API connection error" plus an answer worded directly from the rows. A "Try the models
     again" button re-asks only the failed model(s).
     - Empty rows get a fixed "no data" answer without a model call.
     - A Neo4j outage shows a "not reachable" message.
@@ -53,45 +49,33 @@
 
 **12 intents:**
 
-- the 7 rows of the brief's table;
-- 3 extra intents: `driver_profile`, `home_advantage`, `constructor_profile`;
+- the 7 rows of the brief's table,
+- 3 extra intents: `driver_profile`, `home_advantage`, `constructor_profile`,
 - `podium_prediction` and `out_of_scope`.
 
 The 10 answerable intents have **49 question types**, each with its own template (`data/intents.json`,
 `graph/templates.py`). Every example below was run end to end on the live graph by `docs/build_intent_examples.py`
 (`docs/INTENT_EXAMPLES.md`). The result column is the first row returned.
 
-| Intent | Entities its question types need (required; *optional*) | Example | Template | Result of the template |
+| Intent | Entities its question types need (required/ *optional*) | Example | Template | Result of the template |
 |---|---|---|---|---|
-| driver_performance | driver, season, circuit, team, Grand Prix; *season range* | How many podiums did Leclerc get in 2022? | `dp_season_stats` | driver: Charles Leclerc; race_entries: 22; points: 291.0; wins: 3; podiums: 11 |
-| constructor_performance | team, season, circuit; *season range* | How many points did McLaren score in 2023? | `cp_season_stats` | team: McLaren; races: 22; car_entries: 44; points: 266.0; wins: 0 |
+| driver_performance | driver, season, circuit, team, Grand Prix/ *season range* | How many podiums did Leclerc get in 2022? | `dp_season_stats` | driver: Charles Leclerc; race_entries: 22; points: 291.0; wins: 3; podiums: 11 |
+| constructor_performance | team, season, circuit/ *season range* | How many points did McLaren score in 2023? | `cp_season_stats` | team: McLaren; races: 22; car_entries: 44; points: 266.0; wins: 0 |
 | head_to_head | driver, 2nd driver, season, team, 2nd team | Who finished ahead more often, Norris or Ricciardo at McLaren? | `hh_finish_ahead` | driver_a: Lando Norris; driver_b: Daniel Ricciardo; shared_races: 44; as_teammates: 44; both_classified: 38 |
-| race_circuit_facts | Grand Prix, season, circuit; *season range* | Who won the 2019 German Grand Prix? | `rc_winner_podium` | position: 1; driver: Max Verstappen; team: Red Bull; race_time: 1:44:31.275; points: 26.0 (+2 rows) |
-| qualifying_grid | Grand Prix, season, driver; *circuit, season range* | Who was on pole for the 2023 Monaco Grand Prix? | `qg_race_pole` | started_from_pole: Max Verstappen; team: Red Bull; race_finish: 1; fastest_in_qualifying: Max Verstappen |
-| pit_stops | Grand Prix, season, driver; *team, 2nd team, 2nd driver* | What was the fastest pit stop at the 2023 Qatar Grand Prix? | `ps_fastest_in_race` | driver: Oscar Piastri; lap: 43; stop_number: 3; duration: 27.489 (+4 rows) |
+| race_circuit_facts | Grand Prix, season, circuit/ *season range* | Who won the 2019 German Grand Prix? | `rc_winner_podium` | position: 1; driver: Max Verstappen; team: Red Bull; race_time: 1:44:31.275; points: 26.0 (+2 rows) |
+| qualifying_grid | Grand Prix, season, driver/ *circuit, season range* | Who was on pole for the 2023 Monaco Grand Prix? | `qg_race_pole` | started_from_pole: Max Verstappen; team: Red Bull; race_finish: 1; fastest_in_qualifying: Max Verstappen |
+| pit_stops | Grand Prix, season, driver/ *team, 2nd team, 2nd driver* | What was the fastest pit stop at the 2023 Qatar Grand Prix? | `ps_fastest_in_race` | driver: Oscar Piastri; lap: 43; stop_number: 3; duration: 27.489 (+4 rows) |
 | season_history | season, season range, driver | Who scored the most points in 2008? | `sh_points_leader` | driver: Lewis Hamilton; points: 98.0; wins: 5; podiums: 10 (+4 rows) |
 | driver_profile | driver, season, nationality | When was Fernando Alonso born and where is he from? | `pf_bio` | driver: Fernando Alonso; date_of_birth: 1981-07-29; nationality: Spanish; car_number: 14 |
-| home_advantage | driver, nationality; *Grand Prix, circuit, season range* | Does Lewis Hamilton get more podiums at home than away? | `ha_home_vs_away` | driver: Lewis Hamilton; nationality: British; venue: home; starts: 19; wins: 9 (+1 row) |
-| constructor_profile | team, nationality; *season range* | Where is McLaren from and since when has it raced in F1? | `cf_bio` | team: McLaren (+ family); nationality: British; seasons: 59; races_entered: 973 |
+| home_advantage | driver, nationality/ *Grand Prix, circuit, season range* | Does Lewis Hamilton get more podiums at home than away? | `ha_home_vs_away` | driver: Lewis Hamilton; nationality: British; venue: home; starts: 19; wins: 9 (+1 row) |
+| constructor_profile | team, nationality/ *season range* | Where is McLaren from and since when has it raced in F1? | `cf_bio` | team: McLaren (+ family); nationality: British; seasons: 59; races_entered: 973 |
 | podium_prediction | driver, Grand Prix, season, grid slot, pit-lane start | Predict Norris at the 2024 Miami Grand Prix. | none (MS1 model) | opens the prediction view, fields pre-filled |
 | out_of_scope | none | What tyres did Verstappen use at the 2023 Dutch Grand Prix? | none | refused: "Sorry, I don't have the knowledge to answer that", no retrieval |
-
-**Coverage of the brief:**
-
-- ≥10 question types: **12 intents / 49 types**.
-- ≥3 crossing two or more hops: **46 of 49**, 37 of them three or more. Hops = the longest relationship chain in the
-    template, recomputed from the Cypher (`intents.json`).
-- ≥2 taking more than one entity: **21**.
-- ≥6 new compared with the five MS2 queries: **44**.
-- Each intent has 5 genuinely different question types.
-
-Five of the results above were rechecked against the Kaggle CSVs: equal. Points are Grand Prix points as stored
-(no sprints); the scope note in the prompt says so.
 
 **Template design** (`docs/PART2_REPORT.md` §3):
 
 - **Parameters only:** user text never enters the Cypher.
-- One template serves every value of its entities; optional entities are `null`.
+- One template serves every value of its entities/ optional entities are `null`.
 - Named columns.
 - A row-order note for every multi-row result.
 - A deterministic last sort key.
@@ -107,12 +91,12 @@ Five of the results above were rechecked against the Kaggle CSVs: equal. Points 
     4,000-term lexicon built from the CSVs.
 - **Neural, two kinds, both evaluated:**
     - **Embedding similarity** (`embedding_classifier.py`):
-        - 5 sentence-embedding models;
-        - nearest example (max) or intent centroid;
-        - entity masking;
+        - 5 sentence-embedding models,
+        - nearest example (max) or intent centroid,
+        - entity masking,
         - minimum score and margin tuned by leave-one-out on the build examples only.
     - **LLM classification** (`llm_classifier.py`):
-        - 4 Groq models;
+        - 4 Groq models,
         - one label or "rephrase".
 - **Out of scope** is never decided by similarity: the scope guard (`scope_guard.py`) does it by rules.
 
@@ -150,8 +134,7 @@ honest score.
 
 ### 3.4 Confusion matrices
 
-The matrices exist for every approach and set (`results/intent/**/confusion_*.{csv,png}`). Since the Section 1 fix,
-each one sums to n, with off-label and "rephrase" predictions kept as columns. Shown here: the rule-based and the
+The matrices exist for every approach and set (`results/intent/**/confusion_*.{csv,png}`). Each one sums to n, with off-label and "rephrase" predictions kept as columns. Shown here: the rule-based and the
 deployed neural classifier on the development set and on the final blind set.
 
 | | Set #1 (development) | Set #4 (final blind) |
@@ -178,8 +161,8 @@ The best embedding's matrices are in the same folders (`confusion_emb_all-mpnet-
     races (renamed Grands Prix handled), seasons and ranges ("the 80s", "since 2010", "from 2018 into 2019"),
     nationalities, grid slot, pit-lane start.
 - **Ambiguity is asked, never guessed:**
-    - "Schumacher" → "Michael, Ralf or Mick Schumacher?";
-    - names that are both a driver and a team are settled by context or asked;
+    - "Schumacher" → "Michael, Ralf or Mick Schumacher?",
+    - names that are both a driver and a team are settled by context or asked,
     - a typo corrected into a name is always confirmed.
 - **Cache** (`Session.handle`): follow-ups replace only the slots they name ("And in 2020?", "What about Norris?").
     Refusals never clear the cache. The sidebar shows the cache, and each answer lists what came from it.
@@ -194,21 +177,21 @@ The best embedding's matrices are in the same folders (`confusion_emb_all-mpnet-
 
 **Evaluation** (`graph/run_templates.py`):
 
-- 65 answerable set #1 questions run end to end: 0 Cypher errors, 0 unexpected empty results;
+- 65 answerable set #1 questions run end to end: 0 Cypher errors, 0 unexpected empty results.
 - `no_data` questions return no row.
 
-**Cross-check against the CSVs** (Section 2 audit):
+**Cross-check against the CSVs**:
 
-- exact match, including the order of ties;
+- exact match, including the order of ties,
 - grid-gain signs correct in 479 races.
 
 **Retrieval trace in the app:**
 
-- intent and entities;
+- intent and entities,
 - the subgraph behind the rows: a drawing, a node table, an edge table, and relationship statements such as
-    `(Result)-[:BY_DRIVER]->(Driver)`;
-- just the value for a single aggregate;
-- the Cypher with **all** its parameters, the fixed ones included;
+    `(Result)-[:BY_DRIVER]->(Driver)`,
+- just the value for a single aggregate,
+- the Cypher with **all** its parameters, the fixed ones included,
 - the raw rows.
 
 ## 5. LLM layer and model comparison
@@ -221,11 +204,11 @@ The best embedding's matrices are in the same folders (`confusion_emb_all-mpnet-
 
 **Context** (user message):
 
-- the question;
-- the detected intent and question type;
-- the entities (JSON);
-- the result rows (JSON, with the row count);
-- the question type's **scope note**;
+- the question,
+- the detected intent and question type,
+- the entities (JSON),
+- the result rows (JSON, with the row count),
+- the question type's **scope note**,
 - session notes: an assumption made, team names grouped together, row order.
 
 **Task** (system message, 7 rules):
@@ -246,7 +229,7 @@ rows answer the question, name every row, each with the value the question asks 
 
 **Few-shot** adds 4 worked turns built from real graph rows: a single figure, a comparison, a pit-stop list naming
 all 5 rows, and an empty result. **Zero-shot** is the same prompt without them. The bold parts are the changes
-measured in §11 (v5, v6); every earlier version is kept in `results/llm/prompt_versions/`.
+measured in §11 (v5, v6), where every earlier version is kept in `results/llm/prompt_versions/`.
 
 **API key and failures:**
 
@@ -258,9 +241,9 @@ measured in §11 (v5, v6); every earlier version is kept in `results/llm/prompt_
 
 **Logging:** `logs/turns.jsonl` records every turn:
 
-- message, intent, question type, entities;
-- template, Cypher, parameters, rows;
-- the full prompt, the model, the answer, the raw answer, the error;
+- message, intent, question type, entities,
+- template, Cypher, parameters, rows,
+- the full prompt, the model, the answer, the raw answer, the error,
 - latency and input / output tokens.
 
 ### 5.2 Models
@@ -273,28 +256,28 @@ measured in §11 (v5, v6); every earlier version is kept in `results/llm/prompt_
 | `allam-2-7b` | ALLaM (SDAIA) | 7B | – | selectable |
 
 - **Same prompts and context:** every model gets the same messages for a turn. In the evaluation, 0 of 150
-    (turn × mode) contexts differ across models; in the app log, 101/101 turn pairs are identical.
+    (turn × mode) contexts differ across models. In the app log, 101/101 turn pairs are identical.
 - **Settings:** temperature 0 for the evaluation (0.2 in the app) and `max_tokens` 500 for all.
 
 ### 5.3 Metrics
 
-The script is `llm/compare_models.py`; the metric code is `checks()` and `summarise()`.
+The script is `llm/compare_models.py`. The metric code is `checks()` and `summarise()`.
 
 | Brief metric | How it is computed |
 |---|---|
 | **Answer correctness** | Share of the gold key values found in the answer: the names in the first 3 rows and the values of the columns the question asks about. Gold = the rows the correct template returns **at evaluation time** (§8) |
 | **Faithfulness** (no extra counts or names) | `numbers_ok`: every number, number words included, is in the context or the question. `names_ok`: every driver or team name is in the rows. `grounded` = both, plus "no data" exactly when the rows are empty |
-| **Out-of-scope refusal** | Reported as three columns: out-of-scope questions refused by the pipeline (no model call); insufficient context → "no data"; empty rows → "no data" |
+| **Out-of-scope refusal** | Reported as three columns: out-of-scope questions refused by the pipeline (no model call)/ insufficient context → "no data"/ empty rows → "no data" |
 | **Explanation fidelity** | Share of the top-3 inputs by \|SHAP\| that the explanation names (`prediction/evaluate_explanations.py`, 16 cases, §6) |
 | **Mean latency** | Wall time per answer, including rate-limit waits, and `request_s`, the successful request alone |
 | **Mean input / output tokens** | Groq `usage`. Output tokens of the reasoning models include hidden reasoning |
 
 **Extras:**
 
-- precision and F1 next to correctness;
-- the scope sentence (`scope_ok`);
-- tokens per correct answer;
-- stability at temperature 0.2;
+- precision and F1 next to correctness,
+- the scope sentence (`scope_ok`),
+- tokens per correct answer,
+- stability at temperature 0.2,
 - an LLM judge from another family (Gemini): faithfulness, relevance, and agreement with the automatic checks.
 
 **Checker fixes before the rerun:** a month inside a date ("7 May 1985") is no longer read as the driver May or
@@ -305,7 +288,7 @@ failures into passes and created no new failure. The script writes the three ref
 ### 5.4 Results
 
 **Final prompt (v6), 83-turn set, 75 model answers per model and mode, 0 API errors.** Source:
-`results/llm/summary_final.csv` (= `summary_v6_83.csv`), answers in `answers_qa_final.csv`; fidelity from
+`results/llm/summary_final.csv` (= `summary_v6_83.csv`), answers in `answers_qa_final.csv`. Fidelity from
 `results/prediction/summary.csv`.
 
 | Model | Mode | Correct. | F1 | Numbers ok | Names ok | Grounded | Scope ok | OOS refused (pipeline) | Insufficient → no data | Empty → no data | Expl. fidelity | Latency wall / request | Tokens in / out |
@@ -320,12 +303,12 @@ failures into passes and created no new failure. The script writes the three ref
 | | zero-shot | 0.808 | 0.841 | 0.813 | 0.933 | 0.693 | 0.747 | 4/4 | 0/6 | 4/4 | 0.938 | 0.62 / 0.62 s | 715 / 162 |
 
 - Out-of-scope questions are refused by the pipeline before any model call, so they are 4/4 for every model by
-    design. In the app, empty rows get a fixed "no data" answer without a model call; the evaluation still asks the
+    design. In the app, empty rows get a fixed "no data" answer without a model call. The evaluation still asks the
     model, to test it.
-- Explanation fidelity is measured on the 16 prediction cases (§6); the explanation prompt did not change.
-- One answer moves a share by 0.013 (1/75); one insufficient item by 0.167 (1/6).
+- Explanation fidelity is measured on the 16 prediction cases (§6), and the explanation prompt did not change.
+- One answer moves a share by 0.013 (1/75), while one insufficient item by 0.167 (1/6).
 
-**LLM judge** (`llm/judge.py`; Gemini, a family not among the compared models, temperature 0; it sees the question,
+**LLM judge** (`llm/judge.py`. Gemini, a family not among the compared models, temperature 0. It sees the question,
 the context the model saw and the answers, shuffled and unlabelled). Run on the v6 answers, 75 per model and mode
 (`results/llm/judge_summary.csv`):
 
@@ -368,10 +351,10 @@ the context the model saw and the answers, shuffled and unlabelled). Run on the 
 
 ### 5.5 Zero-shot vs few-shot
 
-Same models, same rows, same system message, temperature and token limit (300/300 result lines identical); few-shot
+Same models, same rows, same system message, temperature and token limit (300/300 result lines identical). Few-shot
 adds only the 4 worked turns. Questions that copy a worked example are excluded (Jaccard > 0.6). Final prompt (v6):
 
-| Model | Correctness zero → few | Grounded zero → few | Scope zero → few | Insufficient → no data, zero → few |
+| Model | Correctness, zero → few | Grounded, zero → few | Scope, zero → few | Insufficient (no data), zero → few |
 |---|---|---|---|---|
 | qwen3.8-27b | 0.880 → **0.936** | 0.960 → **0.987** | 0.813 → **0.933** | 6/6 → 6/6 |
 | gpt-oss-120b | 0.854 → **0.890** | 0.987 → 0.973 | 0.827 → **0.867** | 6/6 → 5/6 |
@@ -381,19 +364,19 @@ adds only the 4 worked turns. Questions that copy a worked example are excluded 
 - **Few-shot helps the two models we deploy:** qwen gains 0.056 correctness and 0.120 scope, gpt-oss-120b 0.036 and
     0.040. Zero-shot qwen says "no data" more often when rows exist (no-data ok 0.960 vs 0.987).
 - **It hurts the smaller models:** gpt-oss-20b and allam lose correctness and scope, and copy the examples'
-    wording; gpt-oss-120b and gpt-oss-20b each answer one insufficient item from the wrong rows in few-shot only.
-- **Deployed: few-shot**, the best mode for the best two models. Source: `summary_final.csv`.
+    wording. Gpt-oss-120b and gpt-oss-20b each answer one insufficient item from the wrong rows in few-shot only.
+- **Default on app: few-shot**, the best mode for the best two models. Source: `summary_final.csv`.
 
 ## 6. Podium prediction and explanation
 
 The full chapter is `docs/PART4_REPORT.md`.
 
-**Inputs** (brief 4a): the five MS1 inputs, plus the two "filled" markers MICE adds:
+**Inputs** : the five MS1 inputs, plus the two "filled" markers MICE adds:
 
-- starting grid (pit lane = field + 1);
-- pit-lane start;
-- driver's podium rate over the last 20 races;
-- team's podium rate over the last 3 races;
+- starting grid (pit lane = field + 1),
+- pit-lane start,
+- driver's podium rate over the last 20 races,
+- team's podium rate over the last 3 races,
 - driver experience: log(1 + previous starts).
 
 **Chat mode.** The inputs are computed from the graph with the **same functions that built the MS1 table**. Only
@@ -401,18 +384,18 @@ races dated strictly before the scored race are read. All **24,705 of 24,705** c
 
 **Defaults** are shown in grey:
 
-- grid not given → the saved imputer's estimate, "about 8th";
+- grid not given → the saved imputer's estimate, "about 8th",
 - no previous race → the rate is marked "unknown" and filled by MICE, as in MS1.
 
 **Manual mode.** `validate()` refuses, with a message under the field and **no probability**:
 
-- missing values;
+- missing values,
 - values outside the training ranges (`artifacts/feature_ranges.json`: shares 0–1, grid 1–34, 0–403 previous
-    starts);
-- a grid that does not fit the race;
+    starts),
+- a grid that does not fit the race,
 - an empty rate not marked "unknown".
 
-**Prediction** (brief 4b):
+**Prediction** :
 
 - **Model:** the saved MS1 logistic regression (MICE → scaler → LR, C = 0.1), loaded from
     `artifacts/podium_model.joblib` and never refit.
@@ -425,19 +408,19 @@ races dated strictly before the scored race are read. All **24,705 of 24,705** c
     so that probability is in-sample. Only 2022–2024 races are true unseen predictions (test PR-AUC 0.709). The view
     is an explainer: for a past race it shows what the model would have said before the race, next to the actual
     finish.
-- **Live SHAP** (permutation, MS1 setup, seed 0; the contributions add up exactly to the probability) and **live
+- **Live SHAP** (permutation, MS1 setup, seed 0. The contributions add up exactly to the probability) and **live
     LIME** (`random_state` 42), shown side by side.
 
-**Explanation** (brief 4c). The context holds:
+**Explanation**. The context holds:
 
-- the feature values and their sources;
-- every non-zero SHAP contribution in percentage points;
-- MS1 global importance;
+- the feature values and their sources,
+- every non-zero SHAP contribution in percentage points,
+- MS1 global importance,
 - pre-race graph facts (circuit record, last 5 finishes, team reliability, all dated before the race).
 
 The prompt asks for up / down and roughly how much, plain words, no causal language and nothing invented.
 
-**Evaluation** (16 cases × 4 models × 2 modes = 128 explanations; `results/prediction/summary.csv`, judge in
+**Evaluation** (16 cases × 4 models × 2 modes = 128 explanations. `results/prediction/summary.csv`, judge in
 `judge_explanations_summary.csv`):
 
 | Model, few-shot | Fidelity | Direction | Size ok | Numbers | Race | Verdict | Causal | Judge faithful | Judge clarity (1–5) |
@@ -452,25 +435,25 @@ inputs with the wrong signs, the wrong race (40%) and the wrong verdict (56%).
 
 ## 7. User interface
 
-The app is Streamlit (`app.py`, `ui.py`; `README.md` says how to run it).
+The app is Streamlit (`app.py`, `ui.py`. `README.md` says how to run it).
 
 **Chat view:**
 
-- the conversation, with clarifying questions and reply buttons in the same thread;
+- the conversation, with clarifying questions and reply buttons in the same thread,
 - Model A and Model B chosen in the sidebar, answering side by side, each labelled with its model id, latency and
-    tokens;
+    tokens,
 - a retrieval trace under each turn: intent and entities, the subgraph (drawing, node table, edge table, statements)
-    or just the value, Cypher and parameters, raw rows with a CSV download;
-- the entity cache in the sidebar, with "from cache" labels;
-- out-of-domain refusals with no trace;
-- "API connection error" plus the rows' wording when a model fails;
+    or just the value, Cypher and parameters, raw rows with a CSV download,
+- the entity cache in the sidebar, with "from cache" labels,
+- out-of-domain refusals with no trace,
+- "API connection error" plus the rows' wording when a model fails,
 - a "Try the models again" button.
 
 **Prediction view:**
 
-- reached from the chat pre-filled, or entered by hand;
-- probability against the 33.4% line, predicted class, and the actual finish when the race is in the data;
-- SHAP and LIME charts beside the language-model explanation;
+- reached from the chat pre-filled, or entered by hand,
+- probability against the 33.4% line, predicted class, and the actual finish when the race is in the data,
+- SHAP and LIME charts beside the language-model explanation,
 - "Back to chat" keeps the conversation.
 
 There is no upload, voice or generated-chart path.
@@ -481,7 +464,7 @@ There is no upload, voice or generated-chart path.
 ## 8. Test sets
 
 **Question answering** (`data/qa_test_set.csv`, built by `compare_models.py --build-set`): **73 conversations, 83
-turns** (≥30 required).
+turns**.
 
 | Category | Conversations / turns | What is checked |
 |---|---|---|
@@ -499,14 +482,14 @@ turns** (≥30 required).
 - **Consequence:** intent and entity errors cannot appear in the LLM comparison. They are measured in §3 and
     analysed in §10.
 - The evaluation plays each conversation through the session with the **rule** classifier, so the run does not
-    depend on the classifier's API; the filter above guarantees that the correct template runs.
+    depend on the classifier's API. The filter above guarantees that the correct template runs.
 
 **Prediction explanations** (`data/prediction_cases.csv`): **16 driver-and-race cases**, **5 predicted podium, 11
 not**:
 
-- front row, midfield, back of the grid;
-- pit lane (2), debutant (2), hypothetical driver (2);
-- old era (1957, 1965), recent (2020, 2024);
+- front row, midfield, back of the grid,
+- pit lane (2), debutant (2), hypothetical driver (2),
+- old era (1957, 1965), recent (2020, 2024),
 - no grid given (2), champion on pole.
 
 All 16 probabilities were recomputed independently from the saved feature table (equal to 4 decimals).
@@ -557,21 +540,21 @@ in `results/llm/cache.jsonl`.
 
 | Stage | How often (final prompt, 75 answers per model and mode) | Real example | Why it happens |
 |---|---|---|---|
-| **Intent** | qwen: 9 of 107 on blind set #3, 2 of 119 on set #4 | Set #3: 5 `home_advantage` and 2 `podium_prediction` questions refused as out of scope. Set #4: "osterreichring" (an old circuit name) and "racers / outfits" refused by the scope guard | The scope guard is a vocabulary list; unknown wording looks non-F1. The LLM does not separate home-vs-away questions from general results well |
+| **Intent** | qwen: 9 of 107 on blind set #3, 2 of 119 on set #4 | Set #3: 5 `home_advantage` and 2 `podium_prediction` questions refused as out of scope. Set #4: "osterreichring" (an old circuit name) and "racers / outfits" refused by the scope guard | The scope guard is a vocabulary list. Unknown wording looks non-F1. The LLM does not separate home-vs-away questions from general results well |
 | **Entity** | per entity 95.7% on set #4; 6 of its 8 misses are shared names | "Schumacher" is asked, not guessed (correct by the brief). Before the Section 1 fix, "How many wins did Villeneuve get?" became Circuit Gilles Villeneuve, and "from 2018 into 2019" became 2018–2024 | Names shared by drivers, circuits and teams; range words the parser did not know ("into") |
-| **Query** | 1 template bug (fixed); 1 question no template answers as asked | Q21 "Who lost the most grid positions in the 1999 Brazilian GP?": the old `qg_grid_gains` "lost" list held Häkkinen (0), Irvine (+1) and Wurz (+2), drivers who held or gained places. Fixed in Section 2 (lists filtered by sign); the template now returns the one real loser. First run: a two-driver home comparison at Monza, which is not Norris's home race, has no row | A list built from the wrong end of the ranking; a comparison the templates do not model |
+| **Query** | 1 template bug (fixed); 1 question no template answers as asked | Q21 "Who lost the most grid positions in the 1999 Brazilian GP?": the old `qg_grid_gains` "lost" list held Häkkinen (0), Irvine (+1) and Wurz (+2), drivers who held or gained places. Fixed in Section 2 (lists filtered by sign); the template now returns the one real loser. First run: a two-driver home comparison at Monza, which is not Norris's home race, has no row | A list built from the wrong end of the ranking. A comparison the templates do not model |
 | **Model misread the rows** | gpt-oss-120b and gpt-oss-20b: 1 of 6 insufficient items each, few-shot only | Q55 "Who finished ahead more often, Lando Norris or Carlos Sainz?" with the Norris–Piastri rows. gpt-oss-120b: "Lando Norris finished ahead more often, with 30 'finished ahead' races compared with Oscar Piastri's 12". qwen: "no data" | The rows have the right first driver and the right statistic, so the model takes them as the answer instead of checking the rival |
 | **Hallucination** | allam only: numbers ok 0.813 in both modes (14 answers each), insufficient 1/6 and 0/6. The other three models: 0 unsupported numbers or names | allam Q51 "What is Lewis Hamilton's date of birth?" with 2019 season rows: "Lewis Hamilton was born on January 7, 1985" (from memory; the other three models say "no data"). allam Q50 "wins in 2021" with 2020 rows: "Max Verstappen had 2 wins in the 2020 season" | A 7B model falls back on what it knows. The larger models follow rule 3 |
 | *(fixed)* Counting rows | qwen, v2 → 0 since v5 | Q43 pit stops, Hungary 2014, v2: "Ten drivers took two stops" followed by 9 names. v5 and v6: the names grouped by stop count, with no total of its own | Fixed by naming the rows in order (v5) and the no-counting rule (v6) |
 | *(fixed for the larger models)* Copied a worked example | first run: 3; final run: 0 for qwen and the gpt-oss models | First run, gpt-oss-20b: "I searched for Oscar Piastri's results in the 2019 season" (Piastri is in an example, not in the question). Final run: no answer of the three larger models names a driver or team that is not in its own context (names ok 1.000); allam: 4–5 answers per mode | Example wording leaks into weaker models' answers |
-| *(extra)* Incomplete answer | correctness < 1 in 12 of qwen's few-shot answers, 19–30 for the others | qwen Q41 "what nationality won the most races at Monza": gives every nationality with its wins but not the drivers listed in the first rows (Hamilton, Rosberg, Barrichello), which the checker counts as key values. Q13 home wins: names the drivers but not their nationalities | Long result lists are summarised; v5 cut this down (correctness +0.023 few-shot, +0.040 zero-shot) |
+| *(extra)* Incomplete answer | correctness < 1 in 12 of qwen's few-shot answers, 19–30 for the others | qwen Q41 "what nationality won the most races at Monza": gives every nationality with its wins but not the drivers listed in the first rows (Hamilton, Rosberg, Barrichello), which the checker counts as key values. Q13 home wins: names the drivers but not their nationalities | Long result lists are summarised. V5 cut this down (correctness +0.023 few-shot, +0.040 zero-shot) |
 
 ## 11. Before and after
 
 ### 11.1 Five prompt versions on the same 83-turn set
 
 Every version was rerun on the **same 83 turns, the same code and the same rows** (300/300 result lines identical
-across versions), so the numbers compare directly. The versions differ only in `llm/answer.py`; their files are in
+across versions), so the numbers compare directly. The versions differ only in `llm/answer.py`. Their files are in
 `results/llm/prompt_versions/` and `llm/answer.py` (v6), and `llm/run_versions.py` runs them.
 
 | Version | Change | Aimed at |
@@ -693,7 +676,7 @@ Files: `summary_before.csv`, `summary_after_v1.csv`, `summary_after_v2.csv`, `be
         answered "no data … the results are sorted by wins rather than podiums".
     - **Fix:** a `rank_by` parameter (races, wins, podiums, points) taken from the question.
     - **Result:** on the 10-question edge set, the template answers the asked statistic in 2/10 before and 10/10
-        after; correctness on the two QA items 0.56 → 0.63.
+        after, Correctness on the two QA items 0.56 → 0.63.
 - **"Points" read as championship points in explanations** (`results/prediction/points_fix_before_after.csv`):
     - **Issue:** the worked examples wrote sizes as "points", and every few-shot answer copied it.
     - **Fix:** write "percentage points" in the rule, the examples, the fallback and the checker.
@@ -703,7 +686,7 @@ Files: `summary_before.csv`, `summary_after_v1.csv`, `summary_after_v2.csv`, `be
 
 | Issue found | Step taken | Evidence |
 |---|---|---|
-| The LLM classifier refused vague F1 messages (0/16) | Rules give a second opinion when qwen refuses a message the scope guard passed; otherwise the user is asked to rephrase | Vague set 0/16 → 15/16 (replay), 16/16 live |
+| The LLM classifier refused vague F1 messages (0/16) | Rules give a second opinion when qwen refuses a message the scope guard passed, otherwise the user is asked to rephrase | Vague set 0/16 → 15/16 (replay), 16/16 live |
 | Zero-shot qwen said "no data" when rows existed | Few-shot with a worked empty-result example | qwen correctness 0.880 zero-shot → 0.936 few-shot (§5.5) |
 | The scope sentence was the weakest metric | Scope endings in the worked examples, then a pit-stop example (v1, v2; §11.1) | Few-shot scope 0.713 → 0.743 on the 83-turn set (0.732 → 0.785 on the first run) |
 | Answers cut a ranking or list short | Rule 7 answer order, the LIST line, the pit-stop example naming all 5 rows (v5) | Correctness 0.814 → 0.837 few-shot, 0.807 → 0.847 zero-shot |
