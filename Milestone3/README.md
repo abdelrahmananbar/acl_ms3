@@ -1,8 +1,8 @@
 # Milestone 3: F1 Graph-RAG assistant
 
-**Report:** [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) (architecture, question types, intent and LLM comparison,
-rating sheet, error analysis, before / after, improvements, limitations, test sets). The detailed part reports are
-`docs/PART1_REPORT.md` … `docs/PART4_REPORT.md`.
+**Report:** [docs/FINAL_REPORT.pdf](docs/FINAL_REPORT.pdf) (PDF) / [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md)
+. It covers the architecture, question types, intent and LLM comparison, rating sheet, error
+analysis, before / after, improvements, limitations and test sets.
 
 ## How to run the app
 
@@ -15,6 +15,7 @@ rating sheet, error analysis, before / after, improvements, limitations, test se
    - `GROQ_API_KEY_1`, `GROQ_API_KEY_2`, ... (or `GROQ_API_KEY`) for the language models. Without a key the app still
      works: answers show the wording taken from the retrieved results and "API connection error".
 4. **Run:** `streamlit run Milestone3/app.py` (from the repository root), then open http://localhost:8501.
+5. **Reproduce the evaluation:** the commands for every experiment are in [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md), §14.
 
 **Chat view.** Ask a question about World Championship Formula 1 (1950–2024). The conversation, including clarifying
 questions ("Which one do you mean?"), stays in one thread. Two language models (chosen in the sidebar, zero- or

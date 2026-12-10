@@ -1,0 +1,6 @@
+category,items,context_recall,context_precision
+ambiguous,4,0.75,0.75
+empty,4,0.0,
+followup,12,1.0,0.867
+insufficient,6,0.0,0.0
+single,49,0.939,0.823
