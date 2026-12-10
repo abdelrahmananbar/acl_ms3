@@ -1,5 +1,5 @@
-model,mode,answers,api_errors,correctness,precision,f1,numbers_ok,names_ok,scope_ok,no_data_ok,refusal_ok,grounded,latency_s,request_s,prompt_tokens,completion_tokens,tokens_per_correct,tokens_per_grounded
-allam-2-7b,few-shot,75,0,0.728,0.95,0.767,0.867,0.907,0.56,0.813,0.286,0.707,3.435,0.872,2105.48,92.987,3020.0,3110.0
-openai/gpt-oss-120b,few-shot,75,0,0.795,0.997,0.846,0.987,0.973,0.853,0.973,0.929,0.933,1.151,1.083,1788.267,92.133,2365.0,2015.0
-openai/gpt-oss-20b,few-shot,75,0,0.787,0.993,0.829,0.973,0.987,0.627,0.96,0.929,0.933,0.948,0.947,1788.267,84.627,2380.0,2007.0
-qwen/qwen3.8-27b,few-shot,75,0,0.938,0.997,0.958,0.987,0.973,0.92,1.0,1.0,0.96,2.657,1.052,1940.653,83.253,2158.0,2108.0
+model,mode,answers,api_errors,correctness,precision,f1,numbers_ok,names_ok,scope_ok,no_data_ok,refusal_ok,grounded,latency_s,request_s,prompt_tokens,completion_tokens,oos_refused,insufficient_no_data,empty_no_data,tokens_per_correct,tokens_per_grounded
+allam-2-7b,few-shot,75,0,0.724,0.933,0.765,0.84,0.907,0.4,0.813,0.286,0.68,1.325,1.323,2282.72,86.68,1.0,0.0,0.0,3273.0,3484.0
+openai/gpt-oss-120b,few-shot,75,0,0.891,1.0,0.927,1.0,1.0,0.853,0.96,0.857,0.96,1.569,1.567,1949.12,109.307,1.0,0.667,1.0,2310.0,2144.0
+openai/gpt-oss-20b,few-shot,75,0,0.817,0.995,0.866,1.0,0.987,0.453,0.96,0.929,0.96,1.405,1.396,1949.12,89.16,1.0,0.833,1.0,2495.0,2123.0
+qwen/qwen3.8-27b,few-shot,75,0,0.936,1.0,0.962,1.0,1.0,0.933,0.987,1.0,0.987,1.806,1.804,2112.68,88.44,1.0,1.0,1.0,2352.0,2230.0

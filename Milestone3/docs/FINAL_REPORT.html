@@ -16,37 +16,6 @@ img{max-width:100%;page-break-inside:avoid;display:block;margin:1mm 0}
 details summary{font-weight:600;color:#555;font-size:8.4pt;margin-top:1mm}
 </style></head><body><h1 id="milestone-3-final-report-f1-graph-rag-assistant-and-podium-prediction-explainer">Milestone 3 Final report: F1 Graph-RAG assistant and podium-prediction explainer</h1>
 <p><strong>Team 119</strong>, paths are relative to <code>Milestone3/</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Part (brief)</th>
-<th>Owner</th>
-<th>Detailed part report</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. Intent classification and entity extraction</td>
-<td><strong>TODO</strong></td>
-<td><code>docs/PART1_REPORT.md</code></td>
-</tr>
-<tr>
-<td>2. Graph retrieval, prediction, QA test set, error analysis</td>
-<td><strong>TODO</strong></td>
-<td><code>docs/PART2_REPORT.md</code>, <code>docs/PART4_REPORT.md</code></td>
-</tr>
-<tr>
-<td>3. LLM layer</td>
-<td><strong>TODO</strong></td>
-<td><code>docs/PART3_REPORT.md</code></td>
-</tr>
-<tr>
-<td>4. Session state, integration and the Streamlit app</td>
-<td><strong>TODO</strong></td>
-<td><code>README.md</code>, this report §7</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="1-system-architecture">1. System architecture</h2>
 <p><img alt="System overview" src="architecture/architecture_overview.png" /></p>
@@ -853,8 +822,12 @@ the context the model saw and the answers, shuffled and unlabelled). Run on the 
     single questions, 1.000 on follow-ups and ambiguous names. The insufficient and empty items score 0 by design:
     their rows do not answer the question, or there are none.</li>
 </ul>
-<p><strong>Stability</strong> was measured once on the earlier prompt (<code>results/llm/stability.csv</code>: the same facts at temperature
-0.2 as at 0 in 96% of qwen's answers, 88% of gpt-oss-120b's, 80% of allam's). It was not rerun for v6.</p>
+<p><strong>Stability</strong> (<code>results/llm/stability.csv</code>, final prompt v6, few-shot, 75 answer pairs per model): the same questions
+asked again at the app's temperature 0.2 and compared with the temperature-0 answers. The same facts (same "no data"
+decision, grounded verdict and correctness) in 89.3% of qwen's answers, 90.7% of gpt-oss-120b's, 89.3% of
+gpt-oss-20b's and 77.3% of allam's. The exact same text in 13–41%. On the earlier prompt qwen kept the same facts in
+96% of its answers: naming every row makes answers longer, with more room to vary. qwen's correctness is the same at
+both temperatures (0.936).</p>
 <p><strong>Findings:</strong></p>
 <ul>
 <li><strong>qwen3.8-27b few-shot is the best overall:</strong> highest correctness (0.936), F1 (0.960) and scope (0.933); no
@@ -1141,7 +1114,6 @@ not</strong>:</p>
     position"), 0 otherwise.</li>
 </ul>
 </li>
-<li><strong>Raters:</strong> <strong>TODO (team):</strong> names of rater 1 and rater 2.</li>
 <li><strong>Re-rating for v6:</strong> 302 of the 352 answers changed with the final prompt and were rated again. The 50 unchanged
     answers (the 32 podium explanations and 18 others) kept their scores; the raters revised 14 of them.</li>
 </ul>
@@ -1193,25 +1165,25 @@ reference.</p>
 <p><strong>Rater agreement (352 rows):</strong></p>
 <ul>
 <li><strong>Fluency:</strong><ul>
-<li>exact agreement 52.6%; within one point 92.0% (97.3% without allam);</li>
+<li>exact agreement 52.6%; within one point 92.0% (97.3% without allam),</li>
 <li>Cohen's κ 0.18 unweighted (what <code>--rate</code> prints); <strong>quadratic-weighted κ 0.45</strong>, the measure that suits an
-    ordinal 1–5 scale: moderate agreement;</li>
+    ordinal 1–5 scale: moderate agreement,</li>
 <li>κ stays low although the raters are almost always within one point, because most scores are 4 or 5 and κ
     corrects for that expected agreement. 21 of the 28 disagreements of two points or more are on allam, which the
     two raters judged very differently (rater 2 gave it 1 fourteen times).</li>
 </ul>
 </li>
-<li><strong>Causal flag:</strong> set on 3 of 352 rows (gpt-oss-120b C048 by rater 2; allam pc1 and pc8 by rater 1), never by both
+<li><strong>Causal flag:</strong> set on 3 of 352 rows (gpt-oss-120b C048 by rater 2. Allam pc1 and pc8 by rater 1), never by both
     (agreement 99.1%). At this prevalence κ is undefined (≈ 0), so we report the counts.</li>
 </ul>
 <p><strong>Reading:</strong></p>
 <ul>
 <li><strong>The human ranking matches the automatic one:</strong> qwen &gt; gpt-oss-120b &gt; gpt-oss-20b &gt; allam in both modes, the same
     order as correctness (§5.4).</li>
-<li><strong>Prompt mode barely changes fluency</strong> for the three larger models (±0.01); allam reads better few-shot
+<li><strong>Prompt mode barely changes fluency</strong> for the three larger models (±0.01). Allam reads better few-shot
     (3.84 vs 3.68).</li>
 <li><strong>The final prompt (v6) lowers fluency slightly for qwen and gpt-oss-20b</strong> (−0.14 and −0.16 few-shot) compared
-    with the earlier prompt, probably because naming every row (v5) makes the answers longer and more list-like: a
+    with the earlier prompt, because naming every row (v5) makes the answers longer and more list-like: a
     small price for the correctness gain in §11.1.</li>
 <li><strong>Almost no causal wording:</strong> 3 flags in 352 rows, none on the deployed qwen, matching the automatic causal check
     for the explanations (0.00 for qwen, §6).</li>
@@ -1327,13 +1299,13 @@ best guess. original, v1 and v2 share the zero-shot prompt, so original and v1 w
 <p><strong>The weakest metric of the original run</strong> (few-shot means of the seven metrics, <code>summary_original_83.csv</code>):
 correctness 0.836, numbers ok 0.967, names ok 0.990, <strong>scope ok 0.713</strong>, no-data ok 0.947, refusal ok 0.786,
 grounded 0.920. Scope was the weakest again, as on the first 43-item run (§11.2).</p>
-<p><strong>Which metric each later step aimed at.</strong> Scope ok is not one of the brief's seven metrics; it measures the task
+<p><strong>Which metric each later step aimed at.</strong> Scope ok is not one of the brief's seven metrics. It measures the task
 rule "state the scope of the figures". Among the brief's own metrics, <strong>answer correctness was the lowest</strong> in the
 original run (0.836; faithfulness grounded 0.920, numbers ok 0.967, names ok 0.990, out-of-scope refusal 1.000,
 explanation fidelity ≥ 0.938) and still the lowest before v5 (0.814 few-shot, 0.807 zero-shot). v5 aimed at it.
 <strong>Faithfulness was the next lowest</strong> (grounded 0.903 before v5 and after it), and v6 aimed at it after two concrete
 failures (qwen counting rows, a title not in the rows). The insufficient-context "no data" rate (0.666, the task
-rule "acknowledge insufficient context") was lower still; v5 raised it to 0.708.</p>
+rule "acknowledge insufficient context") was lower still. V5 raised it to 0.708.</p>
 <p><strong>Few-shot, mean of the four models</strong> (<code>summary_&lt;version&gt;_83.csv</code>; <code>before_after.csv</code> puts them side by side):</p>
 <table>
 <thead>
@@ -1609,7 +1581,7 @@ mean difference. Script: <code>llm/bootstrap_ci.py</code> → <code>results/llm/
 <p>Correctness is defined for the 63 items per model that have gold values; the other metrics for all 75 answers. So
 the list-naming change (v5) gives a real correctness gain zero-shot and for gpt-oss-120b, and the scope endings a real
 scope gain for the deployed qwen. The pooled few-shot changes, including the scope drop for gpt-oss-20b and allam and
-the v6 step, are within run-to-run noise: the brief sets no threshold, and we report them as measured.</p>
+the v6 step, are within run-to-run noise.</p>
 <p><strong>What improved, and what got worse at each step</strong> (one answer = 0.013, one insufficient item = 0.167):</p>
 <ul>
 <li><strong>original → v1 (scope endings): no gain.</strong> Scope 0.713 → 0.703; correctness 0.836 → 0.819. qwen and allam gained
@@ -1822,33 +1794,24 @@ without sprints, pit stops from 2011, …).</p>
 <td>Error messages; a "Try the models again" button; the loaded race dropped when the selectors change</td>
 <td><code>test_graph_down</code>, <code>test_prediction_graph_down</code>, <code>test_retry_models</code>, <code>test_manual_after_chat</code></td>
 </tr>
-<tr>
-<td>MS1 never saved its model</td>
-<td>Rebuilt once offline with the notebook's exact steps; saved only if six MS1 figures match</td>
-<td>Identical coefficients on a second rebuild</td>
-</tr>
 </tbody>
 </table>
 <h2 id="13-remaining-limitations-and-further-work">13. Remaining limitations and further work</h2>
 <ul>
-<li><strong>allam-2-7b still answers from memory</strong> (numbers ok 0.813; 1 of 12 insufficient items refused) and a larger
-    model can still take near-miss rows as the answer (Q55). A prompt rule cannot guarantee it; the UI already
+<li><strong>allam-2-7b still answers from memory</strong> (numbers ok 0.813. 1 of 12 insufficient items refused) and a larger
+    model can still take near-miss rows as the answer (Q55). A prompt rule cannot guarantee it. The UI already
     underlines numbers not in the rows, and a code-side check could block them.</li>
-<li><strong>The automatic checks are lexical.</strong> A wrong claim with correct numbers ("finished ahead" for "behind") passes;
-    the LLM judge and the raters cover that partly.</li>
+<li><strong>The automatic checks are lexical.</strong> A wrong claim with correct numbers ("finished ahead" for "behind") passes. The LLM judge and the raters cover that partly.</li>
 <li><strong>The scope sentence:</strong> v5's list order lowered scope for gpt-oss-20b (0.440 few-shot) and allam. Appending the
     question's scope note in code, after the model's answer, would make it independent of the model.</li>
 <li><strong>Retrieval gaps:</strong><ul>
-<li>a two-driver home comparison at a circuit that is neither driver's home race;</li>
-<li><code>age_today</code> is shown for drivers who have died, because the data has no date of death (team decision);</li>
+<li>a two-driver home comparison at a circuit that is neither driver's home race,</li>
+<li><code>age_today</code> is shown for drivers who have died, because the data has no date of death,</li>
 <li>the subgraph drawing (40-node cap) can leave out the Race / Circuit edges of wide results.</li>
 </ul>
 </li>
 <li><strong>Intent:</strong> the scope guard's vocabulary refuses unknown F1 wording ("osterreichring", "outfits"). These were kept
     as future work so set #4 stays a blind test.</li>
-<li><strong>Prediction:</strong> probabilities for 1950–2021 races are in-sample (§6); only five inputs; the default grid is an estimate (typical error 4.25 places); SHAP and LIME agree
-    on the top two inputs in only 6 of 16 cases. The explanation says how the model reads the inputs, not why a
-    driver finishes where he does.</li>
 <li><strong>Evaluation size:</strong> 16 prediction cases and 4–6 items per special category. One answer moves a share by 6–25
     points.</li>
 <li><strong>Free-tier quota</strong> limits how often the full evaluation can be rerun (~600 calls per version, 2,400 for the five
